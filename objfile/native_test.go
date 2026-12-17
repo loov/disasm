@@ -255,3 +255,42 @@ func TestARMRegionAtAddressLimit(t *testing.T) {
 		t.Fatal("lost final mapping")
 	}
 }
+
+func TestXtensaLiteralBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		code  string
+		first string
+	}{
+		{"0df0000000000000", "RET.N"}, // ILL would cross into the literal
+		{"3df00df031ffff00", "NOP.N"}, // the literal looks like another L32R
+	} {
+		b := nativeBinary(t, "xtensa", 0x1000, tc.code)
+		b.Funcs = append(b.Funcs, Func{Addr: 0x1008, Size: 3, bin: b, code: []byte{0x21, 0xff, 0xff}})
+		got := decodeNative(t, b)
+		if !strings.HasPrefix(got[len(got)-1].GNU, ".word ") || got[len(got)-1].Addr != 0x1004 || got[0].Op != tc.first {
+			t.Errorf("%s pool boundary: %+v", tc.code, got)
+		}
+	}
+}
+
+func TestXtensaLiteralResync(t *testing.T) {
+	b := nativeBinary(t, "xtensa", 0x1000, "0000002121ffff0df0")
+	got := decodeNative(t, b)
+	if len(got) != 3 || got[0].Len != 4 || got[1].Op != "L32R" || got[2].Op != "RET.N" {
+		t.Errorf("lost alignment at literal: %+v", got)
+	}
+}
+
+func TestXtensaProperties(t *testing.T) {
+	b := nativeBinary(t, "xtensa", 0x1000, "3df00df031ffff00")
+	b.loadXtensaProps([]byte{
+		0, 16, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, // instructions
+		4, 16, 0, 0, 4, 0, 0, 0, 1, 1, 0, 0, // literal with NO_TRANSFORM
+		0, 16, 0, 0, 0xff, 0xff, 0xff, 0xff, 1, 0, 0, 0, // outside section
+		0, 16, 0, 0, // truncated
+	})
+	got := decodeNative(t, b)
+	if len(got) != 3 || got[0].Op != "NOP.N" || got[2].GNU != ".word 0x00ffff31" {
+		t.Errorf("ignored .xt.prop: %+v", got)
+	}
+}

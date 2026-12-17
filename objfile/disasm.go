@@ -256,13 +256,13 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 	case "xtensa":
 		literals := b.literalPools()
 		for len(code) > 0 {
-			if literals[addr] && len(code) >= 4 {
+			inst, width, literal := nextXtensa(code, addr, literals)
+			if literal {
 				data(4)
 				continue
 			}
-			inst, err := xtensaasm.Decode(code, addr)
-			if err != nil {
-				undecodable(1)
+			if inst.Mnemonic == "" {
+				undecodable(width)
 				continue
 			}
 			emitNative(inst.Len, inst.Mnemonic, inst.Text, inst.Call, inst.HasTarget, inst.Target)
@@ -426,26 +426,81 @@ func (r textReader) ReadAt(p []byte, off int64) (int, error) {
 	return n, nil
 }
 
-// literalPools finds the words L32R loads from by decoding every
-// function once; they are data inside .text and are rendered as such.
-// This is the one pass over the whole binary the package makes, on the
-// first Disassemble of an Xtensa binary: a pool is only known to be
-// data by being loaded from, possibly by a function far away.
+// loadXtensaProps records complete literal words from the ELF .xt.prop
+// table. Each entry holds three 32-bit fields: address, size and flags.
+func (b *Binary) loadXtensaProps(props []byte) {
+	const literal = 1 // XTENSA_PROP_LITERAL
+	for ; len(props) >= 12; props = props[12:] {
+		if binary.LittleEndian.Uint32(props[8:])&literal == 0 {
+			continue
+		}
+		addr := uint64(binary.LittleEndian.Uint32(props))
+		size := uint64(binary.LittleEndian.Uint32(props[4:]))
+		sec := b.textAt(addr)
+		if addr%4 != 0 || sec == nil || size > uint64(len(sec.data))-(addr-sec.addr) {
+			continue
+		}
+		if b.xtensaLiterals == nil {
+			b.xtensaLiterals = map[uint64]bool{}
+		}
+		for off := uint64(0); off+4 <= size; off += 4 {
+			b.xtensaLiterals[addr+off] = true
+		}
+	}
+}
+
+// nextXtensa gives discovery and rendering identical recovery and literal
+// boundaries. A two- or three-byte instruction cannot overlap a pool.
+func nextXtensa(code []byte, addr uint64, pool map[uint64]bool) (inst xtensaasm.Inst, width int, literal bool) {
+	if pool[addr] {
+		return inst, min(4, len(code)), len(code) >= 4
+	}
+	if n := 4 - int(addr&3); n < 3 && len(code) > n && pool[addr+uint64(n)] {
+		code = code[:n]
+	}
+	inst, err := xtensaasm.Decode(code, addr)
+	if err != nil {
+		return xtensaasm.Inst{}, min(len(code), max(1, inst.Len)), false
+	}
+	return inst, inst.Len, false
+}
+
+// literalPools supplements explicit properties with L32R targets. L32R
+// only addresses earlier words, so process loads in reverse address order
+// and discard apparent instructions that turn out to be literal bytes.
 func (b *Binary) literalPools() map[uint64]bool {
 	b.xtensaLiteralsOnce.Do(func() {
-		b.xtensaLiterals = map[uint64]bool{}
-		for _, fn := range b.Funcs {
+		pool := b.xtensaLiterals
+		if pool == nil {
+			pool = map[uint64]bool{}
+			b.xtensaLiterals = pool
+		}
+		type load struct{ pc, target uint64 }
+		var loads []load
+		for _, fn := range slices.Backward(b.Funcs) {
 			code, addr := fn.Code(), fn.Addr
+			loads = loads[:0]
 			for len(code) > 0 {
-				inst, err := xtensaasm.Decode(code, addr)
-				if err != nil {
-					code, addr = code[1:], addr+1
-					continue
+				inst, n, literal := nextXtensa(code, addr, pool)
+				// Embedded words can throw off instruction alignment. An
+				// aligned L32R of the immediately preceding word gives a
+				// fresh boundary even when the previous decode crosses it.
+				if delta := 4 - int(addr&3); !literal && delta < n && len(code) >= delta+3 && code[delta]&15 == 1 {
+					pc := addr + uint64(delta)
+					if next, err := xtensaasm.Decode(code[delta:], pc); err == nil && next.Target+4 == pc {
+						n = delta
+						inst = xtensaasm.Inst{}
+					}
 				}
-				if inst.HasTarget && !inst.Branch {
-					b.xtensaLiterals[inst.Target] = true
+				if inst.Mnemonic == "L32R" && inst.Target+4 <= addr {
+					loads = append(loads, load{addr, inst.Target})
 				}
-				code, addr = code[inst.Len:], addr+uint64(inst.Len)
+				code, addr = code[n:], addr+uint64(n)
+			}
+			for _, l := range slices.Backward(loads) {
+				if !pool[l.pc&^3] && !pool[(l.pc+2)&^3] {
+					pool[l.target] = true
+				}
 			}
 		}
 	})

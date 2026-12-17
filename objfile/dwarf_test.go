@@ -88,12 +88,14 @@ func dwarfProgram(file string, ops ...byte) []byte {
 	return dwarfRecord(append(append(line, header...), ops...))
 }
 
-func dwarfBinary(t *testing.T, info, line, ranges []byte) *Binary {
+func dwarfBinary(t testing.TB, info, line, ranges []byte) *Binary {
 	t.Helper()
 	abbrev := []byte{
 		1, 0x11, 1, 0x10, 0x17, 0, 0, // compile_unit(stmt_list), children
 		2, 0x4a, 0, 0x10, 0x17, 0, 0, // skeleton_unit(stmt_list)
 		3, 0x2e, 0, 0x11, 1, 0x3a, 0x0b, 0, 0, // subprogram(low_pc, decl_file)
+		4, 0x11, 0, 0x10, 0x17, 0x55, 0x17, 0, 0, // compile_unit(stmt_list, ranges)
+		5, 0x11, 0, 0x10, 0x17, 0x11, 1, 0x12, 1, 0, 0, // compile_unit(stmt_list, low_pc, high_pc)
 		0,
 	}
 	d, err := dwarf.New(abbrev, nil, nil, info, line, nil, ranges, nil)
@@ -132,5 +134,39 @@ func TestDWARFDefineFile(t *testing.T) {
 		dwarfProgram("x.c", 0, 8, 3, 'y', '.', 'c', 0, 0, 0, 0), nil)
 	if file := b.FuncFile(7); file != "y.c" {
 		t.Errorf("declared in %q, want y.c", file)
+	}
+}
+
+func TestDWARFUnitRanges(t *testing.T) {
+	line := dwarfProgram("x.c", 1, 2, 20, 0, 1, 1)
+	broken := dwarfUnit(4, 0, 0, 0, 0, 32, 0, 0, 0)
+	b := dwarfBinary(t, broken, line, []byte{0})
+	if file, _ := b.PCToLine(2); file != "" {
+		t.Errorf("used bad ranges for %q", file)
+	}
+	// [4,8) nests within [1,16). The lookup after the inner range must
+	// still find the outer unit.
+	info := append(dwarfUnit(5, 0, 0, 0, 0, 1, 0, 0, 0, 16, 0, 0, 0), dwarfUnit(5, byte(len(line)), 0, 0, 0, 4, 0, 0, 0, 8, 0, 0, 0)...)
+	b = dwarfBinary(t, info, append(line, dwarfProgram("y.c", 1, 2, 20, 0, 1, 1)...), nil)
+	for pc, want := range map[uint64]string{0: "", 2: "x.c", 4: "y.c", 8: "x.c", 16: ""} {
+		if file, _ := b.PCToLine(pc); file != want {
+			t.Errorf("pc %d: got %q want %q", pc, file, want)
+		}
+	}
+}
+
+func BenchmarkDWARFDisjoint(b *testing.B) {
+	var ranges []byte
+	for i := range uint32(100000) {
+		ranges = binary.LittleEndian.AppendUint32(ranges, i*2)
+		ranges = binary.LittleEndian.AppendUint32(ranges, i*2+1)
+	}
+	ranges = binary.LittleEndian.AppendUint64(ranges, 0)
+	tab := dwarfBinary(b, dwarfUnit(4, 0, 0, 0, 0, 0, 0, 0, 0), nil, ranges).lineTable()
+	if tab == nil || len(tab.units) != 100000 {
+		b.Fatal("missing DWARF ranges")
+	}
+	for b.Loop() {
+		tab.At(199999)
 	}
 }

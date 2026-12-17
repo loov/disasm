@@ -13,10 +13,9 @@ import (
 )
 
 // lines maps addresses to source positions, as DWARF records them for
-// code the Go compiler didn't produce. Opening indexes only the address
-// ranges of each compilation unit; a unit's line program and subprogram
-// list are parsed the first time an address inside it is looked up, so
-// a large binary costs what its queries touch, not its debug info.
+// code the Go compiler didn't produce. The index holds unit address ranges, deferring
+// line programs and declaration maps until lookup. Reader.SkipChildren
+// can still traverse the whole tree of the last unit during indexing.
 type lines struct {
 	data  *dwarf.Data
 	shift int64
@@ -32,6 +31,7 @@ type lines struct {
 
 type unitRange struct {
 	lo, hi uint64
+	maxEnd uint64 // largest hi through this range in start-address order
 	off    dwarf.Offset
 }
 
@@ -66,7 +66,11 @@ func linesFromDWARF(data *dwarf.Data, shift int64) *lines {
 			reader.SkipChildren()
 			continue
 		}
-		ranges, _ := data.Ranges(entry)
+		ranges, err := data.Ranges(entry)
+		if err != nil {
+			reader.SkipChildren()
+			continue
+		}
 		if len(ranges) == 0 {
 			lines.unbounded = append(lines.unbounded, entry.Offset)
 		}
@@ -81,6 +85,11 @@ func linesFromDWARF(data *dwarf.Data, shift int64) *lines {
 		return nil
 	}
 	slices.SortFunc(lines.units, func(a, b unitRange) int { return cmp.Compare(a.lo, b.lo) })
+	var end uint64
+	for i, r := range lines.units {
+		end = max(end, r.hi)
+		lines.units[i].maxEnd = end
+	}
 	return lines
 }
 
@@ -170,7 +179,7 @@ func (lines *lines) lookup(addr uint64, f func(*unitLines) bool) {
 		}
 		return -1
 	})
-	for j := i - 1; j >= 0; j-- {
+	for j := i - 1; j >= 0 && addr < lines.units[j].maxEnd; j-- {
 		r := lines.units[j]
 		if addr < r.hi && f(lines.unit(r.off)) {
 			return

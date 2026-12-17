@@ -3,6 +3,8 @@ package objfile
 import (
 	"cmp"
 	"debug/dwarf"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -223,16 +225,19 @@ func (lines *lines) At(addr uint64) (file string, line int) {
 // produced is missing and the plain one is there, so a project that
 // really does have that layout keeps working.
 func unjoinCompDir(compDir, name string) string {
+	for len(compDir) > 0 && os.IsPathSeparator(compDir[len(compDir)-1]) {
+		compDir = compDir[:len(compDir)-1]
+	}
 	if compDir == "" || !strings.HasPrefix(name, compDir) ||
 		len(name) == len(compDir) || !os.IsPathSeparator(name[len(compDir)]) {
 		return name
 	}
-	if _, err := os.Stat(name); err == nil {
+	if _, err := os.Stat(name); !errors.Is(err, fs.ErrNotExist) {
 		return name
 	}
 	// A DOS-style join drops the drive from the name; put it back.
 	absolute := filepath.VolumeName(compDir) + name[len(compDir):]
-	if _, err := os.Stat(absolute); err != nil {
+	if info, err := os.Stat(absolute); err != nil || !info.Mode().IsRegular() {
 		return name
 	}
 	return absolute

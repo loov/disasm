@@ -19,12 +19,31 @@ func TestUnjoinCompDir(t *testing.T) {
 	if got := unjoinCompDir(filepath.Join(dir, "build"), joined); got != real {
 		t.Errorf("unjoinCompDir(joined) = %q, want %q", got, real)
 	}
+	build := filepath.Join(dir, "build")
+	if got := unjoinCompDir(build+string(filepath.Separator), joined); got != real {
+		t.Errorf("trailing separator: got %q, want %q", got, real)
+	}
+	if path := filepath.Dir(joined); unjoinCompDir(build, path) != path {
+		t.Error("replaced a missing source path with a directory")
+	}
+	// A regular file in place of a directory yields ENOTDIR.
+	if err := os.WriteFile(build, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(joined); !os.IsNotExist(err) {
+		if got := unjoinCompDir(build, joined); got != joined {
+			t.Errorf("rewrote path after a stat error: %q", got)
+		}
+	}
+	if err := os.Remove(build); err != nil {
+		t.Fatal(err)
+	}
 	// A name that really is under the compilation directory is left be.
 	if got := unjoinCompDir(dir, real); got != real {
 		t.Errorf("unjoinCompDir(real) = %q, want it unchanged", got)
 	}
 	// Nothing to check against on disk: keep what dwarf gave.
-	missing := filepath.Join(dir, "build", "nowhere", "x.c")
+	missing := joined + ".missing"
 	if got := unjoinCompDir(filepath.Join(dir, "build"), missing); got != missing {
 		t.Errorf("unjoinCompDir(missing) = %q, want it unchanged", got)
 	}

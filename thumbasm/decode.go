@@ -60,16 +60,22 @@ func candidates(width int, x uint32) []*encoding {
 // consume one IT slot. Truncated instructions return Len zero and leave
 // the decoder state unchanged.
 func (d *Decoder) Decode(code []byte, pc uint64) (Inst, error) {
+	inst, _, err := d.decode(code, pc)
+	return inst, err
+}
+
+// decode also reports which encoding won, for differential testing.
+func (d *Decoder) decode(code []byte, pc uint64) (Inst, *encoding, error) {
 	prepare.Do(compileTables)
 	if len(code) < 2 {
-		return Inst{}, errShort
+		return Inst{}, nil, errShort
 	}
 	hw1 := uint32(binary.LittleEndian.Uint16(code))
 	width := 16
 	x := hw1
 	if hw1>>11 >= 0b11101 {
 		if len(code) < 4 {
-			return Inst{}, errShort
+			return Inst{}, nil, errShort
 		}
 		width = 32
 		x = hw1<<16 | uint32(binary.LittleEndian.Uint16(code[2:]))
@@ -123,10 +129,10 @@ func (d *Decoder) Decode(code []byte, pc uint64) (Inst, error) {
 			Call:      e.mnemonic == "BL" || e.mnemonic == "BLX",
 		}
 		d.advance(e, ev)
-		return inst, nil
+		return inst, e, nil
 	}
 	d.advance(nil, ev)
-	return Inst{Len: width / 8}, errUnknown
+	return Inst{Len: width / 8}, nil, errUnknown
 }
 
 // advance updates the IT state after decoding one instruction.

@@ -2,8 +2,10 @@ package xtensaasm
 
 import (
 	"bufio"
+	"bytes"
 	"debug/elf"
 	"encoding/hex"
+	"fmt"
 	"os"
 	"os/exec"
 	"regexp"
@@ -34,6 +36,7 @@ func TestDecode(t *testing.T) {
 		{"000180", 0, "ret", 0},
 		{"000190", 0, "retw", 0},
 		{"f1e100", 0, "rfdo 1", 0},
+		{"f1fea0", 0, "ldpte", 0},
 		{"f1e110", 0, "rfdd", 0},
 		{"f1e000", 0, "rfdo 0", 0},
 		{"404010", 0, "ssai 16", 0},
@@ -153,60 +156,155 @@ func TestCompareObjdump(t *testing.T) {
 	if path == "" {
 		t.Skip("XTENSAASM_ELF not set")
 	}
-	objdump := os.Getenv("OBJDUMP")
-	if objdump == "" {
-		objdump = "gobjdump"
-	}
-	out, err := exec.Command(objdump, "-d", path).Output()
-	if err != nil {
-		t.Skipf("objdump: %v", err)
-	}
 	f, err := elf.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer f.Close()
 	text := f.Section(".text")
-	data, _ := text.Data()
+	if text == nil {
+		t.Fatal("missing .text section")
+	}
+	data, err := text.Data()
+	if err != nil {
+		t.Fatal(err)
+	}
+	compareObjdump(t, path, text.Addr, data, true)
+}
 
-	rx := regexp.MustCompile(`^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(\S+)\s*(.*)$`)
-	sc := bufio.NewScanner(strings.NewReader(string(out)))
-	var total, mismatches int
+func compareObjdump(t *testing.T, path string, base uint64, data []byte, allowData bool) int {
+	t.Helper()
+	objdump := os.Getenv("OBJDUMP")
+	if objdump == "" {
+		objdump = "gobjdump"
+	}
+	out, err := exec.Command(objdump, "-d", "-z", "-j", ".text", "--", path).CombinedOutput()
+	if err != nil {
+		t.Fatalf("objdump: %v\n%s", err, out)
+	}
+	compared, err := compareOutput(base, data, out, allowData)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("%d instructions compared", compared)
+	return compared
+}
+
+var instructionLine = regexp.MustCompile(`^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(\S+)\s*(.*)$`)
+
+func compareOutput(pc uint64, data, out []byte, allowData bool) (int, error) {
+	sc := bufio.NewScanner(bytes.NewReader(out))
+	compared := 0
 	for sc.Scan() {
-		m := rx.FindStringSubmatch(sc.Text())
-		// objdump spells undefined words (literal pools inside .text) as
-		// "excw" and FLIX bundles as "{ ... }"; neither is code here.
-		if m == nil || m[3] == ".byte" || m[3] == "{" || m[3] == "}" || m[3] == "excw" || strings.HasPrefix(m[3], "mul") && strings.Contains(m[3], ".") {
-			continue // MAC16 is not implemented either
-		}
-		pc, _ := strconv.ParseUint(m[1], 16, 64)
-		if pc < text.Addr || pc >= text.Addr+text.Size {
+		m := instructionLine.FindStringSubmatch(sc.Text())
+		if m == nil {
 			continue
 		}
-		ops := m[4]
-		if i := strings.Index(ops, " <"); i >= 0 {
-			ops = ops[:i]
-		}
-		want := strings.TrimSpace(m[3] + " " + ops)
-		// Targets print as bare hex; we write 0x.
-		want = regexp.MustCompile(`\b([0-9a-f]{6,8})$`).ReplaceAllString(want, "0x$1")
-		total++
-		inst, err := Decode(data[pc-text.Addr:], pc)
+		addr, err := strconv.ParseUint(m[1], 16, 64)
 		if err != nil {
-			mismatches++
-			if mismatches < 40 {
-				t.Errorf("%#x: undecoded (%v), objdump %q (%s)", pc, err, want, m[2])
-			}
+			return 0, err
+		}
+		if addr != pc {
+			return 0, fmt.Errorf("expected instruction at %#x, got %#x", pc, addr)
+		}
+		word, mn, ops := m[2], m[3], m[4]
+		size := len(word) / 2
+		if len(word)%2 != 0 || size > len(data) {
+			return 0, fmt.Errorf("%#x: invalid instruction length for %s", pc, word)
+		}
+		code := data[:size]
+		data = data[size:]
+		pc += uint64(size)
+		// Literal pools and padding can appear inside a real ELF's .text.
+		if allowData && (mn == ".byte" && size == 1 || mn == "{" && code[0]&15 >= 14) {
 			continue
 		}
-		if inst.Text != want || inst.Len != len(m[2])/2 {
-			mismatches++
-			if mismatches < 40 {
-				t.Errorf("%#x: got %q (%d), objdump %q (%s)", pc, inst.Text, inst.Len, want, m[2])
+		inst, err := Decode(code, addr)
+		if size != inst.Len {
+			return 0, fmt.Errorf("%#x: %s decoded as %d bytes, want %d", addr, word, inst.Len, size)
+		}
+		// GNU also spells undefined instructions "excw".
+		if mn == "excw" && word != "002080" {
+			if err == errUnknown || knownExtension(inst) {
+				continue
 			}
+			return 0, fmt.Errorf("%#x: %s decoded as %q, undefined in objdump", addr, word, inst.Text)
+		}
+		// MAC16 uses op0=4. Floating-point mul.s is implemented.
+		if code[0]&15 == 4 && err == errUnknown && mac16(mn) {
+			continue
+		}
+		ops, _, _ = strings.Cut(ops, " <")
+		ops, _, _ = strings.Cut(ops, " (")
+		if inst.HasTarget {
+			// Only the final operand is an address. GNU may omit its 0x prefix.
+			i := strings.LastIndexByte(ops, ' ') + 1
+			target, parseErr := strconv.ParseUint(strings.TrimPrefix(ops[i:], "0x"), 16, 32)
+			if parseErr != nil {
+				return 0, parseErr
+			}
+			ops = ops[:i] + "0x" + strconv.FormatUint(target, 16)
+		}
+		want := strings.TrimSpace(mn + " " + ops)
+		if err != nil || inst.Text != want {
+			return 0, fmt.Errorf("%#x: %s decoded as %q (%v), objdump %q", addr, word, inst.Text, err, want)
+		}
+		compared++
+	}
+	if err := sc.Err(); err != nil {
+		return 0, err
+	}
+	if compared == 0 || len(data) != 0 {
+		return 0, fmt.Errorf("incomplete objdump output: %d instructions compared, %d bytes left", compared, len(data))
+	}
+	return compared, nil
+}
+
+func mac16(mn string) bool {
+	op, _, _ := strings.Cut(mn, ".")
+	switch op {
+	case "mul", "mula", "muls", "umul", "ldinc", "lddec":
+		return mn != "mul.s"
+	}
+	return false
+}
+
+// GNU's default Xtensa configuration omits optional registers and RER.
+// We also print numeric register operands for unrecognized register numbers.
+func knownExtension(inst Inst) bool {
+	mn, _, _ := strings.Cut(inst.Text, " ")
+	switch mn {
+	case "rer", "rsr", "wsr", "xsr", "rur", "wur",
+		"rsr.atomctl", "rsr.mecr", "wsr.mecr", "xsr.meps", "rsr.intclear", "xsr.intclear":
+		return true
+	}
+	return false
+}
+
+func TestCompareOutput(t *testing.T) {
+	code, err := hex.DecodeString("e0080000400000002a80200006000021ffff")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const output = `0: 0008e0 callx8 a8
+3: 004000 break 0, 0
+6: 2a0000 mul.s f0, f0, f0
+9: 002080 excw
+c: 000006 j 10 <label>
+f: ffff21 l32r a2, c (0x1234)`
+	if n, err := compareOutput(0, code, []byte(output), false); err != nil || n != 6 {
+		t.Fatalf("compared %d instructions: %v", n, err)
+	}
+	for _, bad := range []string{
+		"", output[:strings.LastIndexByte(output, '\n')], strings.Replace(output, "mul.s", "excw", 1),
+		strings.Replace(output, "j 10", "j xyz", 1),
+		strings.Replace(output, "3:", "4:", 1), strings.Replace(output, "0:", "10000000000000000:", 1),
+		output + "\n" + strings.Repeat("x", 1<<16),
+	} {
+		if _, err := compareOutput(0, code, []byte(bad), false); err == nil {
+			t.Errorf("accepted %.160q", bad)
 		}
 	}
-	t.Logf("%d instructions, %d mismatches", total, mismatches)
 }
 
 func BenchmarkDecode(b *testing.B) {

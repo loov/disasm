@@ -133,6 +133,7 @@ var encodings = []encoding{
 	{"sdct", 0, 1, 15, 9, wild, wild, "", "at,as"},
 	{"rfdo", 0, 1, 15, 14, wild, 0, "", "s"},
 	{"rfdd", 0, 1, 15, 14, wild, 1, "", ""},
+	{"ldpte", 0, 1, 15, 15, wild, wild, "", ""},
 	// op1=2 RST2.
 	{"andb", 0, 2, 0, wild, wild, wild, "", "br,bs,bt"},
 	{"andbc", 0, 2, 1, wild, wild, wild, "", "br,bs,bt"},

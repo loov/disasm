@@ -66,15 +66,18 @@ func StackAccesses(arch string, insts []objfile.Inst) []StackAccess {
 		if in.Op == "" {
 			continue
 		}
-		op, _, _ := strings.Cut(in.Op, ".")
-		_, rest, ok := strings.Cut(in.Text, " ")
-		if !ok {
+		// The rendered op carries widths and pseudo-ops such as MOVV
+		// (an OR with zero). Use the decoder op for instruction identity.
+		op, rest, ok := strings.Cut(strings.TrimPrefix(in.Text, "LOCK "), " ")
+		op, _, _ = strings.Cut(op, ".")
+		if !ok || noAccess(arch, in) {
+			if in.Call {
+				clear(alias)
+			}
 			continue
 		}
 		// ppc64 GoSyntax joins operands with a bare comma and the other
 		// architectures with comma-space, so the space is optional.
-		// Register pairs like (R0, R1) split in two, which is harmless
-		// because neither fragment matches anything below.
 		var args []string
 		for arg := range strings.SplitSeq(rest, ",") {
 			args = append(args, strings.TrimPrefix(arg, " "))
@@ -84,13 +87,14 @@ func StackAccesses(arch string, insts []objfile.Inst) []StackAccess {
 			return ok || alias[memBase(arg)]
 		}
 
+		dst := args[len(args)-1]
+		readonly := readOnly(in.Op, len(args))
 		if !leaOps[op] && slices.ContainsFunc(args, isStack) {
-			regs, slots := weight(op, args)
+			regs, slots := weight(op, args, in.GNU)
 			out[i] = StackAccess{
 				Regs:  regs,
 				Slots: slots,
-				// The destination is the last operand in Go syntax.
-				Store: isStack(last(args)) && !readOnly(op),
+				Store: writesMemory(in.Op) || isStack(dst) && !readonly,
 			}
 		}
 
@@ -98,23 +102,19 @@ func StackAccesses(arch string, insts []objfile.Inst) []StackAccess {
 			continue
 		}
 		switch {
-		case op == "CALL" || op == "JAL" || op == "JALR":
+		case in.Call:
 			clear(alias)
-		case addOps[op] && len(args) >= 2 && last(args) != sp && slices.Contains(args[:len(args)-1], sp):
-			alias[last(args)] = true
-		case movOps[op] && len(args) == 2 && args[0] == sp && args[1] != sp:
-			alias[args[1]] = true
-		case leaOps[op] && len(args) == 2:
-			if _, ok := StackRef(arch, args[0]); ok {
-				alias[args[1]] = true
-			} else {
-				delete(alias, args[1])
-			}
-		case readOnly(op):
-			// Comparisons and tests write no operand.
-		case len(args) > 0:
-			// Any other write to a scratch register ends its alias.
-			delete(alias, last(args))
+		case readonly || in.Op == "STNP":
+			// STNP lists its two source registers after memory.
+		case arch == "arm64" && pairSlots[op] != 0 && strings.HasPrefix(in.Op, "LD") && len(args) == 3:
+			// LDP lists (R0, R1), LDNP lists R1, R0.
+			delete(alias, strings.TrimPrefix(args[1], "("))
+			delete(alias, strings.TrimSuffix(dst, ")"))
+		case dst != sp && stackAddress(op, args, sp),
+			leaOps[op] && len(args) == 2 && isStack(args[0]):
+			alias[dst] = true
+		default:
+			delete(alias, dst)
 		}
 	}
 	return out
@@ -138,7 +138,7 @@ func StackRef(arch, arg string) (reg string, ok bool) {
 
 // spDisp maps each architecture to the operand pattern of its
 // stack-pointer displacements, as rendered by GoSyntax: 0x10(SP) on
-// amd64/386, -112(RSP) on arm64, 16(X2) on riscv64, -128(R1) on ppc64,
+// amd64/386, -112(RSP) on arm64, 16(X2) on RISC-V, -128(R1) on ppc64,
 // 48(R3) on loong64, -0x50(R13) on arm, and on s390x both the plain
 // -104(R15) form and the indexed -104(R0)(R15*1) form. An empty arch
 // matches the SP, RSP and X2 forms, for callers that do not know it.
@@ -147,6 +147,7 @@ var spDisp = map[string]*regexp.Regexp{
 	"amd64":   spPattern(`\(SP\)`),
 	"386":     spPattern(`\(SP\)`),
 	"arm64":   spPattern(`\(RSP\)`),
+	"riscv32": spPattern(`\(X2\)`),
 	"riscv64": spPattern(`\(X2\)`),
 	"ppc64":   spPattern(`\(R1\)`),
 	"ppc64le": spPattern(`\(R1\)`),
@@ -170,36 +171,27 @@ var pairSlots = map[string]int{
 	"LDP": 2, "STP": 2,
 	"FLDPD": 2, "FSTPD": 2,
 	"FLDPQ": 4, "FSTPQ": 4,
+	"LDNP": 2, "STNP": 2, "LDNPW": 1, "STNPW": 1,
+	"VLDNP": 2, "VSTNP": 2,
+	"LDXP": 2, "LDAXP": 2, "STXP": 2, "STLXP": 2,
+	"LDXPW": 1, "LDAXPW": 1, "STXPW": 1, "STLXPW": 1,
 }
 
-// multiOps are the s390x 64-bit load and store multiple mnemonics. A
-// stack access by one of them moves one register and touches one slot
-// for each register in its range. The 32-bit STM and STMY are left out
-// because Go's s390x linkage never emits them.
-var multiOps = map[string]bool{"LMG": true, "STMG": true}
-
-// vec16Ops are the amd64 16-byte vector moves, which move one register
-// and touch two slots. The compiler also uses them to clear or copy
-// stack memory 16 bytes at a time, as in MOVUPS X15, 0x28(SP) with the
-// fixed zero register X15.
-var vec16Ops = map[string]bool{"MOVUPS": true, "MOVOU": true, "MOVO": true}
-
-// leaOps are the mnemonics whose memory-shaped operand is address
-// arithmetic, not a memory access.
 var leaOps = map[string]bool{"LEAQ": true, "LEAL": true, "LEAW": true}
 
-// addOps are the mnemonics that yield a stack address when a source
-// operand is the stack pointer. arm64 uses ADD $off, RSP, R27. On
-// riscv64 and loong64 a LUI or LU12IW first loads the offset into the
-// destination register, and the ADD adds the stack pointer to it.
-var addOps = map[string]bool{
-	"ADD": true, "SUB": true,
-	"ADDV": true, "ADDVU": true, "SUBV": true, "SUBVU": true,
+// stackAddress reports whether the Go operands compute an SP-relative
+// address. In SUB a, b, d the result is b-a. SUB a, d computes d-a.
+func stackAddress(op string, args []string, sp string) bool {
+	switch op {
+	case "ADD", "ADDI", "ADDV", "ADDVU", "ADDQ", "ADDL":
+		return slices.Contains(args[:len(args)-1], sp)
+	case "SUB", "SUBV", "SUBVU":
+		return len(args) == 3 && args[1] == sp && args[0] != sp
+	case "MOV", "MOVD", "MOVV", "MOVQ", "MOVL":
+		return len(args) == 2 && args[0] == sp
+	}
+	return false
 }
-
-// movOps are the register-to-register moves that can copy the stack
-// pointer into another register, in each architecture's spelling.
-var movOps = map[string]bool{"MOV": true, "MOVD": true, "MOVV": true}
 
 // spName is the stack-pointer register as it is rendered in register
 // (non-memory) operands, for the architectures whose compilers
@@ -209,40 +201,91 @@ var spName = map[string]string{
 	"amd64":   "SP",
 	"386":     "SP",
 	"arm64":   "RSP",
+	"riscv32": "X2",
 	"riscv64": "X2",
 	"loong64": "R3",
 }
 
-// readOnly reports the mnemonics that read their last operand instead
-// of writing it. These are comparisons, tests, and the s390x LMG,
-// which lists the register range first just like STMG.
-func readOnly(op string) bool {
-	// BTS, BTR and BTC write their operand, so match the plain bit
-	// tests by name instead of by the BT prefix.
-	switch op {
-	case "LMG", "BTQ", "BTL", "BTW":
+// noAccess excludes hints and register branches whose operands look
+// like memory. Only x86 indirect branches can read a target from memory.
+func noAccess(arch string, in objfile.Inst) bool {
+	switch in.Op {
+	case "NOP", "PRFM", "PRFUM", "PLD", "PLDW", "PLI", "PRELD", "PRELDX":
+		return true
+	case "BLR", "BR", "JALR", "JIRL", "BLX":
 		return true
 	}
-	return strings.HasPrefix(op, "CMP") || strings.HasPrefix(op, "TEST")
+	if arch == "s390x" {
+		// LA and LAY have the same Go spelling as an actual load.
+		gnu, _, _ := strings.Cut(in.GNU, " ")
+		return gnu == "la" || gnu == "lay" || gnu == "pfd"
+	}
+	return strings.HasPrefix(in.Op, "PREFETCH")
+}
+
+// readOnly reports whether the last operand is only read.
+func readOnly(op string, nargs int) bool {
+	switch op {
+	case "BT", "BTQ", "BTL", "BTW", "CALL", "JMP", "LCALL", "LJMP", "PUSH":
+		return true
+	case "MUL", "IMUL", "DIV", "IDIV":
+		return nargs == 1
+	}
+	// CMPXCHG may write the operand even though its prefix is CMP.
+	return strings.HasPrefix(op, "TEST") || (strings.HasPrefix(op, "CMP") && !strings.HasPrefix(op, "CMPXCHG"))
+}
+
+// These stores and atomic updates place a source, status or result
+// register after their memory operand.
+func writesMemory(op string) bool {
+	return op == "STNP" || strings.HasPrefix(op, "STREX") ||
+		strings.HasPrefix(op, "STX") || strings.HasPrefix(op, "STLX") ||
+		strings.HasPrefix(op, "SC.") || strings.HasPrefix(op, "AM")
 }
 
 // weight is the number of registers a stack access by op moves and
 // the number of 8-byte stack slots it touches.
-func weight(op string, args []string) (regs, slots int) {
+func weight(op string, args []string, gnu string) (regs, slots int) {
 	if s, ok := pairSlots[op]; ok {
+		// VLDNP and VSTNP lose the register width in Go syntax.
+		if op == "VLDNP" || op == "VSTNP" {
+			_, operands, _ := strings.Cut(gnu, " ")
+			switch {
+			case strings.HasPrefix(operands, "q"):
+				return 2, 4
+			case strings.HasPrefix(operands, "s"):
+				return 2, 1
+			}
+		}
 		return 2, s
 	}
-	if vec16Ops[op] {
+	switch strings.TrimPrefix(op, "V") {
+	case "FMOVQ", "CMPXCHG16B":
+		return 1, 2
+	case "MOVUPS", "MOVAPS", "MOVUPD", "MOVAPD", "MOVOU", "MOVO", "MOVDQU", "MOVDQA",
+		"MOVDQU8", "MOVDQU16", "MOVDQU32", "MOVDQU64", "MOVDQA32", "MOVDQA64",
+		"LDDQU", "MOVNTDQ", "MOVNTDQA", "MOVNTPS", "MOVNTPD":
+		for _, arg := range args {
+			if strings.HasPrefix(arg, "Y") {
+				return 1, 4
+			}
+			if strings.HasPrefix(arg, "Z") {
+				return 1, 8
+			}
+		}
 		return 1, 2
 	}
-	if multiOps[op] && len(args) == 3 {
-		if a, aok := regNum(args[0]); aok {
-			if b, bok := regNum(args[1]); bok {
-				// The register range wraps modulo 16, so STMG R14, R2
-				// stores R14, R15, R0, R1 and R2.
-				r := (b-a+16)%16 + 1
-				return r, r
-			}
+	if (op == "LMG" || op == "STMG") && len(args) == 3 {
+		// LMG puts memory first, STMG puts it last.
+		if op == "LMG" {
+			args = args[1:]
+		}
+		a, aok := regNum(args[0])
+		b, bok := regNum(args[1])
+		if aok && bok {
+			// The register range wraps modulo 16.
+			r := (b-a+16)%16 + 1
+			return r, r
 		}
 	}
 	return 1, 1
@@ -274,10 +317,4 @@ func memBase(arg string) string {
 		}
 	}
 	return arg[i+1 : len(arg)-1]
-}
-
-// last returns the final operand, which is the destination in Go
-// syntax.
-func last(args []string) string {
-	return args[len(args)-1]
 }

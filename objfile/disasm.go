@@ -35,12 +35,15 @@ type Inst struct {
 	// Text is the Go assembler syntax and GNU the native syntax, with
 	// the symbol at a resolved address appended objdump style ("<f>").
 	// Thumb, AVR and Xtensa have no Go syntax: Text is the native text
-	// and GNU equals it.
+	// and GNU equals it for decoded instructions. Data and undecodable
+	// bytes use architecture-independent pseudo-instructions.
 	Text, GNU string
 	// Ref is the absolute address the instruction refers to, when it
 	// has one inside the binary: the target of a branch or call, or the
 	// data a pc-relative load or lea addresses. Zero for none.
 	Ref uint64
+	// HasRef distinguishes a reference to address zero from none.
+	HasRef bool
 	// RefKnown is always true; it predates Ref being set on every arch.
 	RefKnown bool
 	// Call reports a call instruction; Ref is zero when the callee is
@@ -59,18 +62,24 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 	defer decodeMu.Unlock()
 
 	code, addr := fn.Code(), fn.Addr
-	lookup := b.Lookup
+	lookup := func(a uint64) (string, uint64) {
+		// A Go archive contains unresolved relocation placeholders.
+		if b.NoLayout {
+			return "", 0
+		}
+		return b.Lookup(a)
+	}
 	// The x/arch native renderers print bare addresses; resolve records
 	// what their Go renderers resolved so the same symbols are appended
 	// to the native text, objdump style: "call 0x475ca0 <runtime.f>".
 	var refs []string
-	// ref is the first address the Go renderer asked about that lies in
-	// the binary: the branch target, or the data a load addresses.
+	// Explicitly decoded operands take precedence over renderer lookups.
 	var ref uint64
+	var hasRef bool
 	resolve := func(a uint64) (string, uint64) {
 		name, base := lookup(a)
-		if ref == 0 && b.Contains(a) {
-			ref = a
+		if !b.NoLayout && !hasRef && b.Contains(a) {
+			ref, hasRef = a, true
 		}
 		if name != "" {
 			ref := name
@@ -84,20 +93,32 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 		return name, base
 	}
 	var insts []Inst
-	emit := func(n int, op, text, gnu string) {
+	emit := func(n int, op, text, gnu string, call bool) {
 		for _, ref := range refs {
 			gnu += " <" + ref + ">"
 		}
 		refs = refs[:0]
-		textOp, _, _ := strings.Cut(text, " ")
+		if text == "" {
+			text = gnu
+		}
 		insts = append(insts, Inst{Addr: addr, Len: n, Op: op, Text: text, GNU: gnu,
-			Ref: ref, RefKnown: true, Call: isCall[textOp]})
-		ref = 0
+			Ref: ref, HasRef: hasRef, RefKnown: true, Call: call})
+		ref, hasRef = 0, false
 		code, addr = code[n:], addr+uint64(n)
+	}
+	emitNative := func(n int, op, text string, call, hasTarget bool, target uint64) {
+		if hasTarget {
+			resolve(target)
+		}
+		emit(n, op, "", text, call)
+	}
+	emitGo := func(n int, op, text, gnu string) {
+		textOp, _, _ := strings.Cut(text, " ")
+		emit(n, op, text, gnu, isCall[textOp])
 	}
 	undecodable := func(n int) {
 		n = min(n, len(code))
-		emit(n, "", fmt.Sprintf("BYTE %#x", code[:n]), fmt.Sprintf(".byte %#x", code[:n]))
+		emitGo(n, "", fmt.Sprintf("BYTE %#x", code[:n]), fmt.Sprintf(".byte %#x", code[:n]))
 	}
 	reader := textReader{code, addr}
 	// data emits w little-endian bytes as a data word: literal pools and
@@ -114,7 +135,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 		if w == 4 {
 			text = fmt.Sprintf("WORD $%#08x", v) // what go tool objdump prints
 		}
-		emit(w, "", text, gnu)
+		emitGo(w, "", text, gnu)
 	}
 
 	switch b.Arch {
@@ -126,7 +147,18 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				undecodable(1)
 				continue
 			}
-			emit(inst.Len, inst.Op.String(), x86asm.GoSyntax(inst, addr, resolve), x86asm.GNUSyntax(inst, addr, nil))
+			// x86asm skips symbol lookup at PC zero or zero displacement.
+			for _, arg := range inst.Args {
+				switch a := arg.(type) {
+				case x86asm.Rel:
+					resolve(addr + uint64(inst.Len) + uint64(a))
+				case x86asm.Mem:
+					if a.Base == x86asm.RIP && a.Segment == 0 {
+						resolve(addr + uint64(inst.Len) + uint64(a.Disp))
+					}
+				}
+			}
+			emitGo(inst.Len, inst.Op.String(), x86asm.GoSyntax(inst, addr, resolve), x86asm.GNUSyntax(inst, addr, nil))
 		}
 	case "arm64":
 		for len(code) > 0 {
@@ -135,7 +167,11 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				undecodable(4)
 				continue
 			}
-			emit(4, inst.Op.String(), arm64asm.GoSyntax(inst, addr, resolve, reader), arm64asm.GNUSyntax(inst))
+			pc := addr
+			if inst.Op == arm64asm.ADRP {
+				pc &^= 0xfff
+			}
+			emitGo(4, inst.Op.String(), arm64asm.GoSyntax(inst, pc, resolve, reader), arm64asm.GNUSyntax(inst))
 		}
 	case "arm":
 		// A section without mapping symbols uses the Thumb bit on
@@ -152,22 +188,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 						undecodable(min(2, int(end-addr)))
 						continue
 					}
-					text := inst.Text
-					if inst.HasTarget {
-						if name, base := lookup(inst.Target); name != "" {
-							if base == inst.Target {
-								text += " <" + name + ">"
-							} else {
-								text += fmt.Sprintf(" <%s+%#x>", name, inst.Target-base)
-							}
-						}
-					}
-					in := Inst{Addr: addr, Len: inst.Len, Op: inst.Mnemonic, Text: text, GNU: text, Call: inst.Call, RefKnown: true}
-					if inst.Branch {
-						in.Ref = inst.Target
-					}
-					insts = append(insts, in)
-					code, addr = code[inst.Len:], addr+uint64(inst.Len)
+					emitNative(inst.Len, inst.Mnemonic, inst.Text, inst.Call, inst.HasTarget, inst.Target)
 				}
 			case 'd':
 				for addr < end {
@@ -196,7 +217,13 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 						undecodable(min(4, int(end-addr)))
 						continue
 					}
-					emit(inst.Len, inst.Op.String(), armasm.GoSyntax(inst, addr, resolve, reader), armasm.GNUSyntax(inst))
+					symbol := resolve
+					if mem, ok := inst.Args[1].(armasm.Mem); ok && mem.Base == armasm.PC && mem.Sign == 0 && mem.Mode == armasm.AddrOffset {
+						// GoSyntax looks up the loaded value, not its address.
+						resolve(uint64(uint32(addr) + 8 + uint32(mem.Offset)))
+						symbol = lookup
+					}
+					emitGo(inst.Len, inst.Op.String(), armasm.GoSyntax(inst, addr, symbol, reader), armasm.GNUSyntax(inst))
 				}
 			}
 		}
@@ -207,22 +234,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				undecodable(2)
 				continue
 			}
-			text := inst.Text
-			if inst.HasTarget {
-				if name, base := lookup(inst.Target); name != "" {
-					if base == inst.Target {
-						text += " <" + name + ">"
-					} else {
-						text += fmt.Sprintf(" <%s+%#x>", name, inst.Target-base)
-					}
-				}
-			}
-			in := Inst{Addr: addr, Len: inst.Len, Op: inst.Mnemonic, Text: text, GNU: text, Call: inst.Call, RefKnown: true}
-			if inst.HasTarget {
-				in.Ref = inst.Target
-			}
-			insts = append(insts, in)
-			code, addr = code[inst.Len:], addr+uint64(inst.Len)
+			emitNative(inst.Len, inst.Mnemonic, inst.Text, inst.Call, inst.HasTarget, inst.Target)
 		}
 	case "xtensa":
 		literals := b.literalPools()
@@ -236,22 +248,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				undecodable(1)
 				continue
 			}
-			text := inst.Text
-			if inst.HasTarget {
-				if name, base := lookup(inst.Target); name != "" && inst.Branch {
-					if base == inst.Target {
-						text += " <" + name + ">"
-					} else {
-						text += fmt.Sprintf(" <%s+%#x>", name, inst.Target-base)
-					}
-				}
-			}
-			in := Inst{Addr: addr, Len: inst.Len, Op: inst.Mnemonic, Text: text, GNU: text, Call: inst.Call, RefKnown: true}
-			if inst.Branch {
-				in.Ref = inst.Target
-			}
-			insts = append(insts, in)
-			code, addr = code[inst.Len:], addr+uint64(inst.Len)
+			emitNative(inst.Len, inst.Mnemonic, inst.Text, inst.Call, inst.HasTarget, inst.Target)
 		}
 	case "loong64":
 		for len(code) > 0 {
@@ -260,7 +257,14 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				undecodable(4)
 				continue
 			}
-			emit(4, inst.Op.String(), loong64asm.GoSyntax(inst, addr, resolve), loong64asm.GNUSyntax(inst))
+			if inst.Op != loong64asm.JIRL {
+				for _, arg := range inst.Args {
+					if off, ok := arg.(loong64asm.OffsetSimm); ok {
+						resolve(addr + uint64(off.Imm))
+					}
+				}
+			}
+			emitGo(4, inst.Op.String(), loong64asm.GoSyntax(inst, addr, resolve), loong64asm.GNUSyntax(inst))
 		}
 	case "ppc64", "ppc64le":
 		for len(code) > 0 {
@@ -271,9 +275,14 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 			}
 			// Op is the Go spelling like every other arch; ppc64asm's own
 			// Op.String is the lowercase Power mnemonic.
+			for _, arg := range inst.Args {
+				if label, ok := arg.(ppc64asm.Label); ok {
+					resolve(uint64(int64(int32(label))))
+				}
+			}
 			text := ppc64asm.GoSyntax(inst, addr, resolve)
 			op, _, _ := strings.Cut(text, " ")
-			emit(inst.Len, op, text, ppc64asm.GNUSyntax(inst, addr))
+			emitGo(inst.Len, op, text, ppc64asm.GNUSyntax(inst, addr))
 		}
 	case "riscv64", "riscv32":
 		for len(code) > 0 {
@@ -287,7 +296,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 					imm = imm << 20 >> 20
 					inst := riscv64asm.Inst{Op: riscv64asm.JAL, Enc: enc, Len: 2}
 					inst.Args[0], inst.Args[1] = riscv64asm.X1, riscv64asm.Simm{Imm: imm, Decimal: true, Width: 21}
-					emit(2, inst.Op.String(), riscv64asm.GoSyntax(inst, addr, resolve, reader), riscv64asm.GNUSyntax(inst))
+					emitGo(2, inst.Op.String(), riscv64asm.GoSyntax(inst, addr, resolve, reader), riscv64asm.GNUSyntax(inst))
 					continue
 				}
 			}
@@ -296,7 +305,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				undecodable(2)
 				continue
 			}
-			emit(inst.Len, inst.Op.String(), riscv64asm.GoSyntax(inst, addr, resolve, reader), riscv64asm.GNUSyntax(inst))
+			emitGo(inst.Len, inst.Op.String(), riscv64asm.GoSyntax(inst, addr, resolve, reader), riscv64asm.GNUSyntax(inst))
 		}
 	case "s390x":
 		for len(code) > 0 {
@@ -308,7 +317,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 			// s390xasm's Op.String is lowercase, like ppc64asm's.
 			text := s390xasm.GoSyntax(inst, addr, resolve)
 			op, _, _ := strings.Cut(text, " ")
-			emit(inst.Len, op, text, s390xasm.GNUSyntax(inst, addr))
+			emitGo(inst.Len, op, text, s390xasm.GNUSyntax(inst, addr))
 		}
 	default:
 		return nil, fmt.Errorf("unsupported architecture %q", b.Arch)

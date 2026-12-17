@@ -87,3 +87,62 @@ func TestARMPoolWordResemblingLoad(t *testing.T) {
 		t.Errorf("pool word mistaken for LDR: %+v", got)
 	}
 }
+
+func TestNativeReferences(t *testing.T) {
+	for _, tc := range []struct {
+		arch string
+		code string
+		ref  uint64
+	}{
+		{"amd64", "488d0500000000", 0x100b},         // LEA 0(RIP)
+		{"arm64", "00000090", 0x1000},               // ADRP, page of current PC
+		{"arm", "00009fe51eff2fe104100000", 0x100c}, // LDR literal containing another mapped address
+		{"arm", "0048", 0x1008},                     // Thumb LDR
+		{"xtensa", "21ffff", 0x1000},                // L32R
+		{"loong64", "3ffcff43", 0x1000},             // BEQZ backwards
+		{"ppc64", "48001002", 0x1000},               // BA
+		{"ppc64", "48001003", 0x1000},               // BLA
+	} {
+		t.Run(tc.arch+"/"+tc.code, func(t *testing.T) {
+			b := nativeBinary(t, tc.arch, 0x1004, tc.code)
+			b.addRange(0x1000, 0x100)
+			b.syms = []sym{{name: "target", addr: tc.ref, size: 1}}
+			if tc.code == "0048" {
+				var arm armRegionsBuilder
+				arm.addFunc(0x1005)
+				b.arm32 = arm.regions()
+			}
+			got := decodeNative(t, b)[0]
+			if !got.HasRef || got.Ref != tc.ref || !strings.Contains(got.GNU, "<target>") {
+				t.Errorf("want reference to %#x <target>, got %+v", tc.ref, got)
+			}
+		})
+	}
+}
+
+func TestNativeUnresolved(t *testing.T) {
+	for arch, code := range map[string]string{"arm": "00e0", "avr": "01c0", "xtensa": "060000", "amd64": "e80000000090"} {
+		b := nativeBinary(t, arch, 0x1000, code)
+		if arch == "arm" {
+			var arm armRegionsBuilder
+			arm.addFunc(0x1001)
+			b.arm32 = arm.regions()
+		}
+		if arch == "amd64" {
+			b.NoLayout = true
+			b.syms = []sym{{name: "caller", addr: 0x1000, size: 6}}
+		}
+		got := decodeNative(t, b)[0]
+		if got.HasRef || got.Ref != 0 || strings.Contains(got.GNU, "caller") || strings.Contains(got.Text, "caller") {
+			t.Errorf("spurious %s reference: %+v", arch, got)
+		}
+	}
+}
+
+func TestReferenceToZero(t *testing.T) {
+	b := nativeBinary(t, "amd64", 0, "ebfe90") // JMP 0, NOP
+	got := decodeNative(t, b)
+	if len(got) != 2 || !got[0].HasRef || got[0].Ref != 0 || got[1].HasRef {
+		t.Errorf("reference to zero lost: %+v", got)
+	}
+}

@@ -265,7 +265,7 @@ func TestWasmComponentAddresses(t *testing.T) {
 	for i, m := range bin.wasm {
 		file := bin.Funcs[i].Name
 		m.lines = &lines{unbounded: []dwarf.Offset{0}, cache: map[dwarf.Offset]*unitLines{0: {
-			rows:     []lineRow{{addr: 0, file: file + ".c", line: 42}},
+			rows:     []lineRow{{addr: m.base + m.bodies[0].start, end: m.base + m.bodies[0].start + m.bodies[0].size, file: file + ".c", line: 42}},
 			declared: map[uint64]string{m.base + m.bodies[0].start: file + ".h"},
 		}}}
 	}

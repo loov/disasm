@@ -12,8 +12,8 @@ const (
 	// CallBoundsCheck is the failure path of an index or slice bounds
 	// check. The conditional branch that jumps to it is the check.
 	CallBoundsCheck
-	// CallAlloc allocates on the heap. In Go this is where escape
-	// analysis moved a value to the heap or a slice grew.
+	// CallAlloc marks a potential heap allocation. Helpers such as
+	// runtime.convT64 may return a cached value without allocating.
 	CallAlloc
 	// CallWriteBarrier records a pointer write for the Go garbage
 	// collector.
@@ -43,9 +43,11 @@ var callKinds = []struct {
 	// panicBounds* instead.
 	{"runtime.panicIndex", CallBoundsCheck},
 	{"runtime.panicSlice", CallBoundsCheck},
+	{"runtime.panicExtend", CallBoundsCheck},
 	{"runtime.panicBounds", CallBoundsCheck},
 	{"runtime.goPanicIndex", CallBoundsCheck},
 	{"runtime.goPanicSlice", CallBoundsCheck},
+	{"runtime.goPanicExtend", CallBoundsCheck},
 	// Rust, demangled.
 	{"core::panicking::panic_bounds_check", CallBoundsCheck},
 	{"core::slice::index::slice_start_index_len_fail", CallBoundsCheck},
@@ -57,6 +59,7 @@ var callKinds = []struct {
 	{"runtime.mallocgc", CallAlloc},
 	{"runtime.makeslice", CallAlloc},
 	{"runtime.growslice", CallAlloc},
+	{"runtime.moveSlice", CallAlloc},
 	{"runtime.makemap", CallAlloc},
 	{"runtime.makechan", CallAlloc},
 	{"runtime.convT", CallAlloc},
@@ -64,6 +67,7 @@ var callKinds = []struct {
 	{"calloc", CallAlloc},
 	{"realloc", CallAlloc},
 	{"operator new", CallAlloc},
+	{"operator new[]", CallAlloc},
 	{"__rust_alloc", CallAlloc},
 	{"__rust_alloc_zeroed", CallAlloc},
 	{"__rust_realloc", CallAlloc},

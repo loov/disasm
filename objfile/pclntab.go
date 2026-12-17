@@ -9,11 +9,9 @@ import (
 
 // pclntab reads the Go runtime's function table in place: the functab
 // gives every function's entry and name, and per-function pc-value
-// tables give the file and line at a pc. Nothing is materialized per
-// function, so a binary with a million functions costs the same to
-// open as one with ten. Go 1.16 and later layouts are understood
-// (magics 0xfffffffa, 0xfffffff0, 0xfffffff1); debug/gosym documents
-// them, and this follows its decoding.
+// tables give the file and line at a pc. Opening validates the function
+// records and builds a symbol per function. Go 1.16 and later layouts
+// are decoded as in debug/gosym (0xfffffffa, 0xfffffff0, 0xfffffff1).
 type pclntab struct {
 	order     binary.ByteOrder
 	ver       int // 116, 118 or 120
@@ -28,17 +26,11 @@ type pclntab struct {
 // parsePclntab reads the header; textAddr is where the text section
 // is loaded, which the table's own value may not reflect before
 // relocation. nil when data is not a table this understands.
-func parsePclntab(data []byte, textAddr uint64) (t *pclntab, err error) {
-	defer func() {
-		// A corrupt table indexes out of range somewhere below.
-		if r := recover(); r != nil {
-			t, err = nil, fmt.Errorf("corrupt pclntab: %v", r)
-		}
-	}()
+func parsePclntab(data []byte, textAddr uint64) (*pclntab, error) {
 	if len(data) < 16 || data[4] != 0 || data[5] != 0 {
 		return nil, fmt.Errorf("not a pclntab")
 	}
-	t = &pclntab{quantum: uint64(data[6]), ptrsize: int(data[7]), textStart: textAddr}
+	t := &pclntab{quantum: uint64(data[6]), ptrsize: int(data[7]), textStart: textAddr}
 	if (t.quantum != 1 && t.quantum != 2 && t.quantum != 4) || (t.ptrsize != 4 && t.ptrsize != 8) {
 		return nil, fmt.Errorf("not a pclntab")
 	}
@@ -55,25 +47,51 @@ func parsePclntab(data []byte, textAddr uint64) (t *pclntab, err error) {
 	if t.order == nil {
 		return nil, fmt.Errorf("unsupported pclntab version %#x", binary.LittleEndian.Uint32(data))
 	}
-	word := func(i int) uint64 {
-		b := data[8+i*t.ptrsize:]
-		if t.ptrsize == 8 {
-			return t.order.Uint64(b)
-		}
-		return uint64(t.order.Uint32(b))
-	}
-	at := func(i int) []byte { return data[word(i):] }
-	t.nfunc = int(word(0))
+	first := 2
 	if t.ver >= 118 {
-		// word(2) is textStart, which may be unrelocated.
-		t.funcnametab, t.cutab, t.filetab, t.pctab, t.funcdata = at(3), at(4), at(5), at(6), at(7)
-	} else {
-		t.funcnametab, t.cutab, t.filetab, t.pctab, t.funcdata = at(2), at(3), at(4), at(5), at(6)
+		first++ // word(2) is textStart, which may be unrelocated.
 	}
-	// The functab is nfunc (entry, funcoff) pairs plus a final entry
-	// marking the end of the text.
-	t.functab = t.funcdata[:(2*t.nfunc+1)*t.fieldSize()]
+	header := 8 + (first+5)*t.ptrsize
+	if len(data) < header {
+		return nil, fmt.Errorf("short pclntab header")
+	}
+	word := func(i int) uint64 { return t.word(data[8+i*t.ptrsize:]) }
+	end := uint64(len(data))
+	for i, tab := range []*[]byte{&t.funcdata, &t.pctab, &t.filetab, &t.cutab, &t.funcnametab} {
+		start := word(first + 4 - i)
+		if start < uint64(header) || start > end {
+			return nil, fmt.Errorf("invalid pclntab offset %d", start)
+		}
+		*tab = data[start:end:end]
+		end = start
+	}
+
+	// Each function needs two fields in functab and a _func record
+	// through cuOffset. The final field marks the end of the text.
+	n, size := word(0), t.fieldSize()
+	if len(t.funcdata) < size || n > uint64((len(t.funcdata)-size)/(3*size+8*4)) {
+		return nil, fmt.Errorf("invalid pclntab function count %d", n)
+	}
+	t.nfunc = int(n)
+	length := (2*t.nfunc + 1) * size
+	t.functab = t.funcdata[:length:length]
+	if t.ver >= 118 && t.entry(t.nfunc) < textAddr {
+		return nil, fmt.Errorf("pclntab text address overflow")
+	}
+	for i := range t.nfunc {
+		off := t.field(t.functab[(2*i+1)*size:])
+		if off < uint64(length) || off > uint64(len(t.funcdata)-size-8*4) || t.rawEntry(i) >= t.rawEntry(i+1) {
+			return nil, fmt.Errorf("invalid pclntab function %d", i)
+		}
+	}
 	return t, nil
+}
+
+func (t *pclntab) word(b []byte) uint64 {
+	if t.ptrsize == 8 {
+		return t.order.Uint64(b)
+	}
+	return uint64(t.order.Uint32(b))
 }
 
 // fieldSize is the size of a functab field and of a _func's entry.
@@ -91,10 +109,14 @@ func (t *pclntab) field(b []byte) uint64 {
 	return t.order.Uint64(b)
 }
 
+func (t *pclntab) rawEntry(i int) uint64 {
+	return t.field(t.functab[2*i*t.fieldSize():])
+}
+
 // entry returns the entry pc of function i; i == nfunc is the end of
 // the text.
 func (t *pclntab) entry(i int) uint64 {
-	pc := t.field(t.functab[2*i*t.fieldSize():])
+	pc := t.rawEntry(i)
 	if t.ver >= 118 {
 		pc += t.textStart
 	}
@@ -126,9 +148,8 @@ func cstring(tab []byte, off uint32) string {
 }
 
 // funcs calls yield for every function with its name and pc range;
-// yield returns false to stop. A corrupt table ends the walk early.
+// yield returns false to stop.
 func (t *pclntab) funcs(yield func(name string, entry, end uint64) bool) {
-	defer func() { _ = recover() }()
 	for i := range t.nfunc {
 		name := cstring(t.funcnametab, t.funcField(t.fn(i), 1))
 		if !yield(name, t.entry(i), t.entry(i+1)) {

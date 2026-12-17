@@ -159,18 +159,14 @@ func BenchmarkPclntabSequential(b *testing.B) {
 }
 
 func TestPclntabRelocatedText(t *testing.T) {
-	tab, err := parsePclntab(testPclntab([]byte{0, 2, 8, 0, 16, 8, 0}), 100)
-	if err != nil {
-		t.Fatal(err)
-	}
 	var raw []byte
 	for _, word := range []uint64{0, 8, 100, 8, 16, 200, 0, 0, 0} {
 		raw = binary.LittleEndian.AppendUint64(raw, word)
 	}
-	tab.relocateText(raw)
-	bin := Binary{pcln: tab}
+	bin := Binary{textAddr: 100}
 	bin.addText(100, make([]byte, 8))
 	bin.addText(200, make([]byte, 8))
+	bin.loadPclntab(testPclntab([]byte{0, 2, 8, 0, 16, 8, 0}), raw)
 	bin.finish()
 	for name, addr := range map[string]uint64{"a": 100, "b": 200} {
 		if fn := bin.Func(name); fn == nil || fn.Addr != addr || fn.Size != 8 {

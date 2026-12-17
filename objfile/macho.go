@@ -62,7 +62,9 @@ func openMachO(data []byte) (*Binary, error) {
 	var symoff, nsyms, stroff, strsize uint32
 	var pclntab []byte
 	var hasDWARF bool
-	var sections [][2]uint64
+	type section struct{ addr, size, off uint64 }
+	var sections []section
+	var textMap []byte
 	for range ncmds {
 		if len(cmds) < 8 {
 			return nil, fmt.Errorf("truncated Mach-O load command")
@@ -93,9 +95,9 @@ func openMachO(data []byte) (*Binary, error) {
 				off, flags := order.Uint32(sec[48:]), order.Uint32(sec[64:])
 				if loaded {
 					bin.addRange(addr, size)
-					sections = append(sections, [2]uint64{addr, size})
+					sections = append(sections, section{addr, size, uint64(off)})
 				} else {
-					sections = append(sections, [2]uint64{})
+					sections = append(sections, section{})
 				}
 				switch {
 				case loaded && prot&4 != 0 && flags&(machoPureInstructions|machoSomeInstructions) != 0:
@@ -145,7 +147,7 @@ func openMachO(data []byte) (*Binary, error) {
 		}
 		sec := sections[e[5]-1]
 		value := order.Uint64(e[8:])
-		if value < sec[0] || value-sec[0] >= sec[1] {
+		if value < sec.addr || value-sec.addr >= sec.size {
 			continue
 		}
 		strx := order.Uint32(e)
@@ -158,9 +160,14 @@ func openMachO(data []byte) (*Binary, error) {
 		if bin.textAt(value) != nil {
 			kind = symText
 		}
+		if name == "runtime.textsectionmap" {
+			if raw := sectionSlice(data, sec.off, sec.size); raw != nil {
+				textMap = raw[value-sec.addr:]
+			}
+		}
 		bin.addSym(name, value, 0, kind)
 	}
-	bin.loadPclntab(pclntab)
+	bin.loadPclntab(pclntab, textMap)
 	if hasDWARF {
 		bin.dwarf = func() (*dwarf.Data, error) {
 			mf, err := macho.NewFile(bytes.NewReader(data))

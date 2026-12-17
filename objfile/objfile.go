@@ -433,9 +433,10 @@ func Demangle(name string) string {
 // loadPclntab parses a Go runtime pclntab; it gives exact function
 // ranges even for stripped binaries. Best-effort: on failure the
 // symbol-table functions remain.
-func (b *Binary) loadPclntab(pclntab []byte) {
+func (b *Binary) loadPclntab(pclntab, textMap []byte) {
 	for data := range pclntabCandidates(pclntab) {
 		if t, err := parsePclntab(data, b.textAddr); err == nil && t.nfunc > 0 && b.textAt(t.entry(0)) != nil {
+			t.relocateText(textMap)
 			b.pcln = t
 			return
 		}
@@ -803,6 +804,7 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 	}
 
 	bin.sortText()
+	var textMap []byte
 	var arm32 armRegionsBuilder
 	err = elfSymbols(ef, data, func(s elfSym) {
 		if s.shndx == elf.SHN_UNDEF || s.shndx >= elf.SHN_LORESERVE || int(s.shndx) >= len(ef.Sections) {
@@ -820,6 +822,16 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 			bin.textAddr = addr
 		}
 
+		if s.name == "runtime.textsectionmap" {
+			raw := elfBytes(sec, data)
+			off := addr - sec.Addr
+			if off < uint64(len(raw)) {
+				textMap = raw[off:]
+				if s.size > 0 {
+					textMap = sectionSlice(textMap, 0, s.size)
+				}
+			}
+		}
 		switch elf.ST_TYPE(s.info) {
 		case elf.STT_FUNC:
 			if sec.Flags&elf.SHF_EXECINSTR == 0 {
@@ -849,7 +861,7 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 	}
 	bin.dwarf = func() (*dwarf.Data, error) { return elfDWARF(ef, data) }
 	if tab := elfSection(ef, data, ".gopclntab"); tab != nil {
-		bin.loadPclntab(tab)
+		bin.loadPclntab(tab, textMap)
 	}
 	if bin.pcln == nil {
 		// The system linker (cgo, external linking) emits no dedicated
@@ -857,7 +869,7 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 		// commonly .data.rel.ro. Scan them all.
 		for _, sec := range ef.Sections {
 			if sec.Type == elf.SHT_PROGBITS && sec.Flags&elf.SHF_ALLOC != 0 && sec.Flags&elf.SHF_EXECINSTR == 0 {
-				bin.loadPclntab(elfBytes(sec, data))
+				bin.loadPclntab(elfBytes(sec, data), textMap)
 				if bin.pcln != nil {
 					break
 				}
@@ -916,6 +928,7 @@ func openPE(r *bytes.Reader, data []byte) (*Binary, error) {
 	}
 
 	bin.sortText()
+	var textMap []byte
 	// COFF symbol values are offsets within their 1-based section.
 	for _, s := range pf.Symbols {
 		if s.SectionNumber <= 0 || int(s.SectionNumber) > len(pf.Sections) {
@@ -933,6 +946,9 @@ func openPE(r *bytes.Reader, data []byte) (*Binary, error) {
 			}
 			kind = symText
 		}
+		if s.Name == "runtime.textsectionmap" && s.Value < sec.Size {
+			textMap = sectionSlice(data, uint64(sec.Offset)+uint64(s.Value), uint64(sec.Size-s.Value))
+		}
 		bin.addSym(s.Name, addr, 0, kind)
 	}
 
@@ -941,7 +957,7 @@ func openPE(r *bytes.Reader, data []byte) (*Binary, error) {
 	for _, name := range []string{".rdata", ".data"} {
 		if sec := pf.Section(name); sec != nil {
 			raw := sectionSlice(data, uint64(sec.Offset), min(uint64(sec.Size), uint64(sec.VirtualSize)))
-			bin.loadPclntab(raw)
+			bin.loadPclntab(raw, textMap)
 			if bin.pcln != nil {
 				break
 			}

@@ -1,7 +1,9 @@
 package objfile
 
 import (
+	"debug/dwarf"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/eliben/watgo"
@@ -243,5 +245,71 @@ func TestWasmResumePCs(t *testing.T) {
 	}
 	if !slices.Equal(pcs, []uint64{0, 0, 2, 5, 5}) {
 		t.Errorf("resume PCs = %v", pcs)
+	}
+}
+
+func TestWasmComponentAddresses(t *testing.T) {
+	core := wrapWasmBody([]byte{0, 0x10, 0, 0x0b})
+	component := []byte(componentHeader)
+	for range 2 {
+		component = append(component, wasmSection(componentCoreModuleID, core)...)
+	}
+	bin, err := Parse(component)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Each module has a source row covering its code. Distinguish the
+	// declaration file from the first instruction's file.
+	for i, m := range bin.wasm {
+		file := bin.Funcs[i].Name
+		m.lines = &lines{unbounded: []dwarf.Offset{0}, cache: map[dwarf.Offset]*unitLines{0: {
+			rows:     []lineRow{{addr: 0, file: file + ".c", line: 42}},
+			declared: map[uint64]string{m.base + m.bodies[0].start: file + ".h"},
+		}}}
+	}
+	for i := range bin.Funcs {
+		fn := &bin.Funcs[i]
+		insts, err := bin.Disassemble(fn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		in := insts[0]
+		if name, base := bin.Lookup(in.Ref); name != fn.Name || base != fn.Addr || !in.HasRef || in.Text != "call "+name {
+			t.Errorf("%s: call %+v resolves to %q at %d", fn.Name, in, name, base)
+		}
+		if got := bin.FuncFile(fn.Addr); got != fn.Name+".h" {
+			t.Errorf("%s: declaration in %q", fn.Name, got)
+		}
+		if file, line := bin.PCToLine(in.Addr); file != fn.Name+".c" || line != 42 {
+			t.Errorf("%s: instruction in %q:%d", fn.Name, file, line)
+		}
+	}
+	if file, _ := bin.PCToLine(^uint64(0)); file != "" {
+		t.Errorf("unexpected source for invalid core: %q", file)
+	}
+}
+
+func TestWasmGoFuncFile(t *testing.T) {
+	bin := open(t, buildFixture(t, "wasip1", "wasm", ""))
+	fn := bin.Func("main.main")
+	if fn == nil {
+		t.Fatal("missing main.main")
+	}
+	if file := bin.FuncFile(fn.Addr); !strings.HasSuffix(file, "main.go") {
+		t.Errorf("main.main declared in %q", file)
+	}
+}
+
+func TestWasmPartialDWARF(t *testing.T) {
+	// One matching subprogram followed by an unknown abbreviation code.
+	abbrev := []byte{1, 0x2e, 0, 0x11, 1, 0, 0, 0}
+	info := []byte{13, 0, 0, 0, 4, 0, 0, 0, 0, 0, 4, 1, 9, 0, 0, 0, 2}
+	data, err := dwarf.New(abbrev, nil, nil, info, nil, nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := wasmModule{bodies: []codeRange{{start: 9}}}
+	if m.describesBodies(data) {
+		t.Error("accepted a partial DWARF traversal")
 	}
 }

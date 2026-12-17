@@ -185,10 +185,12 @@ func (b *Binary) Func(name string) *Func {
 // PCToLine maps a pc to its source location using the Go pclntab, or
 // DWARF when there is none; zero values when unknown.
 func (b *Binary) PCToLine(pc uint64) (file string, line int) {
-	for _, m := range b.wasm {
-		if file, line = m.pcToLine(pc); file != "" {
-			return file, line
+	if b.wasm != nil {
+		m, local := b.wasmAddress(pc)
+		if m == nil {
+			return "", 0
 		}
+		return m.pcToLine(local)
 	}
 	if b.pcln == nil {
 		return b.lineTable().At(pc)
@@ -204,7 +206,11 @@ func (b *Binary) PCToLine(pc uint64) (file string, line int) {
 // from the debug info; empty when it isn't recorded.
 func (b *Binary) FuncFile(addr uint64) string {
 	if b.wasm != nil {
-		return ""
+		m, index := b.wasmAddress(addr)
+		if m == nil {
+			return ""
+		}
+		return m.funcFile(index)
 	}
 	if b.pcln != nil {
 		// A Go function's entry instruction is on its declaration
@@ -249,8 +255,11 @@ func (b *Binary) Contains(addr uint64) bool {
 // functions.
 func (b *Binary) Lookup(addr uint64) (name string, base uint64) {
 	if b.wasm != nil {
-		// A function index; in a component, the first module's.
-		return b.wasm[0].lookup(addr)
+		m, index := b.wasmAddress(addr)
+		if m == nil {
+			return "", 0
+		}
+		return m.lookup(index)
 	}
 	if s, ok := b.symAt(addr, symAny); ok {
 		return s.name, s.addr

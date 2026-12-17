@@ -23,7 +23,10 @@ import (
 // A component (the component model's container, as TinyGo's wasip2
 // target emits) shares the magic of a core module and carries its core
 // modules nested inside; every one is loaded, and their functions are
-// qualified by the module's name when there is more than one.
+// qualified by the module's name when there is more than one. In that
+// case addresses carry the module index in their high 32 bits. DWARF
+// offsets are then relative to the embedded module, whose section size
+// is a u32, so they also fit in the low word.
 
 // wasm section ids used by the loader.
 const (
@@ -44,8 +47,9 @@ const wasmPCBase = 0x1000
 // wasmModule is one core module and what it takes to read code out of
 // it.
 type wasmModule struct {
-	data []byte // the module's bytes, a slice of the file
-	base uint64 // offset of data in the file, so instruction offsets are file offsets
+	data   []byte // the module's bytes, a slice of the file
+	base   uint64 // offset in the file; zero for module-relative DWARF
+	prefix uint64 // module index in the high word of public addresses
 	// names maps the function index space to names, for resolving call
 	// targets; imports first.
 	names   []string
@@ -118,6 +122,10 @@ func (b *Binary) loadWasmModule(data []byte, base uint64, index int, qualify boo
 		return nil, fmt.Errorf("unsupported wasm version or layer %x", data[4:8])
 	}
 	m := &wasmModule{data: data, base: base}
+	if qualify {
+		m.base = 0
+		m.prefix = uint64(index) << 32
+	}
 	var (
 		importNames    []string
 		nameSec        = map[uint64]string{}
@@ -224,7 +232,7 @@ func (b *Binary) loadWasmModule(data []byte, base uint64, index int, qualify boo
 		m.names[idx] = prefix + m.names[idx]
 		b.Funcs = append(b.Funcs, Func{
 			Name: m.names[idx],
-			Addr: uint64(idx),
+			Addr: m.prefix | uint64(idx),
 			Size: body.size,
 			bin:  b,
 			code: data[body.start : body.start+body.size],
@@ -266,10 +274,35 @@ func (b *Binary) loadWasmModule(data []byte, base uint64, index int, qualify boo
 	return m, nil
 }
 
-// lookup resolves a function index to its name.
+// wasmAddress splits a public function or instruction address into its
+// core module and the index, PC or offset within that module.
+func (b *Binary) wasmAddress(addr uint64) (*wasmModule, uint64) {
+	if len(b.wasm) == 1 {
+		return b.wasm[0], addr
+	}
+	i := addr >> 32
+	if i >= uint64(len(b.wasm)) {
+		return nil, 0
+	}
+	return b.wasm[i], uint64(uint32(addr))
+}
+
+func (m *wasmModule) funcFile(index uint64) string {
+	if index < uint64(m.imports) || index >= uint64(len(m.names)) {
+		return ""
+	}
+	i := index - uint64(m.imports)
+	if m.pcln != nil {
+		file, _ := m.pcToLine((wasmPCBase + i) << 16)
+		return file
+	}
+	return m.lineTable().DeclFile(m.base + m.bodies[i].start)
+}
+
+// lookup resolves a local function index to its name and public address.
 func (m *wasmModule) lookup(index uint64) (string, uint64) {
 	if index < uint64(len(m.names)) {
-		return m.names[index], index
+		return m.names[index], m.prefix | index
 	}
 	return "", 0
 }
@@ -311,13 +344,16 @@ func (m *wasmModule) lineTable() *lines {
 func (m *wasmModule) describesBodies(data *dwarf.Data) bool {
 	starts := make(map[uint64]bool, len(m.bodies))
 	for _, body := range m.bodies {
-		starts[body.start] = true
+		starts[body.start-m.codeStart] = true
 	}
 	found := 0
 	reader := data.Reader()
 	for {
 		entry, err := reader.Next()
-		if err != nil || entry == nil {
+		if err != nil {
+			return false
+		}
+		if entry == nil {
 			break
 		}
 		if entry.Tag != dwarf.TagSubprogram {
@@ -327,7 +363,7 @@ func (m *wasmModule) describesBodies(data *dwarf.Data) bool {
 		if !ok || low == 0 {
 			continue
 		}
-		if !starts[low+m.codeStart] {
+		if !starts[low] {
 			return false
 		}
 		found++
@@ -368,7 +404,7 @@ func (b *Binary) disassembleWasm(fn *Func) ([]Inst, error) {
 		blocks = resumeBlocks(f.Body)
 	}
 	useDWARF := blocks == nil && m.lineTable() != nil
-	index := int(fn.Addr) - m.imports
+	index := int(fn.Addr-m.prefix) - m.imports
 
 	// The body's final end closes the function and is not an
 	// instruction of the listing.
@@ -385,6 +421,7 @@ func (b *Binary) disassembleWasm(fn *Func) ([]Inst, error) {
 		default:
 			inst.Addr = uint64(i + 1)
 		}
+		inst.Addr |= m.prefix
 		switch in.Kind {
 		case wasmir.InstrCall, wasmir.InstrReturnCall:
 			inst.Call = true
@@ -403,7 +440,7 @@ func (b *Binary) disassembleWasm(fn *Func) ([]Inst, error) {
 
 // wasmBody is the position of the function's body in its module.
 func (fn *Func) wasmBody() codeRange {
-	return fn.wasm.bodies[int(fn.Addr)-fn.wasm.imports]
+	return fn.wasm.bodies[int(fn.Addr-fn.wasm.prefix)-fn.wasm.imports]
 }
 
 // resumeBlocks returns the PC_B half of each Go PC. A dispatch table

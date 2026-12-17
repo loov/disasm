@@ -178,3 +178,27 @@ func TestNativeCalls(t *testing.T) {
 		}
 	}
 }
+
+func TestNativeUnknownWidth(t *testing.T) {
+	for arch, tests := range map[string][]string{
+		"ppc64":   {"0400000000000000", "00000000"},
+		"riscv64": {"0b000000"},
+		"s390x":   {"52000000", "cc0000000000"},
+	} {
+		for _, code := range tests {
+			got := decodeNative(t, nativeBinary(t, arch, 0x1000, code))
+			if len(got) != 1 || got[0].Op != "" || strings.Count(got[0].GNU, ", ") != len(code)/2-1 || strings.Count(got[0].Text, ", ") != len(code)/2-1 {
+				t.Errorf("%s %s want one byte list: %+v", arch, code, got)
+			}
+		}
+	}
+}
+
+func TestS390xShort(t *testing.T) {
+	for _, code := range []string{"40", "4000", "400000", "c0", "c000", "c00000", "c0000000", "c000000000"} {
+		got := decodeNative(t, nativeBinary(t, "s390x", 0x1000, code))
+		if len(got) != 1 || got[0].Op != "" {
+			t.Errorf("truncated %s: %+v", code, got)
+		}
+	}
+}

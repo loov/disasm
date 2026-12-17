@@ -115,7 +115,14 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 	}
 	undecodable := func(n int) {
 		n = min(n, len(code))
-		emit(n, "", fmt.Sprintf("BYTE %#x", code[:n]), fmt.Sprintf(".byte %#x", code[:n]), false)
+		var bytes strings.Builder
+		for i, v := range code[:n] {
+			if i > 0 {
+				bytes.WriteString(", ")
+			}
+			fmt.Fprintf(&bytes, "0x%02x", v)
+		}
+		emit(n, "", "BYTE "+bytes.String(), ".byte "+bytes.String(), false)
 	}
 	reader := textReader{code, addr}
 	// data emits w little-endian bytes as a data word: literal pools and
@@ -270,8 +277,8 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 	case "ppc64", "ppc64le":
 		for len(code) > 0 {
 			inst, err := ppc64asm.Decode(code, b.byteOrder)
-			if err != nil || inst.Len == 0 {
-				undecodable(4)
+			if err != nil || inst.Len == 0 || inst.Op == 0 {
+				undecodable(max(4, inst.Len))
 				continue
 			}
 			for _, arg := range inst.Args {
@@ -306,7 +313,11 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 			}
 			inst, err := riscv64asm.Decode(code)
 			if err != nil || inst.Len == 0 || inst.Op == 0 {
-				undecodable(2)
+				if code[0]&3 == 3 {
+					undecodable(4)
+				} else {
+					undecodable(2)
+				}
 				continue
 			}
 			call := (inst.Op == riscv64asm.JAL || inst.Op == riscv64asm.JALR) && inst.Args[0] != riscv64asm.X0
@@ -314,9 +325,16 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 		}
 	case "s390x":
 		for len(code) > 0 {
+			// x/arch checks only the first halfword before reading
+			// the rest of the instruction.
+			width := [4]int{2, 4, 4, 6}[code[0]>>6]
+			if len(code) < width {
+				undecodable(width)
+				continue
+			}
 			inst, err := s390xasm.Decode(code)
 			if err != nil || inst.Len == 0 || inst.Op == 0 {
-				undecodable(2)
+				undecodable(width)
 				continue
 			}
 			// s390xasm's Op.String is lowercase, like ppc64asm's.

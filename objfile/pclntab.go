@@ -20,6 +20,7 @@ type pclntab struct {
 	ptrsize   int
 	nfunc     int
 	textStart uint64
+	sections  []goTextSection
 
 	funcnametab, cutab, filetab, pctab, funcdata, functab []byte
 
@@ -114,6 +115,53 @@ func (t *pclntab) field(b []byte) uint64 {
 	return t.order.Uint64(b)
 }
 
+type goTextSection struct {
+	start, end, base uint64
+}
+
+// relocateText reads runtime.textsectionmap, a sequence of prelink
+// ranges and their loaded addresses. Stop once all PCs are covered:
+// some formats give only the start address of the symbol.
+func (t *pclntab) relocateText(raw []byte) {
+	if t == nil || t.ver < 118 || t.nfunc == 0 {
+		return
+	}
+	var sections []goTextSection
+	var prevEnd, loadedEnd uint64
+	i := 0
+	for len(raw) >= 3*t.ptrsize {
+		start, end, base := t.word(raw), t.word(raw[t.ptrsize:]), t.word(raw[2*t.ptrsize:])
+		if start < prevEnd || start >= end || base < loadedEnd || end-start > ^uint64(0)-base {
+			return
+		}
+		if len(sections) == 0 && end >= t.rawEntry(t.nfunc) {
+			return
+		}
+		if t.rawEntry(i) < start {
+			return
+		}
+		for i < t.nfunc && t.rawEntry(i) < end {
+			i++
+		}
+		if i == t.nfunc && t.rawEntry(i) > end {
+			return
+		}
+		sections = append(sections, goTextSection{start, end, base})
+		if i == t.nfunc {
+			t.sections = sections
+			return
+		}
+		prevEnd, loadedEnd = end, base+(end-start)
+		raw = raw[3*t.ptrsize:]
+	}
+}
+
+func (t *pclntab) section(pc uint64) goTextSection {
+	i := sort.Search(len(t.sections), func(i int) bool { return t.sections[i].end > pc })
+	// The final sentinel can coincide with the last section's end.
+	return t.sections[min(i, len(t.sections)-1)]
+}
+
 func (t *pclntab) rawEntry(i int) uint64 {
 	return t.field(t.functab[2*i*t.fieldSize():])
 }
@@ -122,10 +170,23 @@ func (t *pclntab) rawEntry(i int) uint64 {
 // the text.
 func (t *pclntab) entry(i int) uint64 {
 	pc := t.rawEntry(i)
+	if len(t.sections) > 0 {
+		s := t.section(pc)
+		return s.base + (pc - s.start)
+	}
 	if t.ver >= 118 {
 		pc += t.textStart
 	}
 	return pc
+}
+
+// A gap introduced by relocation does not belong to the preceding function.
+func (t *pclntab) end(i int) uint64 {
+	if len(t.sections) > 0 {
+		s := t.section(t.rawEntry(i))
+		return s.base + (min(t.rawEntry(i+1), s.end) - s.start)
+	}
+	return t.entry(i + 1)
 }
 
 // fn returns the _func of function i.
@@ -157,7 +218,7 @@ func cstring(tab []byte, off uint32) string {
 func (t *pclntab) funcs(yield func(name string, entry, end uint64) bool) {
 	for i := range t.nfunc {
 		name := cstring(t.funcnametab, t.funcField(t.fn(i), 1))
-		if !yield(name, t.entry(i), t.entry(i+1)) {
+		if !yield(name, t.entry(i), t.end(i)) {
 			return
 		}
 	}
@@ -168,7 +229,11 @@ func (t *pclntab) find(pc uint64) int {
 	if t.nfunc == 0 || pc < t.entry(0) || pc >= t.entry(t.nfunc) {
 		return -1
 	}
-	return sort.Search(t.nfunc, func(i int) bool { return t.entry(i) > pc }) - 1
+	i := sort.Search(t.nfunc, func(i int) bool { return t.entry(i) > pc }) - 1
+	if len(t.sections) > 0 && pc >= t.end(i) {
+		return -1
+	}
+	return i
 }
 
 // pcToLine returns the file and line at pc; empty and zero outside any

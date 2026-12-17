@@ -157,3 +157,32 @@ func BenchmarkPclntabSequential(b *testing.B) {
 		}
 	}
 }
+
+func TestPclntabRelocatedText(t *testing.T) {
+	tab, err := parsePclntab(testPclntab([]byte{0, 2, 8, 0, 16, 8, 0}), 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var raw []byte
+	for _, word := range []uint64{0, 8, 100, 8, 16, 200, 0, 0, 0} {
+		raw = binary.LittleEndian.AppendUint64(raw, word)
+	}
+	tab.relocateText(raw)
+	bin := Binary{pcln: tab}
+	bin.addText(100, make([]byte, 8))
+	bin.addText(200, make([]byte, 8))
+	bin.finish()
+	for name, addr := range map[string]uint64{"a": 100, "b": 200} {
+		if fn := bin.Func(name); fn == nil || fn.Addr != addr || fn.Size != 8 {
+			t.Errorf("%s at %d: %+v", name, addr, fn)
+		}
+		if file, line := bin.PCToLine(addr + 7); file != "x.go" || line != 7 {
+			t.Errorf("pc %d: %s:%d", addr+7, file, line)
+		}
+	}
+	for _, pc := range []uint64{108, 180, 208} {
+		if file, line := bin.PCToLine(pc); file != "" || line != 0 {
+			t.Errorf("gap at %d: %s:%d", pc, file, line)
+		}
+	}
+}

@@ -19,6 +19,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"iter"
 	"os"
 	"path/filepath"
 	"slices"
@@ -191,7 +192,11 @@ func (b *Binary) PCToLine(pc uint64) (file string, line int) {
 	if b.pcln == nil {
 		return b.lineTable().At(pc)
 	}
-	return b.pcln.pcToLine(pc)
+	file, line = b.pcln.pcToLine(pc)
+	if line < 0 {
+		return "", 0
+	}
+	return file, line
 }
 
 // FuncFile returns the file a function starting at addr was written in,
@@ -203,7 +208,10 @@ func (b *Binary) FuncFile(addr uint64) string {
 	if b.pcln != nil {
 		// A Go function's entry instruction is on its declaration
 		// line; inlined bodies never own the entry.
-		file, _ := b.pcln.pcToLine(addr)
+		if i := b.pcln.find(addr); i < 0 || b.pcln.entry(i) != addr {
+			return ""
+		}
+		file, _ := b.PCToLine(addr)
 		return file
 	}
 	return b.lineTable().DeclFile(addr)
@@ -392,6 +400,9 @@ func (b *Binary) addSym(name string, addr, size uint64, kind symKind) {
 	if name == "" {
 		return
 	}
+	if name == "runtime.text" && b.textAt(addr) != nil {
+		b.textAddr = addr
+	}
 	if sectionMarkers[name] {
 		if strings.HasPrefix(name, "runtime.") {
 			return
@@ -433,10 +444,12 @@ func Demangle(name string) string {
 // ranges even for stripped binaries. Best-effort: on failure the
 // symbol-table functions remain.
 func (b *Binary) loadPclntab(pclntab []byte) {
-	if len(pclntab) == 0 {
-		return
+	for data := range pclntabCandidates(pclntab) {
+		if t, err := parsePclntab(data, b.textAddr); err == nil && t.nfunc > 0 && b.textAt(t.entry(0)) != nil {
+			b.pcln = t
+			return
+		}
 	}
-	b.pcln, _ = parsePclntab(pclntab, b.textAddr)
 }
 
 // findWasmLineTable scans a reconstructed linear-memory image for a Go
@@ -624,32 +637,34 @@ func (b *Binary) finish() {
 	}
 }
 
-// pclntabMagics are the little-endian header magics of pclntab versions.
-var pclntabMagics = [][]byte{
-	{0xf1, 0xff, 0xff, 0xff, 0x00, 0x00}, // Go 1.20+
-	{0xf0, 0xff, 0xff, 0xff, 0x00, 0x00}, // Go 1.18–1.19
-	{0xfa, 0xff, 0xff, 0xff, 0x00, 0x00}, // Go 1.16–1.17
-}
-
-// findPclntab locates a pclntab inside data by its header: a version
-// magic followed by a plausible pc quantum and pointer size. It is the
-// fallback for binaries without a dedicated section: PE always, and ELF
-// when the system linker merged it into another data section.
-func findPclntab(data []byte) []byte {
-	for _, magic := range pclntabMagics {
-		for off := 0; ; off += len(magic) {
-			i := bytes.Index(data[off:], magic)
-			if i < 0 {
-				break
-			}
-			off += i
-			if off+8 <= len(data) {
-				quantum, ptrsize := data[off+6], data[off+7]
-				if (quantum == 1 || quantum == 4) && (ptrsize == 4 || ptrsize == 8) {
-					return data[off:]
+// pclntabCandidates includes both byte orders. Keep scanning after
+// plausible headers because unrelated data can contain the same magic.
+func pclntabCandidates(data []byte) iter.Seq[[]byte] {
+	return func(yield func([]byte) bool) {
+		for _, magic := range []uint32{0xfffffff1, 0xfffffff0, 0xfffffffa} {
+			for _, ord := range []binary.ByteOrder{binary.LittleEndian, binary.BigEndian} {
+				var header [6]byte
+				ord.PutUint32(header[:], magic)
+				for rest := data; len(rest) >= 8; {
+					i := bytes.Index(rest, header[:])
+					if i < 0 || len(rest)-i < 8 {
+						break
+					}
+					candidate := rest[i:]
+					q, p := candidate[6], candidate[7]
+					if (q == 1 || q == 2 || q == 4) && (p == 4 || p == 8) && !yield(candidate) {
+						return
+					}
+					rest = candidate[6:]
 				}
 			}
 		}
+	}
+}
+
+func findPclntab(data []byte) []byte {
+	for tab := range pclntabCandidates(data) {
+		return tab
 	}
 	return nil
 }
@@ -848,14 +863,15 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 	}
 	if tab := elfSection(ef, data, ".gopclntab"); tab != nil {
 		bin.loadPclntab(tab)
-	} else if ef.Section(".gopclntab") == nil {
+	}
+	if bin.pcln == nil {
 		// The system linker (cgo, external linking) emits no dedicated
 		// section; the pclntab lands inside another data section,
 		// commonly .data.rel.ro. Scan them all.
 		for _, sec := range ef.Sections {
 			if sec.Type == elf.SHT_PROGBITS && sec.Flags&elf.SHF_ALLOC != 0 && sec.Flags&elf.SHF_EXECINSTR == 0 {
-				if tab := findPclntab(elfSection(ef, data, sec.Name)); tab != nil {
-					bin.loadPclntab(tab)
+				bin.loadPclntab(elfSection(ef, data, sec.Name))
+				if bin.pcln != nil {
 					break
 				}
 			}
@@ -926,8 +942,8 @@ func openPE(r *bytes.Reader, data []byte) (*Binary, error) {
 	for _, name := range []string{".rdata", ".data"} {
 		if sec := pf.Section(name); sec != nil {
 			raw := sectionSlice(data, uint64(sec.Offset), min(uint64(sec.Size), uint64(sec.VirtualSize)))
-			if tab := findPclntab(raw); tab != nil {
-				bin.loadPclntab(tab)
+			bin.loadPclntab(raw)
+			if bin.pcln != nil {
 				break
 			}
 		}

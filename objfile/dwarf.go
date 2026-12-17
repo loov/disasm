@@ -148,24 +148,54 @@ func (lines *lines) parseUnit(off dwarf.Offset) *unitLines {
 	}
 	slices.SortStableFunc(u.rows, func(a, b lineRow) int { return cmp.Compare(a.addr, b.addr) })
 
-	// The unit's children follow it in order; the next unit's entry
-	// ends them.
-	for {
+	if !cu.Children {
+		return u
+	}
+	for depth := 1; depth > 0; {
 		entry, err := reader.Next()
-		if err != nil || entry == nil || entry.Tag == dwarf.TagCompileUnit {
+		if err != nil || entry == nil || entry.Tag == dwarf.TagCompileUnit || entry.Tag == dwarf.TagPartialUnit || entry.Tag == dwarf.TagSkeletonUnit {
 			break
+		}
+		if entry.Tag == 0 {
+			depth--
+			continue
+		}
+		if entry.Children {
+			depth++
 		}
 		if entry.Tag != dwarf.TagSubprogram {
 			continue
 		}
-		low, ok := entry.Val(dwarf.AttrLowpc).(uint64)
-		index, ok2 := entry.Val(dwarf.AttrDeclFile).(int64)
-		if !ok || !ok2 || low == 0 || index < 0 || int(index) >= len(files) || files[index] == nil {
+		pc, ok := lines.entryPC(entry)
+		if !ok {
 			continue
 		}
-		u.declared[uint64(int64(low)+lines.shift)] = fixName(files[index].Name)
+		index, ok := entry.Val(dwarf.AttrDeclFile).(int64)
+		if !ok || index < 0 || index >= int64(len(files)) || files[index] == nil {
+			continue
+		}
+		u.declared[uint64(int64(pc)+lines.shift)] = fixName(files[index].Name)
 	}
 	return u
+}
+
+func (lines *lines) entryPC(entry *dwarf.Entry) (uint64, bool) {
+	if pc, ok := entry.Val(dwarf.AttrEntrypc).(uint64); ok {
+		return pc, true
+	}
+	if pc, ok := entry.Val(dwarf.AttrLowpc).(uint64); ok {
+		return pc, true
+	}
+	if entry.Val(dwarf.AttrRanges) != nil {
+		if ranges, err := lines.data.Ranges(entry); err == nil {
+			for _, r := range ranges {
+				if r[0] < r[1] {
+					return r[0], true
+				}
+			}
+		}
+	}
+	return 0, false
 }
 
 // lookup finds the unit covering addr and calls f with it; the first

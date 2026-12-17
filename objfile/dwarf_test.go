@@ -96,6 +96,12 @@ func dwarfBinary(t testing.TB, info, line, ranges []byte) *Binary {
 		3, 0x2e, 0, 0x11, 1, 0x3a, 0x0b, 0, 0, // subprogram(low_pc, decl_file)
 		4, 0x11, 0, 0x10, 0x17, 0x55, 0x17, 0, 0, // compile_unit(stmt_list, ranges)
 		5, 0x11, 0, 0x10, 0x17, 0x11, 1, 0x12, 1, 0, 0, // compile_unit(stmt_list, low_pc, high_pc)
+		6, 0x3c, 1, 0x10, 0x17, 0, 0, // partial_unit(stmt_list), children
+		7, 0x0b, 1, 0, 0, // lexical_block, children
+		8, 0x2e, 0, 0x52, 1, 0x3a, 0x0b, 0, 0, // subprogram(entry_pc,decl_file)
+		9, 0x2e, 0, 0x55, 0x17, 0x3a, 0x0b, 0, 0, // subprogram(ranges,decl_file)
+		10, 0x2e, 0, 0x11, 1, 0x3a, 7, 0, 0, // subprogram(low_pc,64-bit decl_file)
+		11, 0x11, 0, 0x10, 0x17, 0, 0, // compile_unit(stmt_list), no children
 		0,
 	}
 	d, err := dwarf.New(abbrev, nil, nil, info, line, nil, ranges, nil)
@@ -168,5 +174,27 @@ func BenchmarkDWARFDisjoint(b *testing.B) {
 	}
 	for b.Loop() {
 		tab.At(199999)
+	}
+}
+
+func TestDWARFDeclarations(t *testing.T) {
+	info := dwarfUnit(1, 0, 0, 0, 0,
+		7, 3, 0, 0, 0, 0, 1, 0, // nested function at zero
+		8, 4, 0, 0, 0, 1, // entry_pc only
+		9, 0, 0, 0, 0, 1, // range list
+		10, 12, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, // decl_file wraps to 1 if narrowed
+		0)
+	partial := dwarfUnit(6, 0, 0, 0, 0, 3, 16, 0, 0, 0, 1, 0)
+	line := dwarfProgram("x.c")
+	ranges := []byte{8, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+	b := dwarfBinary(t, append(info, partial...), line, ranges)
+	for pc, want := range map[uint64]string{0: "x.c", 4: "x.c", 8: "x.c", 12: "", 16: ""} {
+		if file := b.FuncFile(pc); file != want {
+			t.Errorf("pc %d: got %q want %q", pc, file, want)
+		}
+	}
+	childless := dwarfBinary(t, append(dwarfUnit(11, 0, 0, 0, 0), partial...), line, nil)
+	if file := childless.FuncFile(16); file != "" {
+		t.Errorf("childless unit claimed %q", file)
 	}
 }

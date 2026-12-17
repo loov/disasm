@@ -844,6 +844,9 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 		bin.arm32 = arm32.regions()
 	}
 
+	if bin.Arch == "xtensa" {
+		bin.loadXtensaProps(elfSection(ef, data, ".xt.prop"))
+	}
 	bin.dwarf = func() (*dwarf.Data, error) { return elfDWARF(ef, data) }
 	if tab := elfSection(ef, data, ".gopclntab"); tab != nil {
 		bin.loadPclntab(tab)

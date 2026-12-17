@@ -113,3 +113,48 @@ func TestPclntabPositions(t *testing.T) {
 		})
 	}
 }
+
+func TestPclntabSharedTables(t *testing.T) {
+	tab, err := parsePclntab(testPclntab([]byte{0, 2, 8, 0, 16, 2, 2, 5, 0}), 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bin := Binary{pcln: tab}
+	for _, tc := range []struct {
+		pc   uint64
+		line int
+	}{{113, 8}, {101, 7}, {107, -1}, {108, 7}, {102, 8}} {
+		if file, line := bin.PCToLine(tc.pc); file != "x.go" || line != tc.line {
+			t.Errorf("pc %d: %s:%d", tc.pc, file, line)
+		}
+	}
+	if n := testing.AllocsPerRun(100, func() { bin.PCToLine(102) }); n != 0 {
+		t.Errorf("cached lookup made %v allocations", n)
+	}
+}
+
+func BenchmarkPclntabSequential(b *testing.B) {
+	const n = 4096
+	pc := []byte{0, 2, 0x80, 0x20}
+	for range n {
+		pc = append(pc, 2, 1)
+	}
+	data := testPclntab(append(pc, 0))
+	funcs := data[85+len(pc)+1:]
+	binary.LittleEndian.PutUint32(funcs[8:], n)
+	binary.LittleEndian.PutUint32(funcs[16:], n+8)
+	binary.LittleEndian.PutUint32(funcs[56:], n)
+	tab, err := parsePclntab(data, 0)
+	if err != nil {
+		b.Fatal(err)
+	}
+	bin := Binary{pcln: tab}
+	b.ReportAllocs()
+	for b.Loop() {
+		for i := range n {
+			if file, line := bin.PCToLine(uint64(i)); file != "x.go" || line != i {
+				b.Fatalf("pc %d: %s:%d", i, file, line)
+			}
+		}
+	}
+}

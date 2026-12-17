@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"sort"
+	"sync"
 )
 
 // pclntab reads the Go runtime's function table in place: the functab
@@ -21,6 +22,10 @@ type pclntab struct {
 	textStart uint64
 
 	funcnametab, cutab, filetab, pctab, funcdata, functab []byte
+
+	mu     sync.Mutex
+	values map[uint32]*pcTable
+	files  map[uint32]string
 }
 
 // parsePclntab reads the header; textAddr is where the text section
@@ -174,50 +179,81 @@ func (t *pclntab) pcToLine(pc uint64) (file string, line int) {
 	if i < 0 {
 		return "", 0
 	}
-	fn, entry := t.fn(i), t.entry(i)
-	line = int(t.pcvalue(t.funcField(fn, 6), entry, pc))
-	if fno := t.pcvalue(t.funcField(fn, 5), entry, pc); fno >= 0 {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.values == nil {
+		t.values = make(map[uint32]*pcTable)
+		t.files = make(map[uint32]string)
+	}
+	fn, offset := t.fn(i), pc-t.entry(i)
+	line = int(t.pcvalue(t.funcField(fn, 6), offset))
+	if fno := t.pcvalue(t.funcField(fn, 5), offset); fno >= 0 {
 		cu := t.funcField(fn, 8)
 		index := uint64(cu) + uint64(fno)
 		if cu != ^uint32(0) && index < uint64(len(t.cutab)/4) {
 			if off := t.order.Uint32(t.cutab[index*4:]); off != ^uint32(0) {
-				file = cstring(t.filetab, off)
+				var ok bool
+				if file, ok = t.files[off]; !ok {
+					file = cstring(t.filetab, off)
+					t.files[off] = file
+				}
 			}
 		}
 	}
 	return file, line
 }
 
-// pcvalue walks the pc-value table at off, pairs of zigzag value
-// deltas and pc deltas in quantum units, and returns the value in
-// effect at targetpc, or -1 past the table's end.
-func (t *pclntab) pcvalue(off uint32, entry, targetpc uint64) int32 {
+type pcTable struct {
+	remaining []byte
+	values    []pcValue
+}
+
+type pcValue struct {
+	end   uint64
+	value int32
+}
+
+// Functions can share a pc-value table. Index it once by offsets
+// relative to the function entry, independent of the loaded address.
+func (t *pclntab) pcvalue(off uint32, target uint64) int32 {
 	if off == 0 || uint64(off) >= uint64(len(t.pctab)) {
 		return -1
 	}
-	p := t.pctab[off:]
-	val, pc := int32(-1), entry
-	for first := true; len(p) > 0; first = false {
-		uvdelta, ok := readvarint(&p)
-		if !ok || (uvdelta == 0 && !first) {
-			break
-		}
-		if uvdelta&1 != 0 {
-			uvdelta = ^(uvdelta >> 1)
-		} else {
-			uvdelta >>= 1
-		}
-		delta, ok := readvarint(&p)
-		if !ok || uint64(delta)*t.quantum > ^uint64(0)-pc {
-			break
-		}
-		pc += uint64(delta) * t.quantum
-		val += int32(uvdelta)
-		if targetpc < pc {
-			return val
-		}
+	tab := t.values[off]
+	if tab == nil {
+		tab = &pcTable{remaining: t.pctab[off:]}
+		t.values[off] = tab
 	}
-	return -1
+	tab.decodeThrough(target, t.quantum)
+	values := tab.values
+	i := sort.Search(len(values), func(i int) bool { return target < values[i].end })
+	if i == len(values) {
+		return -1
+	}
+	return values[i].value
+}
+
+// The table pairs zigzag value deltas and PC deltas in quantum units.
+func (tab *pcTable) decodeThrough(target, quantum uint64) {
+	last := pcValue{value: -1}
+	if n := len(tab.values); n > 0 {
+		last = tab.values[n-1]
+	}
+	for target >= last.end && len(tab.remaining) > 0 {
+		v, ok := readvarint(&tab.remaining)
+		if !ok || (v == 0 && len(tab.values) > 0) {
+			tab.remaining = nil
+			return
+		}
+		delta, ok := readvarint(&tab.remaining)
+		if !ok || delta == 0 || uint64(delta)*quantum > ^uint64(0)-last.end {
+			tab.remaining = nil
+			return
+		}
+		last.end += uint64(delta) * quantum
+		last.value += int32(v>>1) ^ -int32(v&1)
+		tab.values = append(tab.values, last)
+	}
 }
 
 func readvarint(pp *[]byte) (uint32, bool) {

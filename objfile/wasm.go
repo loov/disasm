@@ -406,35 +406,34 @@ func (fn *Func) wasmBody() codeRange {
 	return fn.wasm.bodies[int(fn.Addr)-fn.wasm.imports]
 }
 
-// resumeBlocks returns, for each instruction of body, the index of the
-// resume point it belongs to, the PC_B half of its Go PC. The compiler
-// wraps a function's body in one block per resume point and dispatches
-// on PC_B through a br_table, so after that dispatch each block that
-// ends moves execution into the next resume point.
+// resumeBlocks returns the PC_B half of each Go PC. A dispatch table
+// maps PC_B to block depth. Multiple PCs can resume at the same block,
+// so use the first PC targeting each depth, including the default.
 func resumeBlocks(body []wasmir.Instruction) []int {
 	blocks := make([]int, len(body))
-	depth, block := 0, 0
-	// dispatched turns on at the end that closes the br_table's block;
-	// resumeDepth is then the depth of the innermost resume block.
-	dispatched, sawTable, resumeDepth := false, false, 0
-	for i, in := range body {
-		if in.Kind == wasmir.InstrEnd {
-			depth--
-			switch {
-			case !dispatched && sawTable:
-				dispatched, resumeDepth = true, depth
-			case dispatched && depth == resumeDepth-1:
-				block++
-				resumeDepth--
-			}
-		}
-		blocks[i] = block
+	depth, pc := 0, 0
+	var dispatch *wasmir.Instruction
+	var dispatchDepth int
+	for i := range body {
+		in := &body[i]
 		switch in.Kind {
-		case wasmir.InstrBlock, wasmir.InstrLoop, wasmir.InstrIf:
+		case wasmir.InstrBlock, wasmir.InstrLoop, wasmir.InstrIf, wasmir.InstrTryTable:
 			depth++
 		case wasmir.InstrBrTable:
-			sawTable = true
+			if dispatch == nil && len(in.BranchTable) < 1<<16 && int64(in.BranchDefault) < int64(depth) {
+				dispatch, dispatchDepth = in, depth
+			}
+		case wasmir.InstrEnd:
+			if label := dispatchDepth - depth; dispatch != nil && label > 0 && uint32(label) <= dispatch.BranchDefault {
+				// Go emits labels in increasing runs. The default comes
+				// immediately after the final run. Ignore outer loop exits.
+				for pc < len(dispatch.BranchTable) && dispatch.BranchTable[pc] < uint32(label) {
+					pc++
+				}
+			}
+			depth--
 		}
+		blocks[i] = pc
 	}
 	return blocks
 }

@@ -221,3 +221,27 @@ func TestWasmInstructionCatalog(t *testing.T) {
 		}
 	}
 }
+
+func TestWasmResumePCs(t *testing.T) {
+	// loop, three dispatch blocks, a br_table and a nested block.
+	body := []byte{0, 3, 0x40, 2, 0x40, 2, 0x40, 2, 0x40, 0x0e, 5, 0, 0, 1, 1, 1, 2,
+		0x0b, 1, 2, 0x40, 0x0b, 1, 0x0b, 1, 0x0b, 1, 0x0b, 1, 0x0b}
+	bin, err := Parse(wrapWasmBody(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	bin.wasm[0].pcln = &pclntab{}
+	insts, err := bin.Disassemble(&bin.Funcs[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pcs []uint64
+	for _, in := range insts {
+		if in.Op == "nop" {
+			pcs = append(pcs, in.Addr&0xffff)
+		}
+	}
+	if !slices.Equal(pcs, []uint64{0, 0, 2, 5, 5}) {
+		t.Errorf("resume PCs = %v", pcs)
+	}
+}

@@ -43,6 +43,7 @@ func TestARMMappingScope(t *testing.T) {
 	for _, thumb := range []bool{false, true} {
 		b := nativeBinary(t, "arm", 0x1000, "7047")
 		b.addText(0x800, []byte{0, 0, 0, 0})
+		b.sortText()
 		var arm armRegionsBuilder
 		arm.addMapping("$d", 0x800)
 		if thumb {
@@ -106,7 +107,9 @@ func TestNativeReferences(t *testing.T) {
 		t.Run(tc.arch+"/"+tc.code, func(t *testing.T) {
 			b := nativeBinary(t, tc.arch, 0x1004, tc.code)
 			b.addRange(0x1000, 0x100)
-			b.syms = []sym{{name: "target", addr: tc.ref, size: 1}}
+			b.addSym("target", tc.ref, 1, symData)
+			b.addSym("caller", 0x1004, b.Funcs[0].Size, symText)
+			b.finish()
 			if tc.code == "0048" {
 				var arm armRegionsBuilder
 				arm.addFunc(0x1005)
@@ -130,7 +133,8 @@ func TestNativeUnresolved(t *testing.T) {
 		}
 		if arch == "amd64" {
 			b.NoLayout = true
-			b.syms = []sym{{name: "caller", addr: 0x1000, size: 6}}
+			b.addSym("caller", 0x1000, 6, symText)
+			b.finish()
 		}
 		got := decodeNative(t, b)[0]
 		if got.HasRef || got.Ref != 0 || strings.Contains(got.GNU, "caller") || strings.Contains(got.Text, "caller") {

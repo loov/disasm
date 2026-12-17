@@ -65,9 +65,8 @@ type Binary struct {
 	dwarf     func() (*dwarf.Data, error)
 	lines     *lines
 	linesOnce sync.Once
-	// arm32 is the ARM mapping-symbol map: where ARM, Thumb and data
-	// regions begin within the text of a 32-bit ARM ELF. Empty for
-	// everything else, and for binaries that carry no mapping symbols.
+	// ARM ELF sections without mapping symbols fall back to the
+	// Thumb bit in function symbols.
 	arm32 *armRegions
 	// xtensaLiterals are the addresses L32R instructions load from: the
 	// literal pools that share .text with the code, found by a pass over
@@ -617,13 +616,6 @@ func pclntabCandidates(data []byte) iter.Seq[[]byte] {
 			}
 		}
 	}
-}
-
-func findPclntab(data []byte) []byte {
-	for tab := range pclntabCandidates(data) {
-		return tab
-	}
-	return nil
 }
 
 // elfSym is one symbol table entry.

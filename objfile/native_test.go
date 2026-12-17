@@ -79,3 +79,11 @@ func TestARMInferredPool(t *testing.T) {
 		t.Errorf("inferred pool lost: %+v", got)
 	}
 }
+
+func TestARMPoolWordResemblingLoad(t *testing.T) {
+	b := nativeBinary(t, "arm", 0x1000, "00009fe51eff2fe110001fe5")
+	got := decodeNative(t, b)
+	if len(got) != 3 || got[0].Op != "LDR" || got[2].GNU != ".word 0xe51f0010" {
+		t.Errorf("pool word mistaken for LDR: %+v", got)
+	}
+}

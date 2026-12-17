@@ -110,9 +110,11 @@ func (r armSection) at(addr, limit uint64) (kind byte, end uint64) {
 
 // armPool finds the literal-pool words of an ARM-mode body from the
 // pc-relative LDR and VLDR that read them, keyed by offset into code.
-// Used when the binary has no mapping symbols.
+// Used when this section has no mapping symbols.
 func armPool(code []byte) map[int]bool {
-	pool := map[int]bool{}
+	type load struct{ source, target int }
+	var loads []load
+	targets := map[int]bool{}
 	n := len(code) &^ 3
 	for i := 0; i < n; i += 4 {
 		w := binary.LittleEndian.Uint32(code[i:])
@@ -136,9 +138,24 @@ func armPool(code []byte) map[int]bool {
 		}
 		target := i + 8 + off
 		for j := 0; j < size; j += 4 {
-			if p := target + j; 0 <= p && p+4 <= n {
-				pool[p] = true
+			if p := target + j; p != i && 0 <= p && p+4 <= n {
+				loads = append(loads, load{i, p})
+				targets[p] = true
 			}
+		}
+	}
+	// Prefer loads whose sources are unambiguous. For mutually
+	// referring words, prefer code at the beginning of the function.
+	pool := map[int]bool{}
+	for _, l := range loads {
+		if !targets[l.source] {
+			pool[l.target] = true
+		}
+	}
+	for _, l := range loads {
+		if !pool[l.source] && targets[l.target] {
+			delete(targets, l.source) // committed to code
+			pool[l.target] = true
 		}
 	}
 	return pool

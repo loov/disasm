@@ -66,6 +66,12 @@ func TestDecode(t *testing.T) {
 		{[]uint16{0x0510}, 0, "cpc r17, r0", 0},
 		{[]uint16{0x9409}, 0, "ijmp", 0},
 		{[]uint16{0x9509}, 0, "icall", 0},
+		{[]uint16{0x9519}, 0, "eicall", 0},
+		{[]uint16{0x940e, 0}, 0, "call 0x0", 0},
+		{[]uint16{0xdffe}, 2, "rcall 0x0", 0},
+		{[]uint16{0xcffe}, 0, "rjmp .-4", 0},
+		{[]uint16{0xf3f1}, 0, "breq .-4", 0},
+		{[]uint16{0xd000}, 0x7ffffe, "rcall .+0", 0},
 		{[]uint16{0x0298}, 0, "muls r25, r24", 0},
 		{[]uint16{0x9701}, 0, "sbiw r24, 0x01", 0},
 	}
@@ -82,9 +88,24 @@ func TestDecode(t *testing.T) {
 		if inst.Text != test.want {
 			t.Errorf("%x: got %q, want %q", test.words, inst.Text, test.want)
 		}
-		if test.target != 0 && (!inst.HasTarget || inst.Target != test.target) {
-			t.Errorf("%x: Target = %#x, want %#x", test.words, inst.Target, test.target)
+		mn, _, _ := strings.Cut(test.want, " ")
+		if inst.Len != len(code) || inst.Call != strings.HasSuffix(mn, "call") {
+			t.Errorf("%x: unexpected length or call flag: %+v", test.words, inst)
 		}
+		if inst.HasTarget != (test.target != 0 || strings.HasSuffix(test.want, " 0x0")) || inst.Target != test.target {
+			t.Errorf("%x: Target = %#x (present %v), want %#x", test.words, inst.Target, inst.HasTarget, test.target)
+		}
+	}
+}
+
+func TestDecodeErrors(t *testing.T) {
+	for _, code := range [][]byte{nil, {0}, {0x0e, 0x94}, {0x00, 0x90, 0}} {
+		if _, err := Decode(code, 0); err != errShort {
+			t.Errorf("%x: got %v, want truncated instruction", code, err)
+		}
+	}
+	if _, err := Decode([]byte{0xff, 0xff}, 0); err != errUnknown {
+		t.Errorf("ffff: got %v, want unknown instruction", err)
 	}
 }
 

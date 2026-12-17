@@ -33,7 +33,7 @@ var (
 type encoding struct {
 	mnemonic string
 	pattern  string
-	operands string // comma-separated operand codes, see (*encoding).operand
+	operands string // comma-separated operand codes, see (*compiled).operand
 	long     bool   // a 16-bit address word follows
 }
 
@@ -206,15 +206,16 @@ func (c *compiled) field(x uint16, letter byte) uint32 {
 }
 
 // Decode decodes the instruction at the start of code, located at byte
-// address pc.
+// address pc. Relative targets assume linear addressing within AVR's
+// maximum 22-bit word address space. Device-specific flash wraparound
+// requires the flash size, so targets outside this range are printed as
+// displacements from the next instruction with HasTarget false.
 func Decode(code []byte, pc uint64) (Inst, error) {
 	compileOnce.Do(compile)
 	if len(code) < 2 {
 		return Inst{}, errShort
 	}
 	x := binary.LittleEndian.Uint16(code)
-	// The table is ordered most-specific first for the few overlapping
-	// patterns (e.g. sec inside the com/neg/... row of 1001 010x).
 	for i := range encodings {
 		e, c := &encodings[i], &table[i]
 		if x&c.mask != c.value {
@@ -243,7 +244,7 @@ func Decode(code []byte, pc uint64) (Inst, error) {
 		if len(ops) > 0 {
 			inst.Text += " " + strings.Join(ops, ", ")
 		}
-		inst.Call = e.mnemonic == "call" || e.mnemonic == "rcall"
+		inst.Call = strings.HasSuffix(e.mnemonic, "call")
 		return inst, nil
 	}
 	return Inst{}, errUnknown
@@ -292,10 +293,13 @@ func (c *compiled) operand(op string, x uint16, k16 uint32, pc uint64, inst *Ins
 		return fmt.Sprintf("0x%04x", k16)
 	case "k22":
 		return target(uint64(c.field(x, 'k')<<16|k16) * 2)
-	case "k12":
-		return target(uint64(int64(pc) + 2 + 2*signed(c.field(x, 'k'), 12)))
-	case "k7":
-		return target(uint64(int64(pc) + 2 + 2*signed(c.field(x, 'k'), 7)))
+	case "k12", "k7":
+		offset := 2 * signed(c.field(x, 'k'), uint(len(c.fields['k'])))
+		addr := int64(pc) + 2 + offset
+		if pc >= 1<<23 || addr < 0 || addr >= 1<<23 {
+			return fmt.Sprintf(".%+d", offset)
+		}
+		return target(uint64(addr))
 	case "Y+q", "Z+q":
 		q := c.field(x, 'q')
 		if q == 0 {

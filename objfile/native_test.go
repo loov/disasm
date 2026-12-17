@@ -223,3 +223,22 @@ func TestRV32Compressed(t *testing.T) {
 		}
 	}
 }
+
+func TestNativeConcurrent(t *testing.T) {
+	for arch, code := range map[string]string{
+		"arm": "1eff2fe1", "arm64": "00000090", "avr": "ffcf", "xtensa": "0df0", "loong64": "3ffcff43",
+		"riscv32": "0060", "riscv64": "e7820000", "s390x": "05e1", "ppc64": "4e800021", "amd64": "90",
+	} {
+		b := nativeBinary(t, arch, 0x1000, code)
+		for range 4 {
+			t.Run(arch, func(t *testing.T) {
+				t.Parallel()
+				for range 10 {
+					if got := decodeNative(t, b); len(got) != 1 || got[0].Op == "" {
+						t.Fatalf("invalid decode: %+v", got)
+					}
+				}
+			})
+		}
+	}
+}

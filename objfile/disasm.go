@@ -21,9 +21,18 @@ import (
 	"github.com/loov/disasm/xtensaasm"
 )
 
-// decodeMu serializes the x/arch decoders, which mutate package-level
-// state on every Decode.
-var decodeMu sync.Mutex
+// These x/arch packages write shared decoder coverage state. Serialize
+// only Decode calls into the same package made through Disassemble.
+// Direct callers of x/arch cannot participate in these locks.
+var decodeMu struct {
+	arm, arm64, loong64, ppc64, riscv, s390x sync.Mutex
+}
+
+func decodeLocked[T any](mu *sync.Mutex, decode func() (T, error)) (T, error) {
+	mu.Lock()
+	defer mu.Unlock()
+	return decode()
+}
 
 // Inst is a single decoded instruction.
 type Inst struct {
@@ -59,8 +68,6 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 	if fn.wasm != nil {
 		return b.disassembleWasm(fn)
 	}
-	decodeMu.Lock()
-	defer decodeMu.Unlock()
 
 	code, addr := fn.Code(), fn.Addr
 	lookup := func(a uint64) (string, uint64) {
@@ -167,7 +174,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 		}
 	case "arm64":
 		for len(code) > 0 {
-			inst, err := arm64asm.Decode(code)
+			inst, err := decodeLocked(&decodeMu.arm64, func() (arm64asm.Inst, error) { return arm64asm.Decode(code) })
 			if err != nil || inst.Op == 0 {
 				undecodable(4)
 				continue
@@ -218,7 +225,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 						data(4)
 						continue
 					}
-					inst, err := armasm.Decode(code[:end-addr], armasm.ModeARM)
+					inst, err := decodeLocked(&decodeMu.arm, func() (armasm.Inst, error) { return armasm.Decode(code[:end-addr], armasm.ModeARM) })
 					if err != nil || inst.Len == 0 || inst.Op == 0 {
 						undecodable(min(4, int(end-addr)))
 						continue
@@ -259,7 +266,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 		}
 	case "loong64":
 		for len(code) > 0 {
-			inst, err := loong64asm.Decode(code)
+			inst, err := decodeLocked(&decodeMu.loong64, func() (loong64asm.Inst, error) { return loong64asm.Decode(code) })
 			if err != nil || inst.Op == 0 {
 				undecodable(4)
 				continue
@@ -276,7 +283,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 		}
 	case "ppc64", "ppc64le":
 		for len(code) > 0 {
-			inst, err := ppc64asm.Decode(code, b.byteOrder)
+			inst, err := decodeLocked(&decodeMu.ppc64, func() (ppc64asm.Inst, error) { return ppc64asm.Decode(code, b.byteOrder) })
 			if err != nil || inst.Len == 0 || inst.Op == 0 {
 				undecodable(max(4, inst.Len))
 				continue
@@ -318,7 +325,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				undecodable(width)
 				continue
 			}
-			inst, err := s390xasm.Decode(code)
+			inst, err := decodeLocked(&decodeMu.s390x, func() (s390xasm.Inst, error) { return s390xasm.Decode(code) })
 			if err != nil || inst.Len == 0 || inst.Op == 0 {
 				undecodable(width)
 				continue
@@ -344,6 +351,8 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 // decodeRISCV adapts compressed encodings that change meaning with XLEN.
 // An unknown encoding returns an empty instruction.
 func decodeRISCV(code []byte, rv32 bool) riscv64asm.Inst {
+	decodeMu.riscv.Lock()
+	defer decodeMu.riscv.Unlock()
 	if rv32 && len(code) >= 2 && code[0]&3 != 3 {
 		enc := binary.LittleEndian.Uint16(code)
 		switch enc & 0xe003 {

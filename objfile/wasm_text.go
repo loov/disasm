@@ -94,6 +94,9 @@ func wasmInstText(in *wasmir.Instruction) string {
 		if in.MemoryAlign != 0 {
 			s += " align=" + utoa(uint64(1)<<in.MemoryAlign)
 		}
+		if wasmMemLanes[in.Kind] {
+			s += " " + utoa(uint64(in.LaneIndex))
+		}
 		return s
 	case wasmPlainOps[in.Kind]:
 		return name

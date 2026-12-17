@@ -99,3 +99,23 @@ func TestWasmLEBWidth(t *testing.T) {
 		}
 	}
 }
+
+func TestWasmMemoryLanes(t *testing.T) {
+	for op := byte(0x54); op <= 0x5b; op++ {
+		for _, lane := range []byte{0, 1} {
+			bin, err := Parse(wrapWasmBody([]byte{0, 0xfd, op, 0, 2, lane, 0x0b}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			insts, err := bin.Disassemble(&bin.Funcs[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			in := insts[0]
+			want := in.Op + " offset=2 " + utoa(uint64(lane))
+			if in.Text != want {
+				t.Errorf("got %q, want %q", in.Text, want)
+			}
+		}
+	}
+}

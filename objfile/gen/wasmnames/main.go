@@ -35,7 +35,7 @@ func main() {
 	}
 
 	names := map[string]string{}
-	var mem, plain []string
+	var mem, lanes, plain []string
 	for _, m := range registration.FindAllStringSubmatch(string(src), -1) {
 		fn, kind, name := m[1], m[2], m[3]
 		if _, dup := names[kind]; dup {
@@ -45,6 +45,9 @@ func main() {
 		switch fn {
 		case "memoryInstr":
 			mem = append(mem, kind)
+			if strings.HasSuffix(name, "_lane") {
+				lanes = append(lanes, kind)
+			}
 		case "directOp", "prefixedOp":
 			plain = append(plain, kind)
 		}
@@ -58,6 +61,7 @@ func main() {
 	}
 	slices.Sort(kinds)
 	slices.Sort(mem)
+	slices.Sort(lanes)
 	slices.Sort(plain)
 
 	var b bytes.Buffer
@@ -71,6 +75,8 @@ func main() {
 	}
 	fmt.Fprintf(&b, "}\n\n")
 	set(&b, "wasmMemOps", "wasmMemOps are the instructions printed with offset= and align= immediates.", mem)
+	fmt.Fprintf(&b, "\n")
+	set(&b, "wasmMemLanes", "wasmMemLanes have a lane index after their memory argument.", lanes)
 	fmt.Fprintf(&b, "\n")
 	set(&b, "wasmPlainOps", "wasmPlainOps are the instructions without immediates.", plain)
 

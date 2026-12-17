@@ -45,9 +45,9 @@ type unitLines struct {
 }
 
 type lineRow struct {
-	addr uint64
-	file string
-	line int
+	addr, end uint64
+	file      string
+	line      int
 }
 
 // linesFromDWARF indexes the compilation units. shift is added to each
@@ -62,7 +62,7 @@ func linesFromDWARF(data *dwarf.Data, shift int64) *lines {
 		if err != nil || entry == nil {
 			break
 		}
-		if entry.Tag != dwarf.TagCompileUnit {
+		if entry.Tag != dwarf.TagCompileUnit && entry.Tag != dwarf.TagSkeletonUnit {
 			reader.SkipChildren()
 			continue
 		}
@@ -101,7 +101,7 @@ func (lines *lines) parseUnit(off dwarf.Offset) *unitLines {
 	reader := lines.data.Reader()
 	reader.Seek(off)
 	cu, err := reader.Next()
-	if err != nil || cu == nil || cu.Tag != dwarf.TagCompileUnit {
+	if err != nil || cu == nil || (cu.Tag != dwarf.TagCompileUnit && cu.Tag != dwarf.TagSkeletonUnit) {
 		return u
 	}
 	compDir, _ := cu.Val(dwarf.AttrCompDir).(string)
@@ -117,23 +117,27 @@ func (lines *lines) parseUnit(off dwarf.Offset) *unitLines {
 
 	var files []*dwarf.LineFile
 	if lr, err := lines.data.LineReader(cu); err == nil && lr != nil {
-		files = lr.Files()
-		var row dwarf.LineEntry
+		// Each row applies up to the next emitted address. Equal PCs
+		// give the earlier row an empty range, even at end_sequence.
+		var row, prev dwarf.LineEntry
+		complete := 0
 		for lr.Next(&row) == nil {
-			out := lineRow{addr: uint64(int64(row.Address) + lines.shift)}
-			// An end-sequence row marks where the code of a sequence
-			// stops. Keeping it with no position is what stops the
-			// last statement of one function from covering whatever
-			// follows.
-			if !row.EndSequence && row.File != nil {
-				out.file, out.line = fixName(row.File.Name), row.Line
+			if prev.File != nil && !prev.EndSequence && prev.Address < row.Address {
+				u.rows = append(u.rows, lineRow{
+					addr: uint64(int64(prev.Address) + lines.shift),
+					end:  uint64(int64(row.Address) + lines.shift),
+					file: fixName(prev.File.Name), line: prev.Line,
+				})
 			}
-			u.rows = append(u.rows, out)
+			if row.EndSequence {
+				complete = len(u.rows)
+			}
+			prev = row
 		}
+		u.rows = u.rows[:complete]
+		files = lr.Files() // DW_LNE_define_file can append files during iteration.
 	}
-	slices.SortFunc(u.rows, func(a, b lineRow) int {
-		return cmp.Or(cmp.Compare(a.addr, b.addr), cmp.Compare(a.line, b.line))
-	})
+	slices.SortStableFunc(u.rows, func(a, b lineRow) int { return cmp.Compare(a.addr, b.addr) })
 
 	// The unit's children follow it in order; the next unit's entry
 	// ends them.
@@ -199,16 +203,13 @@ func (lines *lines) At(addr uint64) (file string, line int) {
 		return "", 0
 	}
 	lines.lookup(addr, func(u *unitLines) bool {
-		// The last row at or before addr. A sequence's end row shares
-		// its address with the next sequence's first row and sorts
-		// before it (line 0), so the row with a position wins.
 		i, _ := slices.BinarySearchFunc(u.rows, addr, func(row lineRow, a uint64) int {
 			if row.addr > a {
 				return 1
 			}
 			return -1
 		})
-		if i == 0 {
+		if i == 0 || addr >= u.rows[i-1].end {
 			return false
 		}
 		file, line = u.rows[i-1].file, u.rows[i-1].line

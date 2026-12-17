@@ -1,6 +1,8 @@
 package objfile
 
 import (
+	"debug/dwarf"
+	"encoding/binary"
 	"os"
 	"path/filepath"
 	"testing"
@@ -66,5 +68,69 @@ func TestDemangle(t *testing.T) {
 		if got := Demangle(test.in); got != test.want {
 			t.Errorf("Demangle(%q) = %q, want %q", test.in, got, test.want)
 		}
+	}
+}
+
+// dwarfRecord prefixes a DWARF32 unit or line program with its length.
+func dwarfRecord(body []byte) []byte {
+	return append(binary.LittleEndian.AppendUint32(nil, uint32(len(body))), body...)
+}
+
+func dwarfUnit(entries ...byte) []byte {
+	return dwarfRecord(append([]byte{4, 0, 0, 0, 0, 0, 4}, entries...))
+}
+
+func dwarfProgram(file string, ops ...byte) []byte {
+	header := []byte{1, 1, 1, 0, 1, 5, 0, 1, 1, 1, 0} // DWARF4, standard opcodes 1..4, no directories
+	header = append(header, file...)
+	header = append(header, 0, 0, 0, 0, 0)
+	line := binary.LittleEndian.AppendUint32([]byte{4, 0}, uint32(len(header)))
+	return dwarfRecord(append(append(line, header...), ops...))
+}
+
+func dwarfBinary(t *testing.T, info, line, ranges []byte) *Binary {
+	t.Helper()
+	abbrev := []byte{
+		1, 0x11, 1, 0x10, 0x17, 0, 0, // compile_unit(stmt_list), children
+		2, 0x4a, 0, 0x10, 0x17, 0, 0, // skeleton_unit(stmt_list)
+		3, 0x2e, 0, 0x11, 1, 0x3a, 0x0b, 0, 0, // subprogram(low_pc, decl_file)
+		0,
+	}
+	d, err := dwarf.New(abbrev, nil, nil, info, line, nil, ranges, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &Binary{dwarf: func() (*dwarf.Data, error) { return d, nil }}
+}
+
+func TestDWARFSequences(t *testing.T) {
+	line := dwarfProgram("x.c",
+		3, 9, 1, 3, 0x78, 1, // two rows at 0, lines 10 then 2
+		2, 4, 1, 0, 1, 1, // zero-length row and end_sequence at 4
+		2, 8, 1, 2, 2, 0, 1, 1, // [8,10)
+		2, 10, 3, 4, 1, 2, 2, 0, 1, 1, // [10,12)
+		2, 14, 1, 2, 1, 1, 0, 5, 2, // truncated set_address within unfinished sequence
+	)
+	for name, info := range map[string][]byte{
+		"compile":  dwarfUnit(1, 0, 0, 0, 0, 0),
+		"skeleton": dwarfRecord([]byte{5, 0, 4, 4, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0}),
+	} {
+		t.Run(name, func(t *testing.T) {
+			b := dwarfBinary(t, info, line, nil)
+			for pc, want := range map[uint64]int{0: 2, 3: 2, 4: 0, 7: 0, 8: 1, 10: 5, 12: 0, 14: 0, 20: 0} {
+				file, line := b.PCToLine(pc)
+				if line != want || (want == 0) != (file == "") {
+					t.Errorf("pc %d: %s:%d, want line %d", pc, file, line, want)
+				}
+			}
+		})
+	}
+}
+
+func TestDWARFDefineFile(t *testing.T) {
+	b := dwarfBinary(t, dwarfUnit(1, 0, 0, 0, 0, 3, 7, 0, 0, 0, 2, 0),
+		dwarfProgram("x.c", 0, 8, 3, 'y', '.', 'c', 0, 0, 0, 0), nil)
+	if file := b.FuncFile(7); file != "y.c" {
+		t.Errorf("declared in %q, want y.c", file)
 	}
 }

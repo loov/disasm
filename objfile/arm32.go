@@ -14,7 +14,7 @@ type armRegion struct {
 }
 
 type armRegions struct {
-	regions []armRegion // sorted by addr
+	mapping, funcs []armRegion // each sorted by addr
 }
 
 // armRegionsBuilder collects the two sources of regions while the
@@ -53,41 +53,57 @@ func (b *armRegionsBuilder) addFunc(value uint64) {
 	b.funcs = append(b.funcs, armRegion{addr: value &^ 1, kind: kind})
 }
 
-// regions returns the mapping-symbol regions, or the function-derived
-// ones when there are no mapping symbols; nil when every function is
-// ARM.
+// Keep both sources. Different object files can contribute executable
+// sections with and without mapping symbols to the same binary.
 func (b *armRegionsBuilder) regions() *armRegions {
-	regions := b.mapping
-	if len(regions) == 0 {
-		if !b.thumb {
-			return nil
-		}
-		regions = b.funcs
+	if !b.thumb && len(b.mapping) == 0 {
+		return nil
 	}
-	slices.SortStableFunc(regions, func(x, y armRegion) int { return cmp.Compare(x.addr, y.addr) })
-	return &armRegions{regions: regions}
+	byAddr := func(x, y armRegion) int { return cmp.Compare(x.addr, y.addr) }
+	slices.SortStableFunc(b.mapping, byAddr)
+	slices.SortStableFunc(b.funcs, byAddr)
+	return &armRegions{mapping: b.mapping, funcs: b.funcs}
 }
+
+type armSection []armRegion
+
+// section prefers explicit mapping symbols within this section. Without
+// them function symbols select ARM or Thumb, defaulting to ARM.
+func (r *armRegions) section(sec *textSection) (regions armSection, mapped bool) {
+	if r == nil || sec == nil {
+		return nil, false
+	}
+	within := func(all []armRegion) armSection {
+		i, _ := slices.BinarySearchFunc(all, sec.addr, compareRegion)
+		j, _ := slices.BinarySearchFunc(all, sec.end(), compareRegion)
+		return all[i:j]
+	}
+	if m := within(r.mapping); len(m) > 0 {
+		return m, true
+	}
+	return within(r.funcs), false
+}
+
+func compareRegion(s armRegion, addr uint64) int { return cmp.Compare(s.addr, addr) }
 
 // at returns the kind of the region containing addr and where the next
 // region begins (or limit, whichever comes first). Addresses before the
 // first mapping symbol are taken as ARM code.
-func (r *armRegions) at(addr, limit uint64) (kind byte, end uint64) {
+func (r armSection) at(addr, limit uint64) (kind byte, end uint64) {
 	kind, end = 'a', limit
-	i, found := slices.BinarySearchFunc(r.regions, addr, func(s armRegion, a uint64) int {
-		return cmp.Compare(s.addr, a)
-	})
+	i, found := slices.BinarySearchFunc(r, addr, compareRegion)
 	if !found {
 		i--
 	}
 	// Several mapping symbols may share an address; the last one wins.
-	for i+1 < len(r.regions) && r.regions[i+1].addr == addr {
+	for i+1 < len(r) && r[i+1].addr == addr {
 		i++
 	}
 	if i >= 0 {
-		kind = r.regions[i].kind
+		kind = r[i].kind
 	}
-	if i+1 < len(r.regions) && r.regions[i+1].addr < end {
-		end = r.regions[i+1].addr
+	if i+1 < len(r) && r[i+1].addr < end {
+		end = r[i+1].addr
 	}
 	return kind, end
 }

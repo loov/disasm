@@ -138,28 +138,18 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 			emit(4, inst.Op.String(), arm64asm.GoSyntax(inst, addr, resolve, reader), arm64asm.GNUSyntax(inst))
 		}
 	case "arm":
-		// Mapping symbols split the text into ARM, Thumb and data
-		// regions; a binary without them is all ARM.
-		// The Go linker emits no mapping symbols, so without them the
-		// literal pools are found from the pc-relative loads that read
-		// them; offsets are from the function start.
-		var pool map[int]bool
-		if b.arm32 == nil {
-			pool = armPool(code)
-		}
-		start := addr
+		// A section without mapping symbols uses the Thumb bit on
+		// function entries and infers ARM literal pools from loads.
+		regions, mapped := b.arm32.section(b.textAt(addr))
 		for len(code) > 0 {
-			kind, end := byte('a'), addr+uint64(len(code))
-			if b.arm32 != nil {
-				kind, end = b.arm32.at(addr, end)
-			}
+			kind, end := regions.at(addr, addr+uint64(len(code)))
 			switch kind {
 			case 't':
 				var dec thumbasm.Decoder
 				for addr < end {
 					inst, err := dec.Decode(code[:end-addr], addr)
 					if err != nil {
-						undecodable(2)
+						undecodable(min(2, int(end-addr)))
 						continue
 					}
 					text := inst.Text
@@ -191,6 +181,11 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 					}
 				}
 			default:
+				start := addr
+				var pool map[int]bool
+				if !mapped {
+					pool = armPool(code[:end-addr])
+				}
 				for addr < end {
 					if pool[int(addr-start)] {
 						data(4)
@@ -198,7 +193,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 					}
 					inst, err := armasm.Decode(code[:end-addr], armasm.ModeARM)
 					if err != nil || inst.Len == 0 || inst.Op == 0 {
-						undecodable(4)
+						undecodable(min(4, int(end-addr)))
 						continue
 					}
 					emit(inst.Len, inst.Op.String(), armasm.GoSyntax(inst, addr, resolve, reader), armasm.GNUSyntax(inst))

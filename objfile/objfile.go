@@ -25,6 +25,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/ianlancetaylor/demangle"
 )
@@ -84,6 +85,7 @@ type Binary struct {
 	machUUID     []byte
 	closeMu      sync.Mutex
 	closeMapping func() error
+	closed       atomic.Bool
 }
 
 // Func is a single function inside a binary.
@@ -100,9 +102,12 @@ type Func struct {
 }
 
 // Code returns the machine code of the function, or nil when it lies
-// outside every text section. The slice aliases the file mapping and
-// must not be modified.
+// outside every text section or the binary is closed. The slice aliases
+// the file mapping: it must not be modified, and it is invalid after Close.
 func (f *Func) Code() []byte {
+	if f.bin != nil && f.bin.closed.Load() {
+		return nil
+	}
 	if f.code != nil {
 		return slices.Clip(f.code)
 	}
@@ -148,12 +153,17 @@ func (b *Binary) textAt(addr uint64) *textSection {
 	return nil
 }
 
+// ErrClosed is returned by Disassemble after Close.
+var ErrClosed = errors.New("objfile: binary is closed")
+
 // Close releases the file mapping. Finish all reads, including uses of
-// Code slices, before calling Close. Concurrent Close calls are safe.
-// A failed unmap may be retried.
+// Code slices, before calling Close. Afterwards Disassemble returns
+// ErrClosed, and Code, PCToLine and FuncFile return zero values.
+// Concurrent Close calls are safe. A failed unmap may be retried.
 func (b *Binary) Close() error {
 	b.closeMu.Lock()
 	defer b.closeMu.Unlock()
+	b.closed.Store(true)
 	if b.closeMapping == nil {
 		return nil
 	}
@@ -184,6 +194,9 @@ func (b *Binary) Func(name string) *Func {
 // PCToLine maps a pc to its source location using the Go pclntab, or
 // DWARF when there is none; zero values when unknown.
 func (b *Binary) PCToLine(pc uint64) (file string, line int) {
+	if b.closed.Load() {
+		return "", 0
+	}
 	if b.wasm != nil {
 		m, local := b.wasmAddress(pc)
 		if m == nil {
@@ -204,6 +217,9 @@ func (b *Binary) PCToLine(pc uint64) (file string, line int) {
 // FuncFile returns the file a function starting at addr was written in,
 // from the debug info; empty when it isn't recorded.
 func (b *Binary) FuncFile(addr uint64) string {
+	if b.closed.Load() {
+		return ""
+	}
 	if b.wasm != nil {
 		m, index := b.wasmAddress(addr)
 		if m == nil {

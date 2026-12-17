@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"debug/elf"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"os"
 
@@ -69,6 +70,26 @@ func TestFunc_Code_MatchesFileContents(t *testing.T) {
 	off := text.Offset + fn.Addr - text.Addr
 	if !bytes.Equal(fn.Code(), raw[off:off+fn.Size]) {
 		t.Error("Code() differs from bytes at the function's file offset")
+	}
+}
+
+func TestClose_LaterUseFailsCleanly(t *testing.T) {
+	bin := open(t, "testdata/testprog_linux_amd64")
+	fn := bin.Func("main.main")
+	if err := bin.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := bin.Disassemble(fn); !errors.Is(err, ErrClosed) {
+		t.Errorf("Disassemble after Close: err = %v, want ErrClosed", err)
+	}
+	if fn.Code() != nil {
+		t.Error("Code after Close is not nil")
+	}
+	if file, line := bin.PCToLine(fn.Addr); file != "" || line != 0 {
+		t.Errorf("PCToLine after Close = %q:%d, want zero", file, line)
+	}
+	if file := bin.FuncFile(fn.Addr); file != "" {
+		t.Errorf("FuncFile after Close = %q, want empty", file)
 	}
 }
 

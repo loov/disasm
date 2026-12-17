@@ -158,6 +158,15 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				undecodable(1)
 				continue
 			}
+			if inst.Op == x86asm.VZEROUPPER || inst.Op == x86asm.VZEROALL {
+				// x86asm consumes a ModRM byte these lack. The VEX bytes
+				// are recorded as prefixes; the opcode follows them.
+				n := 0
+				for n < len(inst.Prefix) && inst.Prefix[n] != 0 {
+					n++
+				}
+				inst.Len = n + 1
+			}
 			// x86asm skips symbol lookup at PC zero or zero displacement.
 			for _, arg := range inst.Args {
 				switch a := arg.(type) {

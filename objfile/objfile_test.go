@@ -382,6 +382,30 @@ func TestDisassemble_RV32CompressedJAL(t *testing.T) {
 	}
 }
 
+func TestDisassemble_X86VZeroUpperHasNoModRM(t *testing.T) {
+	for _, tc := range []struct {
+		arch string
+		code []byte
+		op   string
+		n    int
+	}{
+		{"amd64", []byte{0xc5, 0xf8, 0x77, 0xc3}, "VZEROUPPER", 3},
+		{"amd64", []byte{0xc4, 0xe1, 0x78, 0x77, 0xc3}, "VZEROUPPER", 4},
+		{"amd64", []byte{0xc5, 0xfc, 0x77, 0xc3}, "VZEROALL", 3},
+		{"386", []byte{0xc5, 0xf8, 0x77, 0xc3}, "VZEROUPPER", 3},
+	} {
+		bin := &Binary{Arch: tc.arch}
+		fn := &Func{Addr: 0x1000, Size: uint64(len(tc.code)), bin: bin, code: tc.code}
+		insts, err := bin.Disassemble(fn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(insts) != 2 || insts[0].Op != tc.op || insts[0].Len != tc.n || insts[1].Op != "RET" {
+			t.Errorf("% x: Disassemble = %+v, want %s (len %d) then RET", tc.code, insts, tc.op, tc.n)
+		}
+	}
+}
+
 func TestOpen_Wasm_GoNames(t *testing.T) {
 	for _, goos := range []string{"wasip1", "js"} {
 		t.Run(goos, func(t *testing.T) {

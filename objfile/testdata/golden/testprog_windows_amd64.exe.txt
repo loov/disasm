@@ -1,4 +1,4 @@
-arch=amd64 funcs=1518 sha256=5aff91fa8a7e61d5cd90f69e660ad512abe00f255f991bddadf753860c870359
+arch=amd64 funcs=1518 sha256=45f031aedf41a2710a0cfd4045f2ebe797c92101c008b312d57e0bbd47c732d7
 == runtime.runGCProg 0x14001cd20 960 /usr/local/go/src/runtime/mbitmap.go
 @ /usr/local/go/src/runtime/mbitmap.go
 0x14001cd20 1 "PUSH" "PUSHQ BP" "push %rbp" ref=0x0 call=false mbitmap.go:1565
@@ -1620,8 +1620,8 @@ arch=amd64 funcs=1518 sha256=5aff91fa8a7e61d5cd90f69e660ad512abe00f255f991bddadf
 0x14007832b 3 "ADD" "ADDQ AX, BX" "add %rax,%rbx" ref=0x0 call=false memmove_amd64.s:395
 0x14007832e 3 "ADD" "ADDQ DI, BX" "add %rdi,%rbx" ref=0x0 call=false memmove_amd64.s:396
 0x140078331 5 "VMOVDQU" "VMOVDQU Y4, 0(R10)" "vmovdqu %ymm4,(%r10)" ref=0x0 call=false memmove_amd64.s:397
-0x140078336 4 "VZEROUPPER" "VZEROUPPER" "vzeroupper" ref=0x0 call=false memmove_amd64.s:398
-0x14007833a 4 "MOVQ" "MOVQ M5, -0x80(BX)" "movq %mm5,-0x80(%rbx)" ref=0x0 call=false memmove_amd64.s:399
+0x140078336 3 "VZEROUPPER" "VZEROUPPER" "vzeroupper" ref=0x0 call=false memmove_amd64.s:398
+0x140078339 5 "MOVDQU" "MOVDQU X5, -0x80(BX)" "movdqu %xmm5,-0x80(%rbx)" ref=0x0 call=false memmove_amd64.s:399
 0x14007833e 5 "MOVDQU" "MOVDQU X6, -0x70(BX)" "movdqu %xmm6,-0x70(%rbx)" ref=0x0 call=false memmove_amd64.s:400
 0x140078343 5 "MOVDQU" "MOVDQU X7, -0x60(BX)" "movdqu %xmm7,-0x60(%rbx)" ref=0x0 call=false memmove_amd64.s:401
 0x140078348 6 "MOVDQU" "MOVDQU X8, -0x50(BX)" "movdqu %xmm8,-0x50(%rbx)" ref=0x0 call=false memmove_amd64.s:402
@@ -1665,8 +1665,8 @@ arch=amd64 funcs=1518 sha256=5aff91fa8a7e61d5cd90f69e660ad512abe00f255f991bddadf
 0x140078408 2 "JA" "JA 0x1400783bf" "ja 0x1400783bf <runtime.memmove+0x4ff>" ref=0x1400783bf call=false memmove_amd64.s:450
 0x14007840a 3 "SFENCE" "SFENCE" "sfence" ref=0x0 call=false memmove_amd64.s:453
 0x14007840d 5 "VMOVDQU" "VMOVDQU Y4, 0(R8)" "vmovdqu %ymm4,(%r8)" ref=0x0 call=false memmove_amd64.s:454
-0x140078412 4 "VZEROUPPER" "VZEROUPPER" "vzeroupper" ref=0x0 call=false memmove_amd64.s:455
-0x140078416 4 "MOVQ" "MOVQ M5, -0x80(CX)" "movq %mm5,-0x80(%rcx)" ref=0x0 call=false memmove_amd64.s:456
+0x140078412 3 "VZEROUPPER" "VZEROUPPER" "vzeroupper" ref=0x0 call=false memmove_amd64.s:455
+0x140078415 5 "MOVDQU" "MOVDQU X5, -0x80(CX)" "movdqu %xmm5,-0x80(%rcx)" ref=0x0 call=false memmove_amd64.s:456
 0x14007841a 5 "MOVDQU" "MOVDQU X6, -0x70(CX)" "movdqu %xmm6,-0x70(%rcx)" ref=0x0 call=false memmove_amd64.s:457
 0x14007841f 5 "MOVDQU" "MOVDQU X7, -0x60(CX)" "movdqu %xmm7,-0x60(%rcx)" ref=0x0 call=false memmove_amd64.s:458
 0x140078424 6 "MOVDQU" "MOVDQU X8, -0x50(CX)" "movdqu %xmm8,-0x50(%rcx)" ref=0x0 call=false memmove_amd64.s:459
@@ -1709,8 +1709,8 @@ arch=amd64 funcs=1518 sha256=5aff91fa8a7e61d5cd90f69e660ad512abe00f255f991bddadf
 0x1400784d7 7 "SUB" "SUBQ $0x80, BX" "sub $0x80,%rbx" ref=0x0 call=false memmove_amd64.s:504
 0x1400784de 2 "JA" "JA 0x1400784a1" "ja 0x1400784a1 <runtime.memmove+0x5e1>" ref=0x1400784a1 call=false memmove_amd64.s:505
 0x1400784e0 5 "VMOVDQU" "VMOVDQU Y4, 0(R10)" "vmovdqu %ymm4,(%r10)" ref=0x0 call=false memmove_amd64.s:507
-0x1400784e5 4 "VZEROUPPER" "VZEROUPPER" "vzeroupper" ref=0x0 call=false memmove_amd64.s:508
-0x1400784e9 3 "MOVQ" "MOVQ M5, 0(AX)" "movq %mm5,(%rax)" ref=0x0 call=false memmove_amd64.s:509
+0x1400784e5 3 "VZEROUPPER" "VZEROUPPER" "vzeroupper" ref=0x0 call=false memmove_amd64.s:508
+0x1400784e8 4 "MOVDQU" "MOVDQU X5, 0(AX)" "movdqu %xmm5,(%rax)" ref=0x0 call=false memmove_amd64.s:509
 0x1400784ec 5 "MOVDQU" "MOVDQU X6, 0x10(AX)" "movdqu %xmm6,0x10(%rax)" ref=0x0 call=false memmove_amd64.s:510
 0x1400784f1 5 "MOVDQU" "MOVDQU X7, 0x20(AX)" "movdqu %xmm7,0x20(%rax)" ref=0x0 call=false memmove_amd64.s:511
 0x1400784f6 6 "MOVDQU" "MOVDQU X8, 0x30(AX)" "movdqu %xmm8,0x30(%rax)" ref=0x0 call=false memmove_amd64.s:512
@@ -1736,8 +1736,8 @@ arch=amd64 funcs=1518 sha256=5aff91fa8a7e61d5cd90f69e660ad512abe00f255f991bddadf
 0x140078567 2 "JA" "JA 0x14007851c" "ja 0x14007851c <runtime.memmove+0x65c>" ref=0x14007851c call=false memmove_amd64.s:535
 0x140078569 3 "SFENCE" "SFENCE" "sfence" ref=0x0 call=false memmove_amd64.s:536
 0x14007856c 5 "VMOVDQU" "VMOVDQU Y4, 0(R10)" "vmovdqu %ymm4,(%r10)" ref=0x0 call=false memmove_amd64.s:537
-0x140078571 4 "VZEROUPPER" "VZEROUPPER" "vzeroupper" ref=0x0 call=false memmove_amd64.s:538
-0x140078575 3 "MOVQ" "MOVQ M5, 0(AX)" "movq %mm5,(%rax)" ref=0x0 call=false memmove_amd64.s:539
+0x140078571 3 "VZEROUPPER" "VZEROUPPER" "vzeroupper" ref=0x0 call=false memmove_amd64.s:538
+0x140078574 4 "MOVDQU" "MOVDQU X5, 0(AX)" "movdqu %xmm5,(%rax)" ref=0x0 call=false memmove_amd64.s:539
 0x140078578 5 "MOVDQU" "MOVDQU X6, 0x10(AX)" "movdqu %xmm6,0x10(%rax)" ref=0x0 call=false memmove_amd64.s:540
 0x14007857d 5 "MOVDQU" "MOVDQU X7, 0x20(AX)" "movdqu %xmm7,0x20(%rax)" ref=0x0 call=false memmove_amd64.s:541
 0x140078582 6 "MOVDQU" "MOVDQU X8, 0x30(AX)" "movdqu %xmm8,0x30(%rax)" ref=0x0 call=false memmove_amd64.s:542

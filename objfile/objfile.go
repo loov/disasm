@@ -678,14 +678,16 @@ type elfSym struct {
 	shndx elf.SectionIndex
 }
 
-// elfSymbols decodes symbol entries from the mapping. f returns false
-// to stop.
-func elfSymbols(ef *elf.File, data []byte, f func(elfSym) bool) error {
+// elfSymbols prefers the full table and falls back to dynamic exports.
+func elfSymbols(ef *elf.File, data []byte, f func(elfSym)) error {
 	symtab := ef.SectionByType(elf.SHT_SYMTAB)
+	if symtab == nil {
+		symtab = ef.SectionByType(elf.SHT_DYNSYM)
+	}
 	if symtab == nil {
 		return nil
 	}
-	if int(symtab.Link) >= len(ef.Sections) {
+	if symtab.Link == 0 || uint64(symtab.Link) >= uint64(len(ef.Sections)) || ef.Sections[symtab.Link].Type != elf.SHT_STRTAB {
 		return fmt.Errorf("bad symtab link")
 	}
 	strtab := ef.Sections[symtab.Link]
@@ -701,6 +703,9 @@ func elfSymbols(ef *elf.File, data []byte, f func(elfSym) bool) error {
 	entrySize := 16
 	if ef.Class == elf.ELFCLASS64 {
 		entrySize = 24
+	}
+	if symtab.Entsize != uint64(entrySize) || len(entries) < entrySize || len(entries)%entrySize != 0 {
+		return fmt.Errorf("invalid symbol table size or stride")
 	}
 	// The first entry is the reserved null symbol.
 	for off := entrySize; off+entrySize <= len(entries); off += entrySize {
@@ -723,9 +728,7 @@ func elfSymbols(ef *elf.File, data []byte, f func(elfSym) bool) error {
 				shndx: elf.SectionIndex(ord.Uint16(e[14:])),
 			}
 		}
-		if !f(s) {
-			return nil
-		}
+		f(s)
 	}
 	return nil
 }
@@ -733,7 +736,10 @@ func elfSymbols(ef *elf.File, data []byte, f func(elfSym) bool) error {
 // elfSection returns a section's file-backed contents as a slice into
 // the mapping, or nil when it is absent, compressed, or out of range.
 func elfSection(ef *elf.File, data []byte, name string) []byte {
-	sec := ef.Section(name)
+	return elfBytes(ef.Section(name), data)
+}
+
+func elfBytes(sec *elf.Section, data []byte) []byte {
 	if sec == nil || sec.Type == elf.SHT_NOBITS || sec.Flags&elf.SHF_COMPRESSED != 0 {
 		return nil
 	}
@@ -772,6 +778,13 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 	if err != nil {
 		return nil, err
 	}
+	if ef.Type == elf.ET_REL {
+		return nil, fmt.Errorf("relocatable ELF sections have no linked addresses")
+	}
+	flags := ef.ByteOrder.Uint32(data[36:])
+	if ef.Class == elf.ELFCLASS64 {
+		flags = ef.ByteOrder.Uint32(data[48:])
+	}
 	bin := &Binary{byteOrder: binary.LittleEndian}
 	switch ef.Machine {
 	case elf.EM_X86_64:
@@ -781,6 +794,10 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 	case elf.EM_386:
 		bin.Arch = "386"
 	case elf.EM_ARM:
+		const be8 = 0x00800000
+		if ef.ByteOrder == binary.BigEndian && flags&be8 == 0 {
+			return nil, fmt.Errorf("unsupported BE32 ARM instructions")
+		}
 		bin.Arch = "arm"
 	case elf.EM_S390:
 		bin.Arch = "s390x"
@@ -790,8 +807,7 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 			bin.Arch, bin.byteOrder = "ppc64", binary.BigEndian
 		}
 	case elf.EM_RISCV:
-		// RV32 (e.g. TinyGo for ESP32-C3) shares RV64's encoding; the
-		// riscv64 decoder handles it, only the label differs.
+		// RV32 compressed instructions need architecture-specific decoding.
 		bin.Arch = "riscv64"
 		if ef.Class == elf.ELFCLASS32 {
 			bin.Arch = "riscv32"
@@ -799,8 +815,14 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 	case elf.EM_LOONGARCH:
 		bin.Arch = "loong64"
 	case elf.EM_AVR:
+		if flags&0x7f == 100 {
+			return nil, fmt.Errorf("unsupported reduced-core AVR instruction set")
+		}
 		bin.Arch = "avr"
 	case elf.EM_XTENSA:
+		if ef.ByteOrder == binary.BigEndian {
+			return nil, fmt.Errorf("unsupported big-endian Xtensa instructions")
+		}
 		bin.Arch = "xtensa"
 	default:
 		return nil, fmt.Errorf("unsupported ELF machine %v", ef.Machine)
@@ -809,14 +831,20 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 		return nil, fmt.Errorf("unsupported 32-bit ELF for %s", bin.Arch)
 	}
 
+	var haveText bool
 	for _, sec := range ef.Sections {
 		if sec.Flags&elf.SHF_ALLOC == 0 {
 			continue
 		}
 		bin.addRange(sec.Addr, sec.Size)
 		if sec.Flags&elf.SHF_EXECINSTR != 0 && sec.Type == elf.SHT_PROGBITS {
-			bin.addText(sec.Addr, elfSection(ef, data, sec.Name))
-			if sec.Name == ".text" {
+			code := elfBytes(sec, data)
+			if uint64(len(code)) != sec.Size {
+				return nil, fmt.Errorf("unreadable ELF code section %q", sec.Name)
+			}
+			bin.addText(sec.Addr, code)
+			if sec.Name == ".text" && !haveText {
+				haveText = true
 				bin.textAddr = sec.Addr
 			}
 		}
@@ -827,26 +855,38 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 
 	bin.sortText()
 	var arm32 armRegionsBuilder
-	err = elfSymbols(ef, data, func(s elfSym) bool {
+	err = elfSymbols(ef, data, func(s elfSym) {
+		if s.shndx == elf.SHN_UNDEF || s.shndx >= elf.SHN_LORESERVE || int(s.shndx) >= len(ef.Sections) {
+			return
+		}
+		sec := ef.Sections[s.shndx]
+		addr := s.value
+		if bin.Arch == "arm" && elf.ST_TYPE(s.info) == elf.STT_FUNC {
+			addr &^= 1
+		}
+		if sec.Flags&elf.SHF_ALLOC == 0 || addr < sec.Addr || addr-sec.Addr >= sec.Size || s.size > sec.Size-(addr-sec.Addr) {
+			return
+		}
+		if s.name == "runtime.text" && sec.Flags&elf.SHF_EXECINSTR != 0 {
+			bin.textAddr = addr
+		}
+
 		switch elf.ST_TYPE(s.info) {
 		case elf.STT_FUNC:
-			addr := s.value
+			if sec.Flags&elf.SHF_EXECINSTR == 0 {
+				return
+			}
 			if bin.Arch == "arm" {
-				// A Thumb function's symbol value has bit 0 set to mark
-				// the instruction set; the code itself is at the even
-				// address.
-				addr &^= 1
 				arm32.addFunc(s.value)
 			}
 			bin.addSym(s.name, addr, s.size, symText)
 		case elf.STT_OBJECT:
 			bin.addSym(s.name, s.value, s.size, symData)
 		case elf.STT_NOTYPE:
-			if bin.Arch == "arm" && bin.textAt(s.value) != nil {
+			if bin.Arch == "arm" && sec.Flags&elf.SHF_EXECINSTR != 0 {
 				arm32.addMapping(s.name, s.value)
 			}
 		}
-		return true
 	})
 	if err != nil {
 		return nil, fmt.Errorf("reading symbols: %w", err)
@@ -856,11 +896,6 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 	}
 
 	bin.dwarf = func() (*dwarf.Data, error) { return elfDWARF(ef, data) }
-	if ef.Type == elf.ET_REL {
-		// A relocatable object's debug sections need their relocations
-		// applied, which debug/elf does on its copy.
-		bin.dwarf = ef.DWARF
-	}
 	if tab := elfSection(ef, data, ".gopclntab"); tab != nil {
 		bin.loadPclntab(tab)
 	}
@@ -870,7 +905,7 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 		// commonly .data.rel.ro. Scan them all.
 		for _, sec := range ef.Sections {
 			if sec.Type == elf.SHT_PROGBITS && sec.Flags&elf.SHF_ALLOC != 0 && sec.Flags&elf.SHF_EXECINSTR == 0 {
-				bin.loadPclntab(elfSection(ef, data, sec.Name))
+				bin.loadPclntab(elfBytes(sec, data))
 				if bin.pcln != nil {
 					break
 				}
@@ -907,12 +942,18 @@ func openPE(r *bytes.Reader, data []byte) (*Binary, error) {
 		return nil, fmt.Errorf("missing PE optional header")
 	}
 
-	const memExecute = 0x20000000 // IMAGE_SCN_MEM_EXECUTE
 	for _, sec := range pf.Sections {
+		if imageBase > ^uint64(sec.VirtualAddress) {
+			return nil, fmt.Errorf("overflowing PE section %q", sec.Name)
+		}
 		bin.addRange(imageBase+uint64(sec.VirtualAddress), uint64(sec.VirtualSize))
-		if sec.Characteristics&memExecute != 0 {
+		if sec.Characteristics&pe.IMAGE_SCN_MEM_EXECUTE != 0 {
 			// The on-disk section can be padded past its virtual size.
-			bin.addText(imageBase+uint64(sec.VirtualAddress), sectionSlice(data, uint64(sec.Offset), min(uint64(sec.Size), uint64(sec.VirtualSize))))
+			code := sectionSlice(data, uint64(sec.Offset), uint64(sec.Size))
+			if code == nil && sec.Size != 0 {
+				return nil, fmt.Errorf("truncated PE code section %q", sec.Name)
+			}
+			bin.addText(imageBase+uint64(sec.VirtualAddress), code[:min(sec.Size, sec.VirtualSize)])
 			if sec.Name == ".text" {
 				bin.textAddr = imageBase + uint64(sec.VirtualAddress)
 			}
@@ -929,9 +970,15 @@ func openPE(r *bytes.Reader, data []byte) (*Binary, error) {
 			continue
 		}
 		sec := pf.Sections[s.SectionNumber-1]
+		if s.Value >= sec.VirtualSize || imageBase+uint64(sec.VirtualAddress) > ^uint64(s.Value) {
+			continue
+		}
 		addr := imageBase + uint64(sec.VirtualAddress) + uint64(s.Value)
 		kind := symData
-		if sec.Characteristics&memExecute != 0 {
+		if sec.Characteristics&pe.IMAGE_SCN_MEM_EXECUTE != 0 {
+			if !coffFunction(s, sec.Name) {
+				continue
+			}
 			kind = symText
 		}
 		bin.addSym(s.Name, addr, 0, kind)
@@ -949,4 +996,21 @@ func openPE(r *bytes.Reader, data []byte) (*Binary, error) {
 		}
 	}
 	return bin, nil
+}
+
+// COFF also puts section definitions, labels and data in code sections.
+// Keep untyped assembly symbols unless they identify a section or label.
+func coffFunction(s *pe.Symbol, section string) bool {
+	const (
+		static   = 3
+		label    = 6
+		function = 0x20
+	)
+	if s.StorageClass == label || s.StorageClass == static && s.Name == section {
+		return false
+	}
+	if s.Type != 0 {
+		return s.Type&0x30 == function
+	}
+	return !strings.HasPrefix(s.Name, ".L") && !strings.HasPrefix(s.Name, "$LN")
 }

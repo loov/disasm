@@ -76,3 +76,40 @@ func TestPclntabYieldPanic(t *testing.T) {
 	}()
 	tab.funcs(func(string, uint64, uint64) bool { panic("consumer") })
 }
+
+func TestPclntabPositions(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		lineTable   []byte
+		lineOff, cu uint32
+		file        string
+		line        int
+	}{
+		{"ordinary", []byte{16, 8, 0}, 4, 0, "x.go", 7},
+		{"missing line", []byte{16, 8, 0}, 0, 0, "x.go", -1},
+		{"missing cu", []byte{16, 8, 0}, 4, ^uint32(0), "", 7},
+		{"wide cu", []byte{16, 8, 0}, 4, 1 << 30, "", 7},
+		{"truncated", []byte{16}, 4, 0, "x.go", -1},
+		{"oversize delta", []byte{0x90, 0x80, 0x80, 0x80, 0x10, 8, 0}, 4, 0, "x.go", -1},
+		{"six bytes", []byte{0x90, 0x80, 0x80, 0x80, 0x80, 0, 8, 0}, 4, 0, "x.go", -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			pctab := append([]byte{22, 2, 8, 0}, tc.lineTable...)
+			if tc.cu == ^uint32(0) {
+				pctab[1] = 4
+			} // file 1 would wrap back to 0
+			data := testPclntab(pctab)
+			fn := data[85+len(pctab)+20:]
+			binary.LittleEndian.PutUint32(fn[24:], tc.lineOff)
+			binary.LittleEndian.PutUint32(fn[32:], tc.cu)
+			tab, err := parsePclntab(data, 100)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b := Binary{pcln: tab}
+			if file, line := b.PCToLine(100); file != tc.file || line != tc.line {
+				t.Errorf("got %q:%d, want %q:%d", file, line, tc.file, tc.line)
+			}
+		})
+	}
+}

@@ -170,11 +170,6 @@ func (t *pclntab) find(pc uint64) int {
 // function, and a line of -1 inside a function past its tables (the
 // alignment padding after the last instruction).
 func (t *pclntab) pcToLine(pc uint64) (file string, line int) {
-	defer func() {
-		if recover() != nil {
-			file, line = "", 0
-		}
-	}()
 	i := t.find(pc)
 	if i < 0 {
 		return "", 0
@@ -183,8 +178,11 @@ func (t *pclntab) pcToLine(pc uint64) (file string, line int) {
 	line = int(t.pcvalue(t.funcField(fn, 6), entry, pc))
 	if fno := t.pcvalue(t.funcField(fn, 5), entry, pc); fno >= 0 {
 		cu := t.funcField(fn, 8)
-		if off := t.order.Uint32(t.cutab[(cu+uint32(fno))*4:]); off != ^uint32(0) {
-			file = cstring(t.filetab, off)
+		index := uint64(cu) + uint64(fno)
+		if cu != ^uint32(0) && index < uint64(len(t.cutab)/4) {
+			if off := t.order.Uint32(t.cutab[index*4:]); off != ^uint32(0) {
+				file = cstring(t.filetab, off)
+			}
 		}
 	}
 	return file, line
@@ -194,11 +192,14 @@ func (t *pclntab) pcToLine(pc uint64) (file string, line int) {
 // deltas and pc deltas in quantum units, and returns the value in
 // effect at targetpc, or -1 past the table's end.
 func (t *pclntab) pcvalue(off uint32, entry, targetpc uint64) int32 {
+	if off == 0 || uint64(off) >= uint64(len(t.pctab)) {
+		return -1
+	}
 	p := t.pctab[off:]
 	val, pc := int32(-1), entry
 	for first := true; len(p) > 0; first = false {
-		uvdelta := readvarint(&p)
-		if uvdelta == 0 && !first {
+		uvdelta, ok := readvarint(&p)
+		if !ok || (uvdelta == 0 && !first) {
 			break
 		}
 		if uvdelta&1 != 0 {
@@ -206,7 +207,11 @@ func (t *pclntab) pcvalue(off uint32, entry, targetpc uint64) int32 {
 		} else {
 			uvdelta >>= 1
 		}
-		pc += uint64(readvarint(&p)) * t.quantum
+		delta, ok := readvarint(&p)
+		if !ok || uint64(delta)*t.quantum > ^uint64(0)-pc {
+			break
+		}
+		pc += uint64(delta) * t.quantum
 		val += int32(uvdelta)
 		if targetpc < pc {
 			return val
@@ -215,18 +220,11 @@ func (t *pclntab) pcvalue(off uint32, entry, targetpc uint64) int32 {
 	return -1
 }
 
-func readvarint(pp *[]byte) uint32 {
-	var v, shift uint32
-	p := *pp
-	for {
-		b := p[0]
-		p = p[1:]
-		v |= (uint32(b) & 0x7f) << shift
-		if b&0x80 == 0 {
-			break
-		}
-		shift += 7
+func readvarint(pp *[]byte) (uint32, bool) {
+	v, n := binary.Uvarint(*pp)
+	if n <= 0 || n > 5 || v > 1<<32-1 {
+		return 0, false
 	}
-	*pp = p
-	return v
+	*pp = (*pp)[n:]
+	return uint32(v), true
 }

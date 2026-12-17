@@ -1,5 +1,6 @@
-arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539aa91fd72d3189c
+arch=amd64 funcs=1605 sha256=958491a52e7a0b1ce33ee46bd0b8ee8b6e4f301597fe107a0f28b0cf6bf594b4
 == runtime.runGCProg 0x41c6e0 960 /usr/local/go/src/runtime/mbitmap.go
+@ /usr/local/go/src/runtime/mbitmap.go
 0x41c6e0 1 "PUSH" "PUSHQ BP" "push %rbp" ref=0x0 call=false mbitmap.go:1563
 0x41c6e1 3 "MOV" "MOVQ SP, BP" "mov %rsp,%rbp" ref=0x0 call=false mbitmap.go:1563
 0x41c6e4 3 "MOV" "MOVQ BX, CX" "mov %rbx,%rcx" ref=0x0 call=false mbitmap.go:1575
@@ -309,14 +310,15 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x41ca8e 3 "MOV" "MOVQ BX, R11" "mov %rbx,%r11" ref=0x0 call=false mbitmap.go:1575
 0x41ca91 3 "MOV" "MOVQ SI, BX" "mov %rsi,%rbx" ref=0x0 call=false mbitmap.go:1575
 0x41ca94 5 "JMP" "JMP 0x41c6ed" "jmpq 0x41c6ed <runtime.runGCProg+0xd>" ref=0x41c6ed call=false mbitmap.go:1604
-0x41ca99 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ca9a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ca9b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ca9c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ca9d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ca9e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ca9f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x41ca99 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ca9a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ca9b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ca9c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ca9d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ca9e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ca9f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == runtime.runCheckmark 0x41dd00 192 /usr/local/go/src/runtime/mcheckmark.go
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x41dd00 4 "CMP" "CMPQ SP, 0x10(R14)" "cmp 0x10(%r14),%rsp" ref=0x0 call=false mcheckmark.go:126
 0x41dd04 6 "JBE" "JBE 0x41dd91" "jbe 0x41dd91 <runtime.runCheckmark+0x91>" ref=0x41dd91 call=false mcheckmark.go:126
 0x41dd0a 1 "PUSH" "PUSHQ BP" "push %rbp" ref=0x0 call=false mcheckmark.go:126
@@ -324,10 +326,12 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x41dd0e 4 "SUB" "SUBQ $0x18, SP" "sub $0x18,%rsp" ref=0x0 call=false mcheckmark.go:126
 0x41dd12 5 "MOV" "MOVQ AX, 0x28(SP)" "mov %rax,0x28(%rsp)" ref=0x0 call=false mcheckmark.go:144
 0x41dd17 1 "NOP" "NOPL" "nop" ref=0x0 call=false mcheckmark.go:134
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x41dd18 1 "NOP" "NOPL" "nop" ref=0x0 call=false types.go:179
 0x41dd19 2 "XOR" "XORL AX, AX" "xor %eax,%eax" ref=0x0 call=false types.go:131
 0x41dd1b 7 "LEA" "LEAQ runtime.sched+264(SB), CX" "lea 0x109226(%rip),%rcx <runtime.sched+0x108>" ref=0x526f48 call=false types.go:131
 0x41dd22 2 "XCHG" "XCHGB AL, 0(CX)" "xchg %al,(%rcx)" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x41dd24 5 "CALL" "CALL runtime.startCheckmarks(SB)" "callq 0x41d940 <runtime.startCheckmarks>" ref=0x41d940 call=true mcheckmark.go:135
 0x41dd29 5 "CALL" "CALL runtime.gcResetMarkState(SB)" "callq 0x424500 <runtime.gcResetMarkState>" ref=0x424500 call=true mcheckmark.go:136
 0x41dd2e 4 "MOV" "MOVQ 0x30(R14), AX" "mov 0x30(%r14),%rax" ref=0x0 call=false mcheckmark.go:137
@@ -348,10 +352,12 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x41dd71 5 "CALL" "CALL runtime.(*gcWork).dispose(SB)" "callq 0x431ae0 <runtime.(*gcWork).dispose>" ref=0x431ae0 call=true mcheckmark.go:141
 0x41dd76 5 "CALL" "CALL runtime.endCheckmarks(SB)" "callq 0x41da20 <runtime.endCheckmarks>" ref=0x41da20 call=true mcheckmark.go:142
 0x41dd7b 1 "NOP" "NOPL" "nop" ref=0x0 call=false mcheckmark.go:143
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x41dd7c 1 "NOP" "NOPL" "nop" ref=0x0 call=false types.go:179
 0x41dd7d 5 "MOV" "MOVL $0x1, AX" "mov $0x1,%eax" ref=0x0 call=false types.go:131
 0x41dd82 7 "LEA" "LEAQ runtime.sched+264(SB), CX" "lea 0x1091bf(%rip),%rcx <runtime.sched+0x108>" ref=0x526f48 call=false types.go:131
 0x41dd89 2 "XCHG" "XCHGB AL, 0(CX)" "xchg %al,(%rcx)" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x41dd8b 4 "ADD" "ADDQ $0x18, SP" "add $0x18,%rsp" ref=0x0 call=false mcheckmark.go:144
 0x41dd8f 1 "POP" "POPQ BP" "pop %rbp" ref=0x0 call=false mcheckmark.go:144
 0x41dd90 1 "RET" "RET" "retq" ref=0x0 call=false mcheckmark.go:144
@@ -359,34 +365,35 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x41dd96 5 "CALL" "CALL runtime.morestack_noctxt.abi0(SB)" "callq 0x475ca0 <runtime.morestack_noctxt.abi0>" ref=0x475ca0 call=true mcheckmark.go:126
 0x41dd9b 5 "MOV" "MOVQ 0x8(SP), AX" "mov 0x8(%rsp),%rax" ref=0x0 call=false mcheckmark.go:126
 0x41dda0 5 "JMP" "JMP runtime.runCheckmark(SB)" "jmpq 0x41dd00 <runtime.runCheckmark>" ref=0x41dd00 call=false mcheckmark.go:126
-0x41dda5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41dda6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41dda7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41dda8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41dda9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddaa 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddab 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddac 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddad 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddae 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddaf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddb0 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddb1 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddb2 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddb3 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddb4 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddb5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddb6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddb7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddb8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddb9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddba 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddbb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddbc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddbd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddbe 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x41ddbf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x41dda5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41dda6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41dda7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41dda8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41dda9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddaa 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddab 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddac 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddad 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddae 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddaf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddb0 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddb1 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddb2 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddb3 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddb4 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddb5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddb6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddb7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddb8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddb9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddba 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddbb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddbc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddbd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddbe 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x41ddbf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == runtime.runFinalizers 0x41fe40 1280 /usr/local/go/src/runtime/mfinal.go
+@ /usr/local/go/src/runtime/mfinal.go
 0x41fe40 8 "LEA" "LEAQ 0xfffffec8(SP), R12" "lea 0xfffffec8(%rsp),%r12" ref=0x0 call=false mfinal.go:193
 0x41fe48 4 "CMP" "CMPQ R12, 0x10(R14)" "cmp 0x10(%r14),%r12" ref=0x0 call=false mfinal.go:193
 0x41fe4c 6 "JBE" "JBE 0x420318" "jbe 0x420318 <runtime.runFinalizers+0x4d8>" ref=0x420318 call=false mfinal.go:193
@@ -395,9 +402,12 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x41fe56 7 "SUB" "SUBQ $0x1b0, SP" "sub $0x1b0,%rsp" ref=0x0 call=false mfinal.go:193
 0x41fe5d 8 "MOV" "MOVQ R14, 0x190(SP)" "mov %r14,0x190(%rsp)" ref=0x0 call=false mfinal.go:200
 0x41fe65 1 "NOP" "NOPL" "nop" ref=0x0 call=false mfinal.go:201
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x41fe66 1 "NOP" "NOPL" "nop" ref=0x0 call=false lock_spinbit.go:152
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x41fe67 7 "LEA" "LEAQ runtime.finlock(SB), AX" "lea 0x1256fa(%rip),%rax <runtime.finlock>" ref=0x545568 call=false lockrank_off.go:24
 0x41fe6e 5 "CALL" "CALL runtime.lock2(SB)" "callq 0x417c80 <runtime.lock2>" ref=0x417c80 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/mfinal.go
 0x41fe73 7 "CMP" "CMPL runtime.writeBarrier(SB), $0x0" "cmpl $0x0,0x125886(%rip) <runtime.writeBarrier>" ref=0x545700 call=false mfinal.go:202
 0x41fe7a 2 "JNE" "JNE 0x41fe86" "jne 0x41fe86 <runtime.runFinalizers+0x46>" ref=0x41fe86 call=false mfinal.go:202
 0x41fe7c 8 "MOV" "MOVQ 0x190(SP), DX" "mov 0x190(%rsp),%rdx" ref=0x0 call=false mfinal.go:202
@@ -409,16 +419,21 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x41fe9d 4 "MOV" "MOVQ CX, 0x8(R11)" "mov %rcx,0x8(%r11)" ref=0x0 call=false mfinal.go:202
 0x41fea1 7 "MOV" "MOVQ DX, runtime.fing(SB)" "mov %rdx,0x1053e8(%rip) <runtime.fing>" ref=0x525290 call=false mfinal.go:202
 0x41fea8 1 "NOP" "NOPL" "nop" ref=0x0 call=false mfinal.go:203
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x41fea9 1 "NOP" "NOPL" "nop" ref=0x0 call=false lock_spinbit.go:261
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x41feaa 7 "LEA" "LEAQ runtime.finlock(SB), AX" "lea 0x1256b7(%rip),%rax <runtime.finlock>" ref=0x545568 call=false lockrank_off.go:35
 0x41feb1 5 "CALL" "CALL runtime.unlock2(SB)" "callq 0x4180e0 <runtime.unlock2>" ref=0x4180e0 call=true lockrank_off.go:35
 0x41feb6 2 "XOR" "XORL AX, AX" "xor %eax,%eax" ref=0x0 call=false lockrank_off.go:35
 0x41feb8 2 "XOR" "XORL CX, CX" "xor %ecx,%ecx" ref=0x0 call=false lockrank_off.go:35
 0x41feba 8 "MOV" "MOVQ CX, 0x198(SP)" "mov %rcx,0x198(%rsp)" ref=0x0 call=false lockrank_off.go:35
 0x41fec2 5 "MOV" "MOVQ AX, 0x38(SP)" "mov %rax,0x38(%rsp)" ref=0x0 call=false lockrank_off.go:35
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x41fec7 1 "NOP" "NOPL" "nop" ref=0x0 call=false lock_spinbit.go:152
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x41fec8 7 "LEA" "LEAQ runtime.finlock(SB), AX" "lea 0x125699(%rip),%rax <runtime.finlock>" ref=0x545568 call=false lockrank_off.go:24
 0x41fecf 5 "CALL" "CALL runtime.lock2(SB)" "callq 0x417c80 <runtime.lock2>" ref=0x417c80 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/mfinal.go
 0x41fed4 7 "MOV" "MOVQ runtime.finq(SB), CX" "mov 0x125695(%rip),%rcx <runtime.finq>" ref=0x545570 call=false mfinal.go:207
 0x41fedb 11 "MOV" "MOVQ $0x0, runtime.finq(SB)" "movq $0x0,0x12568a(%rip) <runtime.finq>" ref=0x545570 call=false mfinal.go:208
 0x41fee6 3 "TEST" "TESTQ CX, CX" "test %rcx,%rcx" ref=0x0 call=false mfinal.go:209
@@ -427,13 +442,17 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x41fef0 1 "NOP" "NOPL" "nop" ref=0x0 call=false mfinal.go:214
 0x41fef1 7 "MOV" "MOVQ runtime.intArgRegs(SB), CX" "mov 0xfe620(%rip),%rcx <runtime.intArgRegs>" ref=0x51e518 call=false mfinal.go:213
 0x41fef8 5 "MOV" "MOVQ CX, 0x68(SP)" "mov %rcx,0x68(%rsp)" ref=0x0 call=false mfinal.go:213
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x41fefd 7 "LEA" "LEAQ runtime.finlock(SB), AX" "lea 0x125664(%rip),%rax <runtime.finlock>" ref=0x545568 call=false lockrank_off.go:35
 0x41ff04 5 "CALL" "CALL runtime.unlock2(SB)" "callq 0x4180e0 <runtime.unlock2>" ref=0x4180e0 call=true lockrank_off.go:35
+@ /usr/local/go/src/runtime/mfinal.go
 0x41ff09 5 "MOV" "MOVQ 0x40(SP), AX" "mov 0x40(%rsp),%rax" ref=0x0 call=false mfinal.go:218
 0x41ff0e 5 "MOV" "MOVQ 0x38(SP), CX" "mov 0x38(%rsp),%rcx" ref=0x0 call=false mfinal.go:218
 0x41ff13 8 "MOV" "MOVQ 0x198(SP), DX" "mov 0x198(%rsp),%rdx" ref=0x0 call=false mfinal.go:218
 0x41ff1b 5 "NOP" "NOPL 0(AX)(AX*1)" "nopl (%rax,%rax)" ref=0x0 call=false mfinal.go:218
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x41ff20 5 "JMP" "JMP 0x41ffc0" "jmpq 0x41ffc0 <runtime.runFinalizers+0x180>" ref=0x41ffc0 call=false lock_spinbit.go:261
+@ /usr/local/go/src/runtime/mfinal.go
 0x41ff25 7 "LEA" "LEAQ go:funcdesc+328(SB), AX" "lea 0x776fc(%rip),%rax <go:funcdesc+0x148>" ref=0x497628 call=false mfinal.go:210
 0x41ff2c 7 "LEA" "LEAQ runtime.finlock(SB), BX" "lea 0x125635(%rip),%rbx <runtime.finlock>" ref=0x545568 call=false mfinal.go:210
 0x41ff33 5 "MOV" "MOVL $0xa, CX" "mov $0xa,%ecx" ref=0x0 call=false mfinal.go:210
@@ -448,9 +467,12 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x41ff66 4 "MOV" "MOVQ 0x8(AX), CX" "mov 0x8(%rax),%rcx" ref=0x0 call=false mfinal.go:284
 0x41ff6a 5 "MOV" "MOVQ CX, 0x48(SP)" "mov %rcx,0x48(%rsp)" ref=0x0 call=false mfinal.go:284
 0x41ff6f 1 "NOP" "NOPL" "nop" ref=0x0 call=false mfinal.go:285
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x41ff70 1 "NOP" "NOPL" "nop" ref=0x0 call=false lock_spinbit.go:152
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x41ff71 7 "LEA" "LEAQ runtime.finlock(SB), AX" "lea 0x1255f0(%rip),%rax <runtime.finlock>" ref=0x545568 call=false lockrank_off.go:24
 0x41ff78 5 "CALL" "CALL runtime.lock2(SB)" "callq 0x417c80 <runtime.lock2>" ref=0x417c80 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/mfinal.go
 0x41ff7d 4 "MOV" "MOVL 0x30(SP), CX" "mov 0x30(%rsp),%ecx" ref=0x0 call=false mfinal.go:286
 0x41ff81 7 "ADD" "ADDQ CX, runtime.finexecuted(SB)" "add %rcx,0x125600(%rip) <runtime.finexecuted>" ref=0x545588 call=false mfinal.go:286
 0x41ff88 7 "MOV" "MOVQ runtime.finc(SB), CX" "mov 0x1255e9(%rip),%rcx <runtime.finc>" ref=0x545578 call=false mfinal.go:287
@@ -458,9 +480,12 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x41ff94 4 "MOV" "MOVQ CX, 0x8(DX)" "mov %rcx,0x8(%rdx)" ref=0x0 call=false mfinal.go:287
 0x41ff98 7 "MOV" "MOVQ DX, runtime.finc(SB)" "mov %rdx,0x1255d9(%rip) <runtime.finc>" ref=0x545578 call=false mfinal.go:288
 0x41ff9f 1 "NOP" "NOPL" "nop" ref=0x0 call=false mfinal.go:289
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x41ffa0 1 "NOP" "NOPL" "nop" ref=0x0 call=false lock_spinbit.go:261
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x41ffa1 7 "LEA" "LEAQ runtime.finlock(SB), AX" "lea 0x1255c0(%rip),%rax <runtime.finlock>" ref=0x545568 call=false lockrank_off.go:35
 0x41ffa8 5 "CALL" "CALL runtime.unlock2(SB)" "callq 0x4180e0 <runtime.unlock2>" ref=0x4180e0 call=true lockrank_off.go:35
+@ /usr/local/go/src/runtime/mfinal.go
 0x41ffad 5 "MOV" "MOVQ 0x48(SP), AX" "mov 0x48(%rsp),%rax" ref=0x0 call=false mfinal.go:218
 0x41ffb2 5 "MOV" "MOVQ 0x50(SP), CX" "mov 0x50(%rsp),%rcx" ref=0x0 call=false mfinal.go:218
 0x41ffb7 8 "MOV" "MOVQ 0x1a0(SP), DX" "mov 0x1a0(%rsp),%rdx" ref=0x0 call=false mfinal.go:218
@@ -529,7 +554,9 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x4200b7 8 "MOV" "MOVQ DX, 0x1a8(SP)" "mov %rdx,0x1a8(%rsp)" ref=0x0 call=false mfinal.go:241
 0x4200bf 5 "MOV" "MOVQ CX, 0x58(SP)" "mov %rcx,0x58(%rsp)" ref=0x0 call=false mfinal.go:241
 0x4200c4 5 "MOV" "MOVQ 0x30(AX)(DI*8), R11" "mov 0x30(%rax,%rdi,8),%r11" ref=0x0 call=false mfinal.go:254
+@ /usr/local/go/src/internal/abi/type.go
 0x4200c9 5 "MOVZX" "MOVZX 0x17(R11), R12" "movzbl 0x17(%r11),%r12d" ref=0x0 call=false type.go:196
+@ /usr/local/go/src/runtime/mfinal.go
 0x4200ce 4 "CMP" "CMPL R12, $0x14" "cmp $0x14,%r12b" ref=0x0 call=false mfinal.go:258
 0x4200d2 6 "JNE" "JNE 0x4201c0" "jne 0x4201c0 <runtime.runFinalizers+0x380>" ref=0x4201c0 call=false mfinal.go:258
 0x4200d8 3 "TEST" "TESTB AL, 0(R10)" "test %al,(%r10)" ref=0x0 call=false mfinal.go:261
@@ -558,14 +585,18 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x420135 5 "CMP" "CMPQ 0x40(R11), $0x0" "cmpq $0x0,0x40(%r11)" ref=0x0 call=false mfinal.go:263
 0x42013a 6 "NOP" "NOPW 0(AX)(AX*1)" "nopw (%rax,%rax)" ref=0x0 call=false mfinal.go:263
 0x420140 6 "JE" "JE 0x4201f2" "je 0x4201f2 <runtime.runFinalizers+0x3b2>" ref=0x4201f2 call=false mfinal.go:263
+@ /usr/local/go/src/runtime/iface.go
 0x420146 3 "TEST" "TESTQ R12, R12" "test %r12,%r12" ref=0x0 call=false iface.go:450
 0x420149 6 "JE" "JE 0x4202b6" "je 0x4202b6 <runtime.runFinalizers+0x476>" ref=0x4202b6 call=false iface.go:450
+@ /usr/local/go/src/runtime/mfinal.go
 0x42014f 8 "MOV" "MOVQ R10, 0x188(SP)" "mov %r10,0x188(%rsp)" ref=0x0 call=false mfinal.go:254
+@ /usr/local/go/src/runtime/iface.go
 0x420157 3 "MOV" "MOVQ R11, AX" "mov %r11,%rax" ref=0x0 call=false iface.go:454
 0x42015a 3 "MOV" "MOVQ R12, BX" "mov %r12,%rbx" ref=0x0 call=false iface.go:454
 0x42015d 2 "XOR" "XORL CX, CX" "xor %ecx,%ecx" ref=0x0 call=false iface.go:454
 0x42015f 1 "NOP" "NOPL" "nop" ref=0x0 call=false iface.go:454
 0x420160 5 "CALL" "CALL runtime.getitab(SB)" "callq 0x4712c0 <runtime.getitab>" ref=0x4712c0 call=true iface.go:454
+@ /usr/local/go/src/runtime/mfinal.go
 0x420165 7 "CMP" "CMPL runtime.writeBarrier(SB), $0x0" "cmpl $0x0,0x125594(%rip) <runtime.writeBarrier>" ref=0x545700 call=false mfinal.go:266
 0x42016c 2 "JNE" "JNE 0x420178" "jne 0x420178 <runtime.runFinalizers+0x338>" ref=0x420178 call=false mfinal.go:266
 0x42016e 8 "MOV" "MOVQ 0x188(SP), CX" "mov 0x188(%rsp),%rcx" ref=0x0 call=false mfinal.go:266
@@ -600,9 +631,11 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x4201ec 3 "MOV" "MOVQ R13, R11" "mov %r13,%r11" ref=0x0 call=false mfinal.go:257
 0x4201ef 3 "MOV" "MOVQ R11, 0(R10)" "mov %r11,(%r10)" ref=0x0 call=false mfinal.go:257
 0x4201f2 1 "NOP" "NOPL" "nop" ref=0x0 call=false mfinal.go:271
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x4201f3 5 "MOV" "MOVL $0x2, CX" "mov $0x2,%ecx" ref=0x0 call=false types.go:280
 0x4201f8 7 "LEA" "LEAQ runtime.fingStatus(SB), BX" "lea 0x1252b1(%rip),%rbx <runtime.fingStatus>" ref=0x5454b0 call=false types.go:280
 0x4201ff 3 "OR" "LOCK ORL CX, 0(BX)" "lock or %ecx,(%rbx)" ref=0x0 call=false types.go:280
+@ /usr/local/go/src/runtime/mfinal.go
 0x420202 5 "MOV" "MOVQ 0x18(AX)(DI*8), AX" "mov 0x18(%rax,%rdi,8),%rax" ref=0x0 call=false mfinal.go:272
 0x420207 8 "MOV" "MOVQ $0x0, 0(SP)" "movq $0x0,(%rsp)" ref=0x0 call=false mfinal.go:272
 0x42020f 5 "MOV" "MOVQ AX, 0x8(SP)" "mov %rax,0x8(%rsp)" ref=0x0 call=false mfinal.go:272
@@ -616,9 +649,11 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x420237 4 "XORPS" "XORPS X15, X15" "xorps %xmm15,%xmm15" ref=0x0 call=false mfinal.go:272
 0x42023b 9 "MOV" "MOVQ FS:0xfffffff8, R14" "mov %fs:0xfffffff8,%r14" ref=0x0 call=false mfinal.go:272
 0x420244 1 "NOP" "NOPL" "nop" ref=0x0 call=false mfinal.go:273
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x420245 5 "MOV" "MOVL $-0x3, AX" "mov $-0x3,%eax" ref=0x0 call=false types.go:269
 0x42024a 7 "LEA" "LEAQ runtime.fingStatus(SB), CX" "lea 0x12525f(%rip),%rcx <runtime.fingStatus>" ref=0x5454b0 call=false types.go:269
 0x420251 3 "AND" "LOCK ANDL AX, 0(CX)" "lock and %eax,(%rcx)" ref=0x0 call=false types.go:269
+@ /usr/local/go/src/runtime/mfinal.go
 0x420254 5 "MOV" "MOVQ 0x60(SP), AX" "mov 0x60(%rsp),%rax" ref=0x0 call=false mfinal.go:279
 0x420259 5 "MOV" "MOVQ 0x40(SP), CX" "mov 0x40(%rsp),%rcx" ref=0x0 call=false mfinal.go:279
 0x42025e 4 "LEA" "LEAQ 0(CX)(AX*8), DX" "lea (%rcx,%rax,8),%rdx" ref=0x0 call=false mfinal.go:279
@@ -640,6 +675,7 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x4202a5 7 "LEA" "LEAQ go:string.*+13156(SB), AX" "lea 0x72b48(%rip),%rax <go:string.*+0x3364>" ref=0x492df4 call=false mfinal.go:269
 0x4202ac 5 "MOV" "MOVL $0x1a, BX" "mov $0x1a,%ebx" ref=0x0 call=false mfinal.go:269
 0x4202b1 5 "CALL" "CALL runtime.throw(SB)" "callq 0x472180 <runtime.throw>" ref=0x472180 call=true mfinal.go:269
+@ /usr/local/go/src/runtime/iface.go
 0x4202b6 7 "LEA" "LEAQ type:*+60768(SB), AX" "lea 0x69aa3(%rip),%rax <type:*+0xed60>" ref=0x489d60 call=false iface.go:452
 0x4202bd 3 "NOP" "NOPL 0(AX)" "nopl (%rax)" ref=0x0 call=false iface.go:452
 0x4202c0 5 "CALL" "CALL runtime.newobject(SB)" "callq 0x41a6c0 <runtime.newobject>" ref=0x41a6c0 call=true iface.go:452
@@ -655,6 +691,7 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x4202f0 5 "MOV" "MOVQ 0x70(SP), CX" "mov 0x70(%rsp),%rcx" ref=0x0 call=false iface.go:452
 0x4202f5 3 "MOV" "MOVQ CX, 0(R11)" "mov %rcx,(%r11)" ref=0x0 call=false iface.go:452
 0x4202f8 2 "JMP" "JMP 0x4202ce" "jmp 0x4202ce <runtime.runFinalizers+0x48e>" ref=0x4202ce call=false iface.go:452
+@ /usr/local/go/src/runtime/mfinal.go
 0x4202fa 7 "LEA" "LEAQ go:string.*+12500(SB), AX" "lea 0x72863(%rip),%rax <go:string.*+0x30d4>" ref=0x492b64 call=false mfinal.go:242
 0x420301 5 "MOV" "MOVL $0x19, BX" "mov $0x19,%ebx" ref=0x0 call=false mfinal.go:242
 0x420306 5 "CALL" "CALL runtime.throw(SB)" "callq 0x472180 <runtime.throw>" ref=0x472180 call=true mfinal.go:242
@@ -664,39 +701,42 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x420318 5 "CALL" "CALL runtime.morestack_noctxt.abi0(SB)" "callq 0x475ca0 <runtime.morestack_noctxt.abi0>" ref=0x475ca0 call=true mfinal.go:193
 0x42031d 3 "NOP" "NOPL 0(AX)" "nopl (%rax)" ref=0x0 call=false mfinal.go:193
 0x420320 5 "JMP" "JMP runtime.runFinalizers(SB)" "jmpq 0x41fe40 <runtime.runFinalizers>" ref=0x41fe40 call=false mfinal.go:193
-0x420325 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420326 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420327 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420328 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420329 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42032a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42032b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42032c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42032d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42032e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42032f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420330 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420331 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420332 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420333 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420334 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420335 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420336 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420337 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420338 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x420339 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42033a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42033b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42033c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42033d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42033e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x42033f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x420325 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420326 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420327 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420328 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420329 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42032a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42032b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42032c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42032d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42032e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42032f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420330 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420331 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420332 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420333 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420334 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420335 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420336 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420337 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420338 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x420339 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42033a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42033b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42033c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42033d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42033e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x42033f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == runtime.runPerThreadSyscall 0x43ede0 832 /usr/local/go/src/runtime/os_linux.go
+@ /usr/local/go/src/runtime/os_linux.go
 0x43ede0 1 "PUSH" "PUSHQ BP" "push %rbp" ref=0x0 call=false os_linux.go:890
 0x43ede1 3 "MOV" "MOVQ SP, BP" "mov %rsp,%rbp" ref=0x0 call=false os_linux.go:890
 0x43ede4 7 "SUB" "SUBQ $0xd8, SP" "sub $0xd8,%rsp" ref=0x0 call=false os_linux.go:890
 0x43edeb 4 "MOV" "MOVQ 0x30(R14), DX" "mov 0x30(%r14),%rdx" ref=0x0 call=false os_linux.go:891
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x43edef 6 "MOV" "MOVB 0x525(DX), DL" "mov 0x525(%rdx),%dl" ref=0x0 call=false types.go:124
+@ /usr/local/go/src/runtime/os_linux.go
 0x43edf5 2 "TEST" "TESTL DL, DL" "test %dl,%dl" ref=0x0 call=false os_linux.go:892
 0x43edf7 6 "JE" "JE 0x43f10d" "je 0x43f10d <runtime.runPerThreadSyscall+0x32d>" ref=0x43f10d call=false os_linux.go:892
 0x43edfd 8 "MOV" "MOVQ R14, 0xd0(SP)" "mov %r14,0xd0(%rsp)" ref=0x0 call=false os_linux.go:891
@@ -838,26 +878,29 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x43f0ec 8 "MOV" "MOVQ 0xd0(SP), AX" "mov 0xd0(%rsp),%rax" ref=0x0 call=false os_linux.go:908
 0x43f0f4 4 "MOV" "MOVQ 0x30(AX), AX" "mov 0x30(%rax),%rax" ref=0x0 call=false os_linux.go:908
 0x43f0f8 2 "TEST" "TESTB AL, 0(AX)" "test %al,(%rax)" ref=0x0 call=false os_linux.go:908
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x43f0fa 6 "ADD" "ADDQ $0x525, AX" "add $0x525,%rax" ref=0x0 call=false types.go:131
 0x43f100 2 "XOR" "XORL CX, CX" "xor %ecx,%ecx" ref=0x0 call=false types.go:131
 0x43f102 2 "XCHG" "XCHGB CL, 0(AX)" "xchg %cl,(%rax)" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/os_linux.go
 0x43f104 7 "ADD" "ADDQ $0xd8, SP" "add $0xd8,%rsp" ref=0x0 call=false os_linux.go:909
 0x43f10b 1 "POP" "POPQ BP" "pop %rbp" ref=0x0 call=false os_linux.go:909
 0x43f10c 1 "RET" "RET" "retq" ref=0x0 call=false os_linux.go:909
 0x43f10d 7 "ADD" "ADDQ $0xd8, SP" "add $0xd8,%rsp" ref=0x0 call=false os_linux.go:893
 0x43f114 1 "POP" "POPQ BP" "pop %rbp" ref=0x0 call=false os_linux.go:893
 0x43f115 1 "RET" "RET" "retq" ref=0x0 call=false os_linux.go:893
-0x43f116 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x43f117 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x43f118 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x43f119 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x43f11a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x43f11b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x43f11c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x43f11d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x43f11e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x43f11f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x43f116 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x43f117 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x43f118 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x43f119 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x43f11a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x43f11b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x43f11c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x43f11d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x43f11e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x43f11f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == runtime.runSafePointFn 0x447be0 160 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x447be0 4 "CMP" "CMPQ SP, 0x10(R14)" "cmp 0x10(%r14),%rsp" ref=0x0 call=false proc.go:2232
 0x447be4 6 "JBE" "JBE 0x447c71" "jbe 0x447c71 <runtime.runSafePointFn+0x91>" ref=0x447c71 call=false proc.go:2232
 0x447bea 1 "PUSH" "PUSHQ BP" "push %rbp" ref=0x0 call=false proc.go:2232
@@ -877,9 +920,12 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x447c1f 3 "MOV" "MOVQ CX, AX" "mov %rcx,%rax" ref=0x0 call=false proc.go:2240
 0x447c22 2 "CALL" "CALL BX" "call *%rbx" ref=0x0 call=true proc.go:2240
 0x447c24 1 "NOP" "NOPL" "nop" ref=0x0 call=false proc.go:2241
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x447c25 1 "NOP" "NOPL" "nop" ref=0x0 call=false lock_spinbit.go:152
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x447c26 7 "LEA" "LEAQ runtime.sched+32(SB), AX" "lea 0xdf233(%rip),%rax <runtime.sched+0x20>" ref=0x526e60 call=false lockrank_off.go:24
 0x447c2d 5 "CALL" "CALL runtime.lock2(SB)" "callq 0x417c80 <runtime.lock2>" ref=0x417c80 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/proc.go
 0x447c32 6 "MOV" "MOVL runtime.sched+304(SB), CX" "mov 0xdf338(%rip),%ecx <runtime.sched+0x130>" ref=0x526f70 call=false proc.go:2242
 0x447c38 3 "LEA" "LEAL -0x1(CX), BX" "lea -0x1(%rcx),%ebx" ref=0x0 call=false proc.go:2242
 0x447c3b 6 "MOV" "MOVL BX, runtime.sched+304(SB)" "mov %ebx,0xdf32f(%rip) <runtime.sched+0x130>" ref=0x526f70 call=false proc.go:2242
@@ -888,10 +934,13 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x447c46 7 "LEA" "LEAQ runtime.sched+312(SB), AX" "lea 0xdf32b(%rip),%rax <runtime.sched+0x138>" ref=0x526f78 call=false proc.go:2244
 0x447c4d 5 "CALL" "CALL runtime.notewakeup(SB)" "callq 0x417660 <runtime.notewakeup>" ref=0x417660 call=true proc.go:2244
 0x447c52 1 "NOP" "NOPL" "nop" ref=0x0 call=false proc.go:2246
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x447c53 1 "NOP" "NOPL" "nop" ref=0x0 call=false lock_spinbit.go:261
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x447c54 7 "LEA" "LEAQ runtime.sched+32(SB), AX" "lea 0xdf205(%rip),%rax <runtime.sched+0x20>" ref=0x526e60 call=false lockrank_off.go:35
 0x447c5b 5 "NOP" "NOPL 0(AX)(AX*1)" "nopl (%rax,%rax)" ref=0x0 call=false lockrank_off.go:35
 0x447c60 5 "CALL" "CALL runtime.unlock2(SB)" "callq 0x4180e0 <runtime.unlock2>" ref=0x4180e0 call=true lockrank_off.go:35
+@ /usr/local/go/src/runtime/proc.go
 0x447c65 4 "ADD" "ADDQ $0x8, SP" "add $0x8,%rsp" ref=0x0 call=false proc.go:2247
 0x447c69 1 "POP" "POPQ BP" "pop %rbp" ref=0x0 call=false proc.go:2247
 0x447c6a 1 "RET" "RET" "retq" ref=0x0 call=false proc.go:2247
@@ -900,12 +949,13 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x447c70 1 "RET" "RET" "retq" ref=0x0 call=false proc.go:2238
 0x447c71 5 "CALL" "CALL runtime.morestack_noctxt.abi0(SB)" "callq 0x475ca0 <runtime.morestack_noctxt.abi0>" ref=0x475ca0 call=true proc.go:2232
 0x447c76 5 "JMP" "JMP runtime.runSafePointFn(SB)" "jmpq 0x447be0 <runtime.runSafePointFn>" ref=0x447be0 call=false proc.go:2232
-0x447c7b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x447c7c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x447c7d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x447c7e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x447c7f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x447c7b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x447c7c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x447c7d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x447c7e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x447c7f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == runtime.runqput 0x452ea0 224 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x452ea0 4 "CMP" "CMPQ SP, 0x10(R14)" "cmp 0x10(%r14),%rsp" ref=0x0 call=false proc.go:7478
 0x452ea4 6 "JBE" "JBE 0x452f50" "jbe 0x452f50 <runtime.runqput+0xb0>" ref=0x452f50 call=false proc.go:7478
 0x452eaa 1 "PUSH" "PUSHQ BP" "push %rbp" ref=0x0 call=false proc.go:7478
@@ -933,7 +983,9 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x452ef6 1 "RET" "RET" "retq" ref=0x0 call=false proc.go:7516
 0x452ef7 4 "MOVZX" "MOVZX DI, CX" "movzbl %dil,%ecx" ref=0x0 call=false proc.go:7511
 0x452efb 3 "LEA" "LEAL 0x1(DI), DX" "lea 0x1(%rdi),%edx" ref=0x0 call=false proc.go:7512
+@ /usr/local/go/src/runtime/runtime2.go
 0x452efe 8 "MOV" "MOVQ BX, 0x198(AX)(CX*8)" "mov %rbx,0x198(%rax,%rcx,8)" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x452f06 6 "XCHG" "XCHGL DX, 0x194(AX)" "xchg %edx,0x194(%rax)" ref=0x0 call=false proc.go:7512
 0x452f0c 4 "ADD" "ADDQ $0x20, SP" "add $0x20,%rsp" ref=0x0 call=false proc.go:7513
 0x452f10 1 "POP" "POPQ BP" "pop %rbp" ref=0x0 call=false proc.go:7513
@@ -943,10 +995,12 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x452f18 7 "MOV" "MOVQ 0x998(AX), DX" "mov 0x998(%rax),%rdx" ref=0x0 call=false proc.go:7496
 0x452f1f 3 "MOV" "MOVQ BX, SI" "mov %rbx,%rsi" ref=0x0 call=false proc.go:7497
 0x452f22 3 "MOV" "MOVQ AX, CX" "mov %rax,%rcx" ref=0x0 call=false proc.go:7494
+@ /usr/local/go/src/runtime/runtime2.go
 0x452f25 3 "MOV" "MOVQ DX, AX" "mov %rdx,%rax" ref=0x0 call=false runtime2.go:252
 0x452f28 9 "CMPXCHG" "LOCK CMPXCHGQ BX, 0x998(CX)" "lock cmpxchg %rbx,0x998(%rcx)" ref=0x0 call=false runtime2.go:252
 0x452f31 4 "SETE" "SETE R8" "sete %r8b" ref=0x0 call=false runtime2.go:252
 0x452f35 3 "TEST" "TESTL R8, R8" "test %r8b,%r8b" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x452f38 2 "JE" "JE 0x452f12" "je 0x452f12 <runtime.runqput+0x72>" ref=0x452f12 call=false proc.go:7497
 0x452f3a 3 "TEST" "TESTQ DX, DX" "test %rdx,%rdx" ref=0x0 call=false proc.go:7500
 0x452f3d 2 "JE" "JE 0x452f4a" "je 0x452f4a <runtime.runqput+0xaa>" ref=0x452f4a call=false proc.go:7500
@@ -965,14 +1019,15 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x452f6a 5 "MOV" "MOVQ 0x10(SP), BX" "mov 0x10(%rsp),%rbx" ref=0x0 call=false proc.go:7478
 0x452f6f 5 "MOVZX" "MOVZX 0x18(SP), CX" "movzbl 0x18(%rsp),%ecx" ref=0x0 call=false proc.go:7478
 0x452f74 5 "JMP" "JMP runtime.runqput(SB)" "jmpq 0x452ea0 <runtime.runqput>" ref=0x452ea0 call=false proc.go:7478
-0x452f79 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x452f7a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x452f7b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x452f7c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x452f7d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x452f7e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x452f7f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x452f79 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x452f7a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x452f7b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x452f7c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x452f7d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x452f7e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x452f7f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == runtime.runqputslow 0x452f80 448 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x452f80 8 "LEA" "LEAQ 0xfffffc48(SP), R12" "lea 0xfffffc48(%rsp),%r12" ref=0x0 call=false proc.go:7524
 0x452f88 4 "CMP" "CMPQ R12, 0x10(R14)" "cmp 0x10(%r14),%r12" ref=0x0 call=false proc.go:7524
 0x452f8c 6 "JBE" "JBE 0x4530fe" "jbe 0x4530fe <runtime.runqputslow+0x17e>" ref=0x4530fe call=false proc.go:7524
@@ -1021,7 +1076,9 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x45302e 5 "MOV" "MOVQ 0x28(SP)(AX*8), CX" "mov 0x28(%rsp,%rax,8),%rcx" ref=0x0 call=false proc.go:7550
 0x453033 2 "INC" "INCL AX" "inc %eax" ref=0x0 call=false proc.go:7550
 0x453035 5 "MOV" "MOVQ 0x28(SP)(AX*8), DX" "mov 0x28(%rsp,%rax,8),%rdx" ref=0x0 call=false proc.go:7550
+@ /usr/local/go/src/runtime/runtime2.go
 0x45303a 7 "MOV" "MOVQ DX, 0xa0(CX)" "mov %rdx,0xa0(%rcx)" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x453041 5 "CMP" "CMPL AX, $0x80" "cmp $0x80,%eax" ref=0x0 call=false proc.go:7549
 0x453046 2 "JB" "JB 0x45302e" "jb 0x45302e <runtime.runqputslow+0xae>" ref=0x45302e call=false proc.go:7549
 0x453048 5 "MOV" "MOVQ 0x28(SP), CX" "mov 0x28(%rsp),%rcx" ref=0x0 call=false proc.go:7553
@@ -1030,16 +1087,21 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x45305a 5 "MOV" "MOVQ DX, 0x18(SP)" "mov %rdx,0x18(%rsp)" ref=0x0 call=false proc.go:7553
 0x45305f 8 "MOV" "MOVL $0x81, 0x20(SP)" "movl $0x81,0x20(%rsp)" ref=0x0 call=false proc.go:7553
 0x453067 1 "NOP" "NOPL" "nop" ref=0x0 call=false proc.go:7556
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x453068 1 "NOP" "NOPL" "nop" ref=0x0 call=false lock_spinbit.go:152
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x453069 7 "LEA" "LEAQ runtime.sched+32(SB), AX" "lea 0xd3df0(%rip),%rax <runtime.sched+0x20>" ref=0x526e60 call=false lockrank_off.go:24
 0x453070 5 "CALL" "CALL runtime.lock2(SB)" "callq 0x417c80 <runtime.lock2>" ref=0x417c80 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/proc.go
 0x453075 5 "MOV" "MOVQ 0x18(SP), CX" "mov 0x18(%rsp),%rcx" ref=0x0 call=false proc.go:7275
 0x45307a 1 "NOP" "NOPL" "nop" ref=0x0 call=false proc.go:7557
 0x45307b 4 "MOV" "MOVL 0x20(SP), DX" "mov 0x20(%rsp),%edx" ref=0x0 call=false proc.go:7275
 0x45307f 1 "NOP" "NOPL" "nop" ref=0x0 call=false proc.go:7275
 0x453080 3 "TEST" "TESTQ CX, CX" "test %rcx,%rcx" ref=0x0 call=false proc.go:7787
 0x453083 2 "JE" "JE 0x4530c2" "je 0x4530c2 <runtime.runqputslow+0x142>" ref=0x4530c2 call=false proc.go:7787
+@ /usr/local/go/src/runtime/runtime2.go
 0x453085 3 "MOV" "MOVQ CX, BX" "mov %rcx,%rbx" ref=0x0 call=false runtime2.go:245
+@ /usr/local/go/src/runtime/proc.go
 0x453088 5 "MOV" "MOVQ 0x10(SP), SI" "mov 0x10(%rsp),%rsi" ref=0x0 call=false proc.go:7275
 0x45308d 11 "MOV" "MOVQ $0x0, 0xa0(CX)" "movq $0x0,0xa0(%rcx)" ref=0x0 call=false proc.go:7790
 0x453098 7 "MOV" "MOVQ runtime.sched+136(SB), CX" "mov 0xd3e29(%rip),%rcx <runtime.sched+0x88>" ref=0x526ec8 call=false proc.go:7791
@@ -1054,9 +1116,12 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x4530c2 6 "MOVUPS" "MOVUPS X15, 0x10(SP)" "movups %xmm15,0x10(%rsp)" ref=0x0 call=false proc.go:7276
 0x4530c8 8 "MOV" "MOVL $0x0, 0x20(SP)" "movl $0x0,0x20(%rsp)" ref=0x0 call=false proc.go:7276
 0x4530d0 1 "NOP" "NOPL" "nop" ref=0x0 call=false proc.go:7558
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x4530d1 1 "NOP" "NOPL" "nop" ref=0x0 call=false lock_spinbit.go:261
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x4530d2 7 "LEA" "LEAQ runtime.sched+32(SB), AX" "lea 0xd3d87(%rip),%rax <runtime.sched+0x20>" ref=0x526e60 call=false lockrank_off.go:35
 0x4530d9 5 "CALL" "CALL runtime.unlock2(SB)" "callq 0x4180e0 <runtime.unlock2>" ref=0x4180e0 call=true lockrank_off.go:35
+@ /usr/local/go/src/runtime/proc.go
 0x4530de 5 "MOV" "MOVL $0x1, AX" "mov $0x1,%eax" ref=0x0 call=false proc.go:7559
 0x4530e3 7 "ADD" "ADDQ $0x430, SP" "add $0x430,%rsp" ref=0x0 call=false proc.go:7559
 0x4530ea 1 "POP" "POPQ BP" "pop %rbp" ref=0x0 call=false proc.go:7559
@@ -1075,27 +1140,28 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x45311f 4 "MOV" "MOVL 0x18(SP), CX" "mov 0x18(%rsp),%ecx" ref=0x0 call=false proc.go:7524
 0x453123 4 "MOV" "MOVL 0x1c(SP), DI" "mov 0x1c(%rsp),%edi" ref=0x0 call=false proc.go:7524
 0x453127 5 "JMP" "JMP runtime.runqputslow(SB)" "jmpq 0x452f80 <runtime.runqputslow>" ref=0x452f80 call=false proc.go:7524
-0x45312c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45312d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45312e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45312f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453130 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453131 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453132 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453133 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453134 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453135 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453136 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453137 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453138 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453139 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45313a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45313b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45313c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45313d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45313e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45313f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x45312c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45312d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45312e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45312f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453130 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453131 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453132 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453133 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453134 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453135 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453136 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453137 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453138 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453139 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45313a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45313b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45313c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45313d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45313e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45313f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == runtime.runqputbatch 0x453140 128 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x453140 1 "NOP" "NOPL" "nop" ref=0x0 call=false proc.go:7565
 0x453141 4 "CMP" "CMPQ 0(BX), $0x0" "cmpq $0x0,(%rbx)" ref=0x0 call=false proc.go:7759
 0x453145 2 "JE" "JE 0x453155" "je 0x453155 <runtime.runqputbatch+0x15>" ref=0x453155 call=false proc.go:7566
@@ -1104,7 +1170,9 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x453153 2 "JMP" "JMP 0x453165" "jmp 0x453165 <runtime.runqputbatch+0x25>" ref=0x453165 call=false proc.go:7572
 0x453155 1 "RET" "RET" "retq" ref=0x0 call=false proc.go:7567
 0x453156 4 "MOVZX" "MOVZX DI, R8" "movzbl %dil,%r8d" ref=0x0 call=false proc.go:7574
+@ /usr/local/go/src/runtime/runtime2.go
 0x45315a 8 "MOV" "MOVQ SI, 0x198(AX)(R8*8)" "mov %rsi,0x198(%rax,%r8,8)" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x453162 3 "LEA" "LEAL 0x1(DI), DX" "lea 0x1(%rdi),%edx" ref=0x0 call=false proc.go:7575
 0x453165 3 "MOV" "MOVQ 0(BX), SI" "mov (%rbx),%rsi" ref=0x0 call=false proc.go:7759
 0x453168 3 "TEST" "TESTQ SI, SI" "test %rsi,%rsi" ref=0x0 call=false proc.go:7759
@@ -1129,28 +1197,29 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x4531a2 2 "MOV" "MOVL DX, DI" "mov %edx,%edi" ref=0x0 call=false proc.go:7589
 0x4531a4 6 "XCHG" "XCHGL DI, 0x194(AX)" "xchg %edi,0x194(%rax)" ref=0x0 call=false proc.go:7589
 0x4531aa 1 "RET" "RET" "retq" ref=0x0 call=false proc.go:7591
-0x4531ab 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531ac 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531ad 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531ae 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531af 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531b0 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531b1 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531b2 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531b3 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531b4 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531b5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531b6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531b7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531b8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531b9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531ba 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531bb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531bc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531bd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531be 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4531bf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x4531ab 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531ac 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531ad 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531ae 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531af 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531b0 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531b1 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531b2 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531b3 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531b4 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531b5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531b6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531b7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531b8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531b9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531ba 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531bb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531bc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531bd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531be 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4531bf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == runtime.runqdrain 0x4531c0 320 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x4531c0 1 "PUSH" "PUSHQ BP" "push %rbp" ref=0x0 call=false proc.go:7623
 0x4531c1 3 "MOV" "MOVQ SP, BP" "mov %rsp,%rbp" ref=0x0 call=false proc.go:7623
 0x4531c4 4 "SUB" "SUBQ $0x20, SP" "sub $0x20,%rsp" ref=0x0 call=false proc.go:7623
@@ -1161,26 +1230,36 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x4531e0 3 "TEST" "TESTQ DX, DX" "test %rdx,%rdx" ref=0x0 call=false proc.go:7625
 0x4531e3 2 "JE" "JE 0x45323a" "je 0x45323a <runtime.runqdrain+0x7a>" ref=0x45323a call=false proc.go:7625
 0x4531e5 3 "MOV" "MOVQ AX, CX" "mov %rax,%rcx" ref=0x0 call=false proc.go:7625
+@ /usr/local/go/src/runtime/runtime2.go
 0x4531e8 3 "MOV" "MOVQ DX, AX" "mov %rdx,%rax" ref=0x0 call=false runtime2.go:252
 0x4531eb 2 "XOR" "XORL SI, SI" "xor %esi,%esi" ref=0x0 call=false runtime2.go:252
 0x4531ed 9 "CMPXCHG" "LOCK CMPXCHGQ SI, 0x998(CX)" "lock cmpxchg %rsi,0x998(%rcx)" ref=0x0 call=false runtime2.go:252
 0x4531f6 4 "SETE" "SETE SI" "sete %sil" ref=0x0 call=false runtime2.go:252
 0x4531fa 3 "TEST" "TESTL SI, SI" "test %sil,%sil" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x4531fd 2 "JE" "JE 0x45323d" "je 0x45323d <runtime.runqdrain+0x7d>" ref=0x45323d call=false proc.go:7625
 0x4531ff 11 "MOV" "MOVQ $0x0, 0xa0(DX)" "movq $0x0,0xa0(%rdx)" ref=0x0 call=false proc.go:7774
 0x45320a 5 "MOV" "MOVQ 0x10(SP), SI" "mov 0x10(%rsp),%rsi" ref=0x0 call=false proc.go:7775
 0x45320f 3 "TEST" "TESTQ SI, SI" "test %rsi,%rsi" ref=0x0 call=false proc.go:7775
 0x453212 2 "JE" "JE 0x453222" "je 0x453222 <runtime.runqdrain+0x62>" ref=0x453222 call=false proc.go:7775
+@ /usr/local/go/src/runtime/runtime2.go
 0x453214 3 "MOV" "MOVQ DX, DI" "mov %rdx,%rdi" ref=0x0 call=false runtime2.go:248
 0x453217 7 "MOV" "MOVQ DX, 0xa0(SI)" "mov %rdx,0xa0(%rsi)" ref=0x0 call=false runtime2.go:248
 0x45321e 2 "NOP" "NOPW" "data16 nop" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x453220 2 "JMP" "JMP 0x45322e" "jmp 0x45322e <runtime.runqdrain+0x6e>" ref=0x45322e call=false proc.go:7776
+@ /usr/local/go/src/runtime/runtime2.go
 0x453222 3 "MOV" "MOVQ DX, SI" "mov %rdx,%rsi" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x453225 1 "NOP" "NOPL" "nop" ref=0x0 call=false proc.go:7778
+@ /usr/local/go/src/runtime/runtime2.go
 0x453226 5 "MOV" "MOVQ DX, 0x8(SP)" "mov %rdx,0x8(%rsp)" ref=0x0 call=false runtime2.go:248
 0x45322b 3 "MOV" "MOVQ SI, DI" "mov %rsi,%rdi" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x45322e 1 "NOP" "NOPL" "nop" ref=0x0 call=false proc.go:7780
+@ /usr/local/go/src/runtime/runtime2.go
 0x45322f 5 "MOV" "MOVQ DI, 0x10(SP)" "mov %rdi,0x10(%rsp)" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x453234 4 "INC" "INCL 0x18(SP)" "incl 0x18(%rsp)" ref=0x0 call=false proc.go:7781
 0x453238 2 "JMP" "JMP 0x45323d" "jmp 0x45323d <runtime.runqdrain+0x7d>" ref=0x45323d call=false proc.go:7626
 0x45323a 3 "MOV" "MOVQ AX, CX" "mov %rax,%rcx" ref=0x0 call=false proc.go:7630
@@ -1207,7 +1286,9 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x453288 1 "POP" "POPQ BP" "pop %rbp" ref=0x0 call=false proc.go:7634
 0x453289 1 "RET" "RET" "retq" ref=0x0 call=false proc.go:7634
 0x45328a 1 "NOP" "NOPL" "nop" ref=0x0 call=false proc.go:7780
+@ /usr/local/go/src/runtime/runtime2.go
 0x45328b 5 "MOV" "MOVQ R9, 0x10(SP)" "mov %r9,0x10(%rsp)" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x453290 4 "INC" "INCL 0x18(SP)" "incl 0x18(%rsp)" ref=0x0 call=false proc.go:7781
 0x453294 2 "INC" "INCL AX" "inc %eax" ref=0x0 call=false proc.go:7651
 0x453296 2 "CMP" "CMPL AX, DX" "cmp %edx,%eax" ref=0x0 call=false proc.go:7651
@@ -1220,12 +1301,16 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x4532b5 5 "MOV" "MOVQ 0x10(SP), R8" "mov 0x10(%rsp),%r8" ref=0x0 call=false proc.go:7775
 0x4532ba 3 "TEST" "TESTQ R8, R8" "test %r8,%r8" ref=0x0 call=false proc.go:7775
 0x4532bd 2 "JE" "JE 0x4532cb" "je 0x4532cb <runtime.runqdrain+0x10b>" ref=0x4532cb call=false proc.go:7775
+@ /usr/local/go/src/runtime/runtime2.go
 0x4532bf 3 "MOV" "MOVQ DI, R9" "mov %rdi,%r9" ref=0x0 call=false runtime2.go:248
 0x4532c2 7 "MOV" "MOVQ DI, 0xa0(R8)" "mov %rdi,0xa0(%r8)" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x4532c9 2 "JMP" "JMP 0x45328a" "jmp 0x45328a <runtime.runqdrain+0xca>" ref=0x45328a call=false proc.go:7776
+@ /usr/local/go/src/runtime/runtime2.go
 0x4532cb 3 "MOV" "MOVQ DI, R8" "mov %rdi,%r8" ref=0x0 call=false runtime2.go:248
 0x4532ce 5 "MOV" "MOVQ DI, 0x8(SP)" "mov %rdi,0x8(%rsp)" ref=0x0 call=false runtime2.go:248
 0x4532d3 3 "MOV" "MOVQ R8, R9" "mov %r8,%r9" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x4532d6 2 "JMP" "JMP 0x45328a" "jmp 0x45328a <runtime.runqdrain+0xca>" ref=0x45328a call=false proc.go:7778
 0x4532d8 5 "MOV" "MOVQ 0x8(SP), AX" "mov 0x8(%rsp),%rax" ref=0x0 call=false proc.go:7655
 0x4532dd 5 "MOV" "MOVQ 0x10(SP), BX" "mov 0x10(%rsp),%rbx" ref=0x0 call=false proc.go:7655
@@ -1233,27 +1318,28 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x4532e6 4 "ADD" "ADDQ $0x20, SP" "add $0x20,%rsp" ref=0x0 call=false proc.go:7655
 0x4532ea 1 "POP" "POPQ BP" "pop %rbp" ref=0x0 call=false proc.go:7655
 0x4532eb 1 "RET" "RET" "retq" ref=0x0 call=false proc.go:7655
-0x4532ec 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532ed 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532ee 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532ef 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532f0 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532f1 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532f2 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532f3 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532f4 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532f5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532f6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532f7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532f8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532f9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532fa 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532fb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532fc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532fd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532fe 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4532ff 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x4532ec 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532ed 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532ee 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532ef 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532f0 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532f1 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532f2 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532f3 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532f4 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532f5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532f6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532f7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532f8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532f9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532fa 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532fb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532fc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532fd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532fe 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4532ff 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == runtime.runqgrab 0x453300 448 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x453300 4 "CMP" "CMPQ SP, 0x10(R14)" "cmp 0x10(%r14),%rsp" ref=0x0 call=false proc.go:7662
 0x453304 6 "JBE" "JBE 0x453477" "jbe 0x453477 <runtime.runqgrab+0x177>" ref=0x453477 call=false proc.go:7662
 0x45330a 1 "PUSH" "PUSHQ BP" "push %rbp" ref=0x0 call=false proc.go:7662
@@ -1289,7 +1375,9 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x453384 3 "TEST" "TESTQ SI, SI" "test %rsi,%rsi" ref=0x0 call=false proc.go:7674
 0x453387 2 "JE" "JE 0x45339b" "je 0x45339b <runtime.runqgrab+0x9b>" ref=0x45339b call=false proc.go:7674
 0x453389 1 "NOP" "NOPL" "nop" ref=0x0 call=false proc.go:1208
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x45338a 6 "MOV" "MOVL 0x90(SI), SI" "mov 0x90(%rsi),%esi" ref=0x0 call=false types.go:194
+@ /usr/local/go/src/runtime/proc.go
 0x453390 6 "AND" "ANDL $-0x1001, SI" "and $-0x1001,%esi" ref=0x0 call=false proc.go:7674
 0x453396 3 "CMP" "CMPL SI, $0x3" "cmp $0x3,%esi" ref=0x0 call=false proc.go:7674
 0x453399 2 "JE" "JE 0x4533cc" "je 0x4533cc <runtime.runqgrab+0xcc>" ref=0x4533cc call=false proc.go:7674
@@ -1297,17 +1385,23 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x4533a2 5 "CALL" "CALL runtime.usleep.abi0(SB)" "callq 0x478ac0 <runtime.usleep.abi0>" ref=0x478ac0 call=true proc.go:7695
 0x4533a7 4 "XORPS" "XORPS X15, X15" "xorps %xmm15,%xmm15" ref=0x0 call=false proc.go:7695
 0x4533ab 9 "MOV" "MOVQ FS:0xfffffff8, R14" "mov %fs:0xfffffff8,%r14" ref=0x0 call=false proc.go:7695
+@ /usr/local/go/src/runtime/runtime2.go
 0x4533b4 5 "MOV" "MOVQ 0x20(SP), AX" "mov 0x20(%rsp),%rax" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x4533b9 4 "MOV" "MOVL 0x30(SP), CX" "mov 0x30(%rsp),%ecx" ref=0x0 call=false proc.go:7719
+@ /usr/local/go/src/runtime/runtime2.go
 0x4533bd 5 "MOV" "MOVQ 0x8(SP), DX" "mov 0x8(%rsp),%rdx" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x4533c2 5 "MOV" "MOVQ 0x28(SP), BX" "mov 0x28(%rsp),%rbx" ref=0x0 call=false proc.go:7719
 0x4533c7 5 "MOVZX" "MOVZX 0x34(SP), DI" "movzbl 0x34(%rsp),%edi" ref=0x0 call=false proc.go:7663
 0x4533cc 3 "MOV" "MOVQ AX, SI" "mov %rax,%rsi" ref=0x0 call=false proc.go:7663
+@ /usr/local/go/src/runtime/runtime2.go
 0x4533cf 3 "MOV" "MOVQ DX, AX" "mov %rdx,%rax" ref=0x0 call=false runtime2.go:252
 0x4533d2 3 "XOR" "XORL R8, R8" "xor %r8d,%r8d" ref=0x0 call=false runtime2.go:252
 0x4533d5 9 "CMPXCHG" "LOCK CMPXCHGQ R8, 0x998(SI)" "lock cmpxchg %r8,0x998(%rsi)" ref=0x0 call=false runtime2.go:252
 0x4533de 4 "SETE" "SETE R9" "sete %r9b" ref=0x0 call=false runtime2.go:252
 0x4533e2 3 "TEST" "TESTL R9, R9" "test %r9b,%r9b" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x4533e5 6 "JE" "JE 0x453327" "je 0x453327 <runtime.runqgrab+0x27>" ref=0x453327 call=false proc.go:7705
 0x4533eb 2 "JMP" "JMP 0x453452" "jmp 0x453452 <runtime.runqgrab+0x152>" ref=0x453452 call=false proc.go:7705
 0x4533ed 7 "CMP" "CMPL R8, $0x80" "cmp $0x80,%r8d" ref=0x0 call=false proc.go:7714
@@ -1363,32 +1457,33 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x453499 4 "MOV" "MOVL 0x18(SP), CX" "mov 0x18(%rsp),%ecx" ref=0x0 call=false proc.go:7662
 0x45349d 5 "MOVZX" "MOVZX 0x1c(SP), DI" "movzbl 0x1c(%rsp),%edi" ref=0x0 call=false proc.go:7662
 0x4534a2 5 "JMP" "JMP runtime.runqgrab(SB)" "jmpq 0x453300 <runtime.runqgrab>" ref=0x453300 call=false proc.go:7662
-0x4534a7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534a8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534a9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534aa 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534ab 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534ac 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534ad 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534ae 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534af 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534b0 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534b1 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534b2 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534b3 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534b4 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534b5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534b6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534b7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534b8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534b9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534ba 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534bb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534bc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534bd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534be 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x4534bf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x4534a7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534a8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534a9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534aa 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534ab 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534ac 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534ad 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534ae 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534af 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534b0 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534b1 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534b2 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534b3 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534b4 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534b5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534b6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534b7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534b8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534b9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534ba 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534bb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534bc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534bd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534be 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x4534bf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == runtime.runqsteal 0x4534c0 224 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x4534c0 4 "CMP" "CMPQ SP, 0x10(R14)" "cmp 0x10(%r14),%rsp" ref=0x0 call=false proc.go:7730
 0x4534c4 6 "JBE" "JBE 0x453566" "jbe 0x453566 <runtime.runqsteal+0xa6>" ref=0x453566 call=false proc.go:7730
 0x4534ca 1 "PUSH" "PUSHQ BP" "push %rbp" ref=0x0 call=false proc.go:7730
@@ -1445,26 +1540,27 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x45357e 5 "MOV" "MOVQ 0x10(SP), BX" "mov 0x10(%rsp),%rbx" ref=0x0 call=false proc.go:7730
 0x453583 5 "MOVZX" "MOVZX 0x18(SP), CX" "movzbl 0x18(%rsp),%ecx" ref=0x0 call=false proc.go:7730
 0x453588 5 "JMP" "JMP runtime.runqsteal(SB)" "jmpq 0x4534c0 <runtime.runqsteal>" ref=0x4534c0 call=false proc.go:7730
-0x45358d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45358e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45358f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453590 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453591 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453592 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453593 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453594 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453595 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453596 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453597 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453598 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x453599 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45359a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45359b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45359c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45359d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45359e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x45359f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x45358d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45358e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45358f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453590 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453591 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453592 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453593 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453594 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453595 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453596 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453597 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453598 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x453599 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45359a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45359b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45359c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45359d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45359e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x45359f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == runtime.memmove 0x477d20 1792 /usr/local/go/src/runtime/memmove_amd64.s
+@ /usr/local/go/src/runtime/memmove_amd64.s
 0x477d20 3 "MOV" "MOVQ AX, DI" "mov %rax,%rdi" ref=0x0 call=false memmove_amd64.s:39
 0x477d23 3 "MOV" "MOVQ BX, SI" "mov %rbx,%rsi" ref=0x0 call=false memmove_amd64.s:40
 0x477d26 3 "MOV" "MOVQ CX, BX" "mov %rcx,%rbx" ref=0x0 call=false memmove_amd64.s:41
@@ -1835,36 +1931,37 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x4783f6 6 "MOVDQU" "MOVDQU X11, 0x60(AX)" "movdqu %xmm11,0x60(%rax)" ref=0x0 call=false memmove_amd64.s:545
 0x4783fc 6 "MOVDQU" "MOVDQU X12, 0x70(AX)" "movdqu %xmm12,0x70(%rax)" ref=0x0 call=false memmove_amd64.s:546
 0x478402 1 "RET" "RET" "retq" ref=0x0 call=false memmove_amd64.s:547
-0x478403 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478404 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478405 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478406 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478407 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478408 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478409 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47840a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47840b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47840c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47840d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47840e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47840f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478410 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478411 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478412 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478413 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478414 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478415 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478416 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478417 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478418 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x478419 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47841a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47841b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47841c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47841d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47841e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47841f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x478403 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478404 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478405 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478406 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478407 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478408 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478409 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47840a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47840b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47840c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47840d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47840e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47840f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478410 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478411 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478412 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478413 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478414 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478415 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478416 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478417 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478418 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x478419 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47841a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47841b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47841c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47841d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47841e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47841f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == main.sumInts 0x47a820 32 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x47a820 5 "MOV" "MOVQ AX, 0x8(SP)" "mov %rax,0x8(%rsp)" ref=0x0 call=false main.go:19
 0x47a825 2 "XOR" "XORL CX, CX" "xor %ecx,%ecx" ref=0x0 call=false main.go:21
 0x47a827 2 "XOR" "XORL DX, DX" "xor %edx,%edx" ref=0x0 call=false main.go:21
@@ -1875,12 +1972,13 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x47a835 2 "JG" "JG 0x47a82b" "jg 0x47a82b <main.sumInts+0xb>" ref=0x47a82b call=false main.go:21
 0x47a837 3 "MOV" "MOVQ DX, AX" "mov %rdx,%rax" ref=0x0 call=false main.go:24
 0x47a83a 1 "RET" "RET" "retq" ref=0x0 call=false main.go:24
-0x47a83b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a83c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a83d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a83e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a83f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x47a83b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a83c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a83d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a83e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a83f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == main.dot 0x47a840 64 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x47a840 1 "PUSH" "PUSHQ BP" "push %rbp" ref=0x0 call=false main.go:28
 0x47a841 3 "MOV" "MOVQ SP, BP" "mov %rsp,%rbp" ref=0x0 call=false main.go:28
 0x47a844 5 "MOV" "MOVQ AX, 0x10(SP)" "mov %rax,0x10(%rsp)" ref=0x0 call=false main.go:28
@@ -1901,13 +1999,14 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x47a873 1 "RET" "RET" "retq" ref=0x0 call=false main.go:33
 0x47a874 5 "CALL" "CALL runtime.panicBounds(SB)" "callq 0x477980 <runtime.panicBounds>" ref=0x477980 call=true main.go:31
 0x47a879 1 "NOP" "NOPL" "nop" ref=0x0 call=false main.go:31
-0x47a87a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a87b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a87c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a87d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a87e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a87f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x47a87a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a87b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a87c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a87d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a87e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a87f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == main.popcountAll 0x47a880 192 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x47a880 4 "CMP" "CMPQ SP, 0x10(R14)" "cmp 0x10(%r14),%rsp" ref=0x0 call=false main.go:37
 0x47a884 2 "JBE" "JBE 0x47a8fa" "jbe 0x47a8fa <main.popcountAll+0x7a>" ref=0x47a8fa call=false main.go:37
 0x47a886 1 "PUSH" "PUSHQ BP" "push %rbp" ref=0x0 call=false main.go:37
@@ -1952,34 +2051,35 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x47a918 5 "MOV" "MOVQ 0x18(SP), CX" "mov 0x18(%rsp),%rcx" ref=0x0 call=false main.go:37
 0x47a91d 3 "NOP" "NOPL 0(AX)" "nopl (%rax)" ref=0x0 call=false main.go:37
 0x47a920 5 "JMP" "JMP main.popcountAll(SB)" "jmpq 0x47a880 <main.popcountAll>" ref=0x47a880 call=false main.go:37
-0x47a925 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a926 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a927 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a928 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a929 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a92a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a92b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a92c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a92d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a92e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a92f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a930 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a931 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a932 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a933 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a934 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a935 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a936 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a937 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a938 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a939 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a93a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a93b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a93c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a93d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a93e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a93f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x47a925 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a926 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a927 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a928 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a929 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a92a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a92b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a92c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a92d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a92e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a92f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a930 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a931 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a932 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a933 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a934 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a935 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a936 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a937 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a938 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a939 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a93a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a93b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a93c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a93d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a93e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a93f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == main.collatzSteps 0x47a940 64 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x47a940 2 "XOR" "XORL CX, CX" "xor %ecx,%ecx" ref=0x0 call=false main.go:48
 0x47a942 2 "JMP" "JMP 0x47a94a" "jmp 0x47a94a <main.collatzSteps+0xa>" ref=0x47a94a call=false main.go:48
 0x47a944 3 "INC" "INCQ CX" "inc %rcx" ref=0x0 call=false main.go:54
@@ -1999,18 +2099,19 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x47a96f 2 "JMP" "JMP 0x47a944" "jmp 0x47a944 <main.collatzSteps+0x4>" ref=0x47a944 call=false main.go:52
 0x47a971 3 "MOV" "MOVQ CX, AX" "mov %rcx,%rax" ref=0x0 call=false main.go:56
 0x47a974 1 "RET" "RET" "retq" ref=0x0 call=false main.go:56
-0x47a975 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a976 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a977 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a978 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a979 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a97a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a97b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a97c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a97d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a97e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47a97f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x47a975 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a976 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a977 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a978 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a979 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a97a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a97b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a97c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a97d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a97e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47a97f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == main.mat4Mul 0x47a980 352 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x47a980 5 "LEA" "LEAQ -0x8(SP), R12" "lea -0x8(%rsp),%r12" ref=0x0 call=false main.go:60
 0x47a985 4 "CMP" "CMPQ R12, 0x10(R14)" "cmp 0x10(%r14),%r12" ref=0x0 call=false main.go:60
 0x47a989 6 "JBE" "JBE 0x47aa9c" "jbe 0x47aa9c <main.mat4Mul+0x11c>" ref=0x47aa9c call=false main.go:60
@@ -2086,33 +2187,34 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x47aab1 8 "MOV" "MOVQ 0x88(SP), AX" "mov 0x88(%rsp),%rax" ref=0x0 call=false main.go:60
 0x47aab9 8 "MOV" "MOVQ 0x90(SP), BX" "mov 0x90(%rsp),%rbx" ref=0x0 call=false main.go:60
 0x47aac1 5 "JMP" "JMP main.mat4Mul(SB)" "jmpq 0x47a980 <main.mat4Mul>" ref=0x47a980 call=false main.go:60
-0x47aac6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aac7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aac8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aac9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aaca 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aacb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aacc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aacd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aace 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aacf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aad0 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aad1 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aad2 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aad3 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aad4 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aad5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aad6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aad7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aad8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aad9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aada 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aadb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aadc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aadd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aade 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47aadf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x47aac6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aac7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aac8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aac9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aaca 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aacb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aacc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aacd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aace 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aacf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aad0 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aad1 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aad2 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aad3 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aad4 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aad5 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aad6 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aad7 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aad8 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aad9 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aada 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aadb 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aadc 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aadd 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aade 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47aadf 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == main.normalize 0x47aae0 96 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x47aae0 5 "MOV" "MOVQ AX, 0x8(SP)" "mov %rax,0x8(%rsp)" ref=0x0 call=false main.go:73
 0x47aae5 2 "XOR" "XORL CX, CX" "xor %ecx,%ecx" ref=0x0 call=false main.go:75
 0x47aae7 3 "XORPS" "XORPS X0, X0" "xorps %xmm0,%xmm0" ref=0x0 call=false main.go:75
@@ -2125,8 +2227,10 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x47ab00 3 "CMP" "CMPQ BX, CX" "cmp %rcx,%rbx" ref=0x0 call=false main.go:75
 0x47ab03 2 "JG" "JG 0x47aaec" "jg 0x47aaec <main.normalize+0xc>" ref=0x47aaec call=false main.go:75
 0x47ab05 1 "NOP" "NOPL" "nop" ref=0x0 call=false main.go:78
+@ /usr/local/go/src/math/sqrt.go
 0x47ab06 4 "SQRTSD" "SQRTSD X0, X0" "sqrtsd %xmm0,%xmm0" ref=0x0 call=false sqrt.go:94
 0x47ab0a 2 "XOR" "XORL CX, CX" "xor %ecx,%ecx" ref=0x0 call=false sqrt.go:94
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x47ab0c 2 "JMP" "JMP 0x47ab20" "jmp 0x47ab20 <main.normalize+0x40>" ref=0x47ab20 call=false main.go:79
 0x47ab0e 5 "MOVSD_XMM" "MOVSD_XMM 0(AX)(CX*8), X1" "movsd (%rax,%rcx,8),%xmm1" ref=0x0 call=false main.go:80
 0x47ab13 4 "DIVSD" "DIVSD X0, X1" "divsd %xmm0,%xmm1" ref=0x0 call=false main.go:80
@@ -2136,33 +2240,34 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x47ab20 3 "CMP" "CMPQ BX, CX" "cmp %rcx,%rbx" ref=0x0 call=false main.go:79
 0x47ab23 2 "JG" "JG 0x47ab0e" "jg 0x47ab0e <main.normalize+0x2e>" ref=0x47ab0e call=false main.go:79
 0x47ab25 1 "RET" "RET" "retq" ref=0x0 call=false main.go:82
-0x47ab26 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab27 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab28 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab29 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab2a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab2b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab2c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab2d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab2e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab2f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab30 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab31 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab32 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab33 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab34 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab35 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab36 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab37 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab38 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab39 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab3a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab3b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab3c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab3d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab3e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ab3f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x47ab26 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab27 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab28 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab29 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab2a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab2b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab2c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab2d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab2e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab2f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab30 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab31 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab32 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab33 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab34 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab35 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab36 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab37 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab38 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab39 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab3a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab3b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab3c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab3d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab3e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ab3f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
 == main.main 0x47ab40 768 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x47ab40 8 "LEA" "LEAQ 0xfffffdc8(SP), R12" "lea 0xfffffdc8(%rsp),%r12" ref=0x0 call=false main.go:84
 0x47ab48 4 "CMP" "CMPQ R12, 0x10(R14)" "cmp 0x10(%r14),%r12" ref=0x0 call=false main.go:84
 0x47ab4c 6 "JBE" "JBE 0x47ae26" "jbe 0x47ae26 <main.main+0x2e6>" ref=0x47ae26 call=false main.go:84
@@ -2292,19 +2397,19 @@ arch=amd64 funcs=1605 sha256=1a2cea687e2aeb58314525993598bdab25e5af30d8ce08e539a
 0x47ae25 1 "RET" "RET" "retq" ref=0x0 call=false main.go:98
 0x47ae26 5 "CALL" "CALL runtime.morestack_noctxt.abi0(SB)" "callq 0x475ca0 <runtime.morestack_noctxt.abi0>" ref=0x475ca0 call=true main.go:84
 0x47ae2b 5 "JMP" "JMP main.main(SB)" "jmpq 0x47ab40 <main.main>" ref=0x47ab40 call=false main.go:84
-0x47ae30 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae31 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae32 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae33 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae34 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae35 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae36 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae37 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae38 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae39 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae3a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae3b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae3c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae3d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae3e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
-0x47ae3f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:-1
+0x47ae30 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae31 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae32 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae33 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae34 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae35 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae36 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae37 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae38 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae39 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae3a 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae3b 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae3c 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae3d 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae3e 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0
+0x47ae3f 1 "INT" "INT $0x3" "int3" ref=0x0 call=false .:0

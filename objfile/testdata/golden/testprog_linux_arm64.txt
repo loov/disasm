@@ -1,5 +1,6 @@
-arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca3774254d718c263
+arch=arm64 funcs=1559 sha256=de2a9f06effd0220b3babf57fc3d93fb9b454e69e1791e949d74bbc0cfbafb46
 == runtime.runGCProg 0x28e40 1008 /usr/local/go/src/runtime/mbitmap.go
+@ /usr/local/go/src/runtime/mbitmap.go
 0x28e40 4 "LDR" "MOVD 16(R28), R16" "ldr x16, [x28,#16]" ref=0x0 call=false mbitmap.go:1563
 0x28e44 4 "CMP" "CMP R16, RSP" "cmp sp, x16" ref=0x0 call=false mbitmap.go:1563
 0x28e48 4 "B" "BLS 245(PC)" "b.ls .+0x3d4 <runtime.runGCProg+0x3dc>" ref=0x2921c call=false mbitmap.go:1563
@@ -253,6 +254,7 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x29228 4 "LDP" "LDP 8(RSP), (R0, R1)" "ldp x0, x1, [sp,#8]" ref=0x0 call=false mbitmap.go:1563
 0x2922c 4 "B" "JMP runtime.runGCProg(SB)" "b .+0xfffffffffffffc14 <runtime.runGCProg>" ref=0x28e40 call=false mbitmap.go:1563
 == runtime.runCheckmark 0x2a5b0 192 /usr/local/go/src/runtime/mcheckmark.go
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x2a5b0 4 "LDR" "MOVD 16(R28), R16" "ldr x16, [x28,#16]" ref=0x0 call=false mcheckmark.go:126
 0x2a5b4 4 "CMP" "CMP R16, RSP" "cmp sp, x16" ref=0x0 call=false mcheckmark.go:126
 0x2a5b8 4 "B" "BLS 39(PC)" "b.ls .+0x9c <runtime.runCheckmark+0xa4>" ref=0x2a654 call=false mcheckmark.go:126
@@ -261,10 +263,12 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2a5c4 4 "SUB" "SUB $8, RSP, R29" "sub x29, sp, #0x8" ref=0x0 call=false mcheckmark.go:126
 0x2a5c8 4 "STR" "MOVD R0, 56(RSP)" "str x0, [sp,#56]" ref=0x0 call=false mcheckmark.go:144
 0x2a5cc 4 "NOP" "NOOP" "nop " ref=0x0 call=false mcheckmark.go:134
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x2a5d0 4 "NOP" "NOOP" "nop " ref=0x0 call=false types.go:179
-0x2a5d4 4 "ADRP" "ADRP 1110016(PC), R0" "adrp x0, .+0x10f000 <runtime.sched+0x314>" ref=0x1395d4 call=false types.go:131
+0x2a5d4 4 "ADRP" "ADRP 1110016(PC), R0" "adrp x0, .+0x10f000 <runtime.trace+0x700>" ref=0x139000 call=false types.go:131
 0x2a5d8 4 "ADD" "ADD $968, R0, R0" "add x0, x0, #0x3c8" ref=0x0 call=false types.go:131
 0x2a5dc 4 "STLRB" "STLRB ZR, (R0)" "stlrb wzr, [x0]" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x2a5e0 4 "BL" "CALL runtime.startCheckmarks(SB)" "bl .+0xfffffffffffffc10 <runtime.startCheckmarks>" ref=0x2a1f0 call=true mcheckmark.go:135
 0x2a5e4 4 "BL" "CALL runtime.gcResetMarkState(SB)" "bl .+0x653c <runtime.gcResetMarkState>" ref=0x30b20 call=true mcheckmark.go:136
 0x2a5e8 4 "LDR" "MOVD 48(R28), R0" "ldr x0, [x28,#48]" ref=0x0 call=false mcheckmark.go:137
@@ -286,11 +290,13 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2a628 4 "BL" "CALL runtime.(*gcWork).dispose(SB)" "bl .+0x13a08 <runtime.(*gcWork).dispose>" ref=0x3e030 call=true mcheckmark.go:141
 0x2a62c 4 "BL" "CALL runtime.endCheckmarks(SB)" "bl .+0xfffffffffffffca4 <runtime.endCheckmarks>" ref=0x2a2d0 call=true mcheckmark.go:142
 0x2a630 4 "NOP" "NOOP" "nop " ref=0x0 call=false mcheckmark.go:143
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x2a634 4 "NOP" "NOOP" "nop " ref=0x0 call=false types.go:179
 0x2a638 4 "ORR" "ORR $1, ZR, R0" "orr x0, xzr, #0x1" ref=0x0 call=false types.go:131
-0x2a63c 4 "ADRP" "ADRP 1110016(PC), R1" "adrp x1, .+0x10f000 <runtime.sched+0x37c>" ref=0x13963c call=false types.go:131
+0x2a63c 4 "ADRP" "ADRP 1110016(PC), R1" "adrp x1, .+0x10f000 <runtime.trace+0x700>" ref=0x139000 call=false types.go:131
 0x2a640 4 "ADD" "ADD $968, R1, R1" "add x1, x1, #0x3c8" ref=0x0 call=false types.go:131
 0x2a644 4 "STLRB" "STLRB R0, (R1)" "stlrb w0, [x1]" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x2a648 4 "LDUR" "MOVD -8(RSP), R29" "ldur x29, [sp,#-8]" ref=0x0 call=false mcheckmark.go:144
 0x2a64c 4 "LDR" "MOVD.P 48(RSP), R30" "ldr x30, [sp],#48" ref=0x0 call=false mcheckmark.go:144
 0x2a650 4 "RET" "RET" "ret" ref=0x0 call=false mcheckmark.go:144
@@ -299,9 +305,10 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2a65c 4 "BL" "CALL runtime.morestack_noctxt.abi0(SB)" "bl .+0x55ad4 <runtime.morestack_noctxt.abi0>" ref=0x80130 call=true mcheckmark.go:126
 0x2a660 4 "LDR" "MOVD 8(RSP), R0" "ldr x0, [sp,#8]" ref=0x0 call=false mcheckmark.go:126
 0x2a664 4 "B" "JMP runtime.runCheckmark(SB)" "b .+0xffffffffffffff4c <runtime.runCheckmark>" ref=0x2a5b0 call=false mcheckmark.go:126
-0x2a668 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false mcheckmark.go:126
-0x2a66c 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false mcheckmark.go:126
+0x2a668 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false mcheckmark.go:126
+0x2a66c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false mcheckmark.go:126
 == runtime.runFinalizers 0x2c5a0 1280 /usr/local/go/src/runtime/mfinal.go
+@ /usr/local/go/src/runtime/mfinal.go
 0x2c5a0 4 "LDR" "MOVD 16(R28), R16" "ldr x16, [x28,#16]" ref=0x0 call=false mfinal.go:193
 0x2c5a4 4 "SUB" "SUB $464, RSP, R17" "sub x17, sp, #0x1d0" ref=0x0 call=false mfinal.go:193
 0x2c5a8 4 "CMP" "CMP R16, R17" "cmp x17, x16" ref=0x0 call=false mfinal.go:193
@@ -312,55 +319,67 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2c5bc 4 "SUB" "SUB $8, RSP, R29" "sub x29, sp, #0x8" ref=0x0 call=false mfinal.go:193
 0x2c5c0 4 "STR" "MOVD R28, 536(RSP)" "str x28, [sp,#536]" ref=0x0 call=false mfinal.go:200
 0x2c5c4 4 "NOP" "NOOP" "nop " ref=0x0 call=false mfinal.go:201
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x2c5c8 4 "NOP" "NOOP" "nop " ref=0x0 call=false lock_spinbit.go:152
-0x2c5cc 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18b2c>" ref=0x15d5cc call=false lockrank_off.go:24
+@ /usr/local/go/src/runtime/lockrank_off.go
+0x2c5cc 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false lockrank_off.go:24
 0x2c5d0 4 "ADD" "ADD $2840, R0, R0" "add x0, x0, #0xb18" ref=0x0 call=false lockrank_off.go:24
 0x2c5d4 4 "BL" "CALL runtime.lock2(SB)" "bl .+0xffffffffffff7f6c <runtime.lock2>" ref=0x24540 call=true lockrank_off.go:24
-0x2c5d8 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18b38>" ref=0x15d5d8 call=false mfinal.go:202
+@ /usr/local/go/src/runtime/mfinal.go
+0x2c5d8 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:202
 0x2c5dc 4 "LDR" "MOVWU 3264(R27), R1" "ldr w1, [x27,#3264]" ref=0x0 call=false mfinal.go:202
 0x2c5e0 4 "CBNZ" "CBNZW R1, 3(PC)" "cbnz w1, .+0xc <runtime.runFinalizers+0x4c>" ref=0x2c5ec call=false mfinal.go:202
 0x2c5e4 4 "LDR" "MOVD 536(RSP), R2" "ldr x2, [sp,#536]" ref=0x0 call=false mfinal.go:202
 0x2c5e8 4 "B" "JMP 6(PC)" "b .+0x18 <runtime.runFinalizers+0x60>" ref=0x2c600 call=false mfinal.go:202
-0x2c5ec 4 "ADRP" "ADRP 1093632(PC), R27" "adrp x27, .+0x10b000 <runtime.reflectOffs+0xc>" ref=0x1375ec call=false mfinal.go:202
+0x2c5ec 4 "ADRP" "ADRP 1093632(PC), R27" "adrp x27, .+0x10b000 <runtime.itabTableInit+0xe00>" ref=0x137000 call=false mfinal.go:202
 0x2c5f0 4 "LDR" "MOVD 584(R27), R1" "ldr x1, [x27,#584]" ref=0x0 call=false mfinal.go:202
 0x2c5f4 4 "BL" "CALL runtime.gcWriteBarrier2(SB)" "bl .+0x559ec <runtime.gcWriteBarrier2>" ref=0x81fe0 call=true mfinal.go:202
 0x2c5f8 4 "LDR" "MOVD 536(RSP), R2" "ldr x2, [sp,#536]" ref=0x0 call=false mfinal.go:202
 0x2c5fc 4 "STP" "STP (R2, R1), (R25)" "stp x2, x1, [x25]" ref=0x0 call=false mfinal.go:202
-0x2c600 4 "ADRP" "ADRP 1093632(PC), R27" "adrp x27, .+0x10b000 <runtime.vgetrandomAlloc>" ref=0x137600 call=false mfinal.go:202
+0x2c600 4 "ADRP" "ADRP 1093632(PC), R27" "adrp x27, .+0x10b000 <runtime.itabTableInit+0xe00>" ref=0x137000 call=false mfinal.go:202
 0x2c604 4 "STR" "MOVD R2, 584(R27)" "str x2, [x27,#584]" ref=0x0 call=false mfinal.go:202
 0x2c608 4 "NOP" "NOOP" "nop " ref=0x0 call=false mfinal.go:203
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x2c60c 4 "NOP" "NOOP" "nop " ref=0x0 call=false lock_spinbit.go:261
-0x2c610 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18b70>" ref=0x15d610 call=false lockrank_off.go:35
+@ /usr/local/go/src/runtime/lockrank_off.go
+0x2c610 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false lockrank_off.go:35
 0x2c614 4 "ADD" "ADD $2840, R0, R0" "add x0, x0, #0xb18" ref=0x0 call=false lockrank_off.go:35
 0x2c618 4 "BL" "CALL runtime.unlock2(SB)" "bl .+0xffffffffffff83f8 <runtime.unlock2>" ref=0x24a10 call=true lockrank_off.go:35
 0x2c61c 4 "MOV" "MOVD ZR, R0" "mov x0, xzr" ref=0x0 call=false lockrank_off.go:35
 0x2c620 4 "MOV" "MOVD ZR, R1" "mov x1, xzr" ref=0x0 call=false lockrank_off.go:35
 0x2c624 4 "STR" "MOVD R1, 544(RSP)" "str x1, [sp,#544]" ref=0x0 call=false lockrank_off.go:35
 0x2c628 4 "STR" "MOVD R0, 64(RSP)" "str x0, [sp,#64]" ref=0x0 call=false lockrank_off.go:35
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x2c62c 4 "NOP" "NOOP" "nop " ref=0x0 call=false lock_spinbit.go:152
-0x2c630 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18b90>" ref=0x15d630 call=false lockrank_off.go:24
+@ /usr/local/go/src/runtime/lockrank_off.go
+0x2c630 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false lockrank_off.go:24
 0x2c634 4 "ADD" "ADD $2840, R0, R0" "add x0, x0, #0xb18" ref=0x0 call=false lockrank_off.go:24
 0x2c638 4 "BL" "CALL runtime.lock2(SB)" "bl .+0xffffffffffff7f08 <runtime.lock2>" ref=0x24540 call=true lockrank_off.go:24
-0x2c63c 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18b9c>" ref=0x15d63c call=false mfinal.go:207
+@ /usr/local/go/src/runtime/mfinal.go
+0x2c63c 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:207
 0x2c640 4 "LDR" "MOVD 2848(R27), R1" "ldr x1, [x27,#2848]" ref=0x0 call=false mfinal.go:207
-0x2c644 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18ba4>" ref=0x15d644 call=false mfinal.go:208
+0x2c644 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:208
 0x2c648 4 "STR" "MOVD ZR, 2848(R27)" "str xzr, [x27,#2848]" ref=0x0 call=false mfinal.go:208
 0x2c64c 4 "CBZ" "CBZ R1, 13(PC)" "cbz x1, .+0x34 <runtime.runFinalizers+0xe0>" ref=0x2c680 call=false mfinal.go:209
 0x2c650 4 "STR" "MOVD R1, 72(RSP)" "str x1, [sp,#72]" ref=0x0 call=false mfinal.go:207
-0x2c654 4 "ADRP" "ADRP 1064960(PC), R27" "adrp x27, .+0x104000" ref=0x130654 call=false mfinal.go:213
+0x2c654 4 "ADRP" "ADRP 1064960(PC), R27" "adrp x27, .+0x104000 <go:buildinfo>" ref=0x130000 call=false mfinal.go:213
 0x2c658 4 "LDR" "MOVD 1288(R27), R1" "ldr x1, [x27,#1288]" ref=0x0 call=false mfinal.go:213
 0x2c65c 4 "STR" "MOVD R1, 80(RSP)" "str x1, [sp,#80]" ref=0x0 call=false mfinal.go:213
 0x2c660 4 "NOP" "NOOP" "nop " ref=0x0 call=false mfinal.go:214
-0x2c664 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18bc4>" ref=0x15d664 call=false lockrank_off.go:35
+@ /usr/local/go/src/runtime/lockrank_off.go
+0x2c664 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false lockrank_off.go:35
 0x2c668 4 "ADD" "ADD $2840, R0, R0" "add x0, x0, #0xb18" ref=0x0 call=false lockrank_off.go:35
 0x2c66c 4 "BL" "CALL runtime.unlock2(SB)" "bl .+0xffffffffffff83a4 <runtime.unlock2>" ref=0x24a10 call=true lockrank_off.go:35
+@ /usr/local/go/src/runtime/mfinal.go
 0x2c670 4 "LDR" "MOVD 72(RSP), R0" "ldr x0, [sp,#72]" ref=0x0 call=false mfinal.go:218
 0x2c674 4 "LDR" "MOVD 64(RSP), R1" "ldr x1, [sp,#64]" ref=0x0 call=false mfinal.go:218
 0x2c678 4 "LDR" "MOVD 544(RSP), R2" "ldr x2, [sp,#544]" ref=0x0 call=false mfinal.go:218
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x2c67c 4 "B" "JMP 43(PC)" "b .+0xac <runtime.runFinalizers+0x188>" ref=0x2c728 call=false lock_spinbit.go:261
-0x2c680 4 "ADRP" "ADRP 524288(PC), R0" "adrp x0, .+0x80000 <go:funcdesc+0x258>" ref=0xac680 call=false mfinal.go:210
+@ /usr/local/go/src/runtime/mfinal.go
+0x2c680 4 "ADRP" "ADRP 524288(PC), R0" "adrp x0, .+0x80000 <go:string.*+0x7670>" ref=0xac000 call=false mfinal.go:210
 0x2c684 4 "ADD" "ADD $1384, R0, R0" "add x0, x0, #0x568" ref=0x0 call=false mfinal.go:210
-0x2c688 4 "ADRP" "ADRP 1249280(PC), R1" "adrp x1, .+0x131000 <runtime.mheap_+0x18be8>" ref=0x15d688 call=false mfinal.go:210
+0x2c688 4 "ADRP" "ADRP 1249280(PC), R1" "adrp x1, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:210
 0x2c68c 4 "ADD" "ADD $2840, R1, R1" "add x1, x1, #0xb18" ref=0x0 call=false mfinal.go:210
 0x2c690 4 "MOV" "MOVD $10, R2" "mov x2, #0xa" ref=0x0 call=false mfinal.go:210
 0x2c694 4 "MOV" "MOVD $10, R3" "mov x3, #0xa" ref=0x0 call=false mfinal.go:210
@@ -376,27 +395,33 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2c6bc 4 "LDR" "MOVD 8(R0), R1" "ldr x1, [x0,#8]" ref=0x0 call=false mfinal.go:284
 0x2c6c0 4 "STR" "MOVD R1, 88(RSP)" "str x1, [sp,#88]" ref=0x0 call=false mfinal.go:284
 0x2c6c4 4 "NOP" "NOOP" "nop " ref=0x0 call=false mfinal.go:285
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x2c6c8 4 "NOP" "NOOP" "nop " ref=0x0 call=false lock_spinbit.go:152
-0x2c6cc 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18c2c>" ref=0x15d6cc call=false lockrank_off.go:24
+@ /usr/local/go/src/runtime/lockrank_off.go
+0x2c6cc 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false lockrank_off.go:24
 0x2c6d0 4 "ADD" "ADD $2840, R0, R0" "add x0, x0, #0xb18" ref=0x0 call=false lockrank_off.go:24
 0x2c6d4 4 "BL" "CALL runtime.lock2(SB)" "bl .+0xffffffffffff7e6c <runtime.lock2>" ref=0x24540 call=true lockrank_off.go:24
-0x2c6d8 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18c38>" ref=0x15d6d8 call=false mfinal.go:286
+@ /usr/local/go/src/runtime/mfinal.go
+0x2c6d8 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:286
 0x2c6dc 4 "LDR" "MOVD 2872(R27), R1" "ldr x1, [x27,#2872]" ref=0x0 call=false mfinal.go:286
 0x2c6e0 4 "LDR" "MOVD 96(RSP), R2" "ldr x2, [sp,#96]" ref=0x0 call=false mfinal.go:286
 0x2c6e4 4 "ADD" "ADD R2, R1, R1" "add x1, x1, x2" ref=0x0 call=false mfinal.go:286
-0x2c6e8 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18c48>" ref=0x15d6e8 call=false mfinal.go:286
+0x2c6e8 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:286
 0x2c6ec 4 "STR" "MOVD R1, 2872(R27)" "str x1, [x27,#2872]" ref=0x0 call=false mfinal.go:286
-0x2c6f0 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18c50>" ref=0x15d6f0 call=false mfinal.go:287
+0x2c6f0 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:287
 0x2c6f4 4 "LDR" "MOVD 2856(R27), R1" "ldr x1, [x27,#2856]" ref=0x0 call=false mfinal.go:287
 0x2c6f8 4 "LDR" "MOVD 72(RSP), R2" "ldr x2, [sp,#72]" ref=0x0 call=false mfinal.go:287
 0x2c6fc 4 "STR" "MOVD R1, 8(R2)" "str x1, [x2,#8]" ref=0x0 call=false mfinal.go:287
-0x2c700 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18c60>" ref=0x15d700 call=false mfinal.go:288
+0x2c700 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:288
 0x2c704 4 "STR" "MOVD R2, 2856(R27)" "str x2, [x27,#2856]" ref=0x0 call=false mfinal.go:288
 0x2c708 4 "NOP" "NOOP" "nop " ref=0x0 call=false mfinal.go:289
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x2c70c 4 "NOP" "NOOP" "nop " ref=0x0 call=false lock_spinbit.go:261
-0x2c710 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18c70>" ref=0x15d710 call=false lockrank_off.go:35
+@ /usr/local/go/src/runtime/lockrank_off.go
+0x2c710 4 "ADRP" "ADRP 1249280(PC), R0" "adrp x0, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false lockrank_off.go:35
 0x2c714 4 "ADD" "ADD $2840, R0, R0" "add x0, x0, #0xb18" ref=0x0 call=false lockrank_off.go:35
 0x2c718 4 "BL" "CALL runtime.unlock2(SB)" "bl .+0xffffffffffff82f8 <runtime.unlock2>" ref=0x24a10 call=true lockrank_off.go:35
+@ /usr/local/go/src/runtime/mfinal.go
 0x2c71c 4 "LDR" "MOVD 88(RSP), R0" "ldr x0, [sp,#88]" ref=0x0 call=false mfinal.go:218
 0x2c720 4 "LDR" "MOVD 104(RSP), R1" "ldr x1, [sp,#104]" ref=0x0 call=false mfinal.go:218
 0x2c724 4 "LDR" "MOVD 560(RSP), R2" "ldr x2, [sp,#560]" ref=0x0 call=false mfinal.go:218
@@ -468,13 +493,15 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2c82c 4 "STR" "MOVD R2, 568(RSP)" "str x2, [sp,#568]" ref=0x0 call=false mfinal.go:241
 0x2c830 4 "STR" "MOVD R1, 112(RSP)" "str x1, [sp,#112]" ref=0x0 call=false mfinal.go:241
 0x2c834 4 "LDR" "MOVD 24(R7), R11" "ldr x11, [x7,#24]" ref=0x0 call=false mfinal.go:254
+@ /usr/local/go/src/internal/abi/type.go
 0x2c838 4 "LDRB" "MOVBU 23(R11), R12" "ldrb w12, [x11,#23]" ref=0x0 call=false type.go:196
+@ /usr/local/go/src/runtime/mfinal.go
 0x2c83c 4 "CMP" "CMPW $20, R12" "cmp w12, #0x14" ref=0x0 call=false mfinal.go:258
 0x2c840 4 "B" "BNE 48(PC)" "b.ne .+0xc0 <runtime.runFinalizers+0x360>" ref=0x2c900 call=false mfinal.go:258
 0x2c844 4 "LDRSB" "MOVB (R10), R27" "ldrsb x27, [x10]" ref=0x0 call=false mfinal.go:261
 0x2c848 4 "LDR" "MOVD 32(R7), R12" "ldr x12, [x7,#32]" ref=0x0 call=false mfinal.go:261
 0x2c84c 4 "LDRSB" "MOVB (R12), R27" "ldrsb x27, [x12]" ref=0x0 call=false mfinal.go:261
-0x2c850 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18db0>" ref=0x15d850 call=false mfinal.go:261
+0x2c850 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:261
 0x2c854 4 "LDR" "MOVWU 3264(R27), R13" "ldr w13, [x27,#3264]" ref=0x0 call=false mfinal.go:261
 0x2c858 4 "CBZ" "CBZW R13, 4(PC)" "cbz w13, .+0x10 <runtime.runFinalizers+0x2c8>" ref=0x2c868 call=false mfinal.go:261
 0x2c85c 4 "LDR" "MOVD (R10), R13" "ldr x13, [x10]" ref=0x0 call=false mfinal.go:261
@@ -482,7 +509,7 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2c864 4 "STP" "STP (R12, R13), (R25)" "stp x12, x13, [x25]" ref=0x0 call=false mfinal.go:261
 0x2c868 4 "STR" "MOVD R12, (R10)" "str x12, [x10]" ref=0x0 call=false mfinal.go:261
 0x2c86c 4 "LDR" "MOVD 8(R7), R13" "ldr x13, [x7,#8]" ref=0x0 call=false mfinal.go:262
-0x2c870 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18dd0>" ref=0x15d870 call=false mfinal.go:262
+0x2c870 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:262
 0x2c874 4 "LDR" "MOVWU 3264(R27), R14" "ldr w14, [x27,#3264]" ref=0x0 call=false mfinal.go:262
 0x2c878 4 "CBZ" "CBZW R14, 4(PC)" "cbz w14, .+0x10 <runtime.runFinalizers+0x2e8>" ref=0x2c888 call=false mfinal.go:262
 0x2c87c 4 "LDR" "MOVD 8(R10), R14" "ldr x14, [x10,#8]" ref=0x0 call=false mfinal.go:262
@@ -491,13 +518,17 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2c888 4 "STR" "MOVD R13, 8(R10)" "str x13, [x10,#8]" ref=0x0 call=false mfinal.go:262
 0x2c88c 4 "LDR" "MOVD 64(R11), R13" "ldr x13, [x11,#64]" ref=0x0 call=false mfinal.go:263
 0x2c890 4 "CBZ" "CBZ R13, 38(PC)" "cbz x13, .+0x98 <runtime.runFinalizers+0x388>" ref=0x2c928 call=false mfinal.go:263
+@ /usr/local/go/src/runtime/iface.go
 0x2c894 4 "CBZ" "CBZ R12, 102(PC)" "cbz x12, .+0x198 <runtime.runFinalizers+0x48c>" ref=0x2ca2c call=false iface.go:450
+@ /usr/local/go/src/runtime/mfinal.go
 0x2c898 4 "STR" "MOVD R10, 528(RSP)" "str x10, [sp,#528]" ref=0x0 call=false mfinal.go:254
+@ /usr/local/go/src/runtime/iface.go
 0x2c89c 4 "MOV" "MOVD R11, R0" "mov x0, x11" ref=0x0 call=false iface.go:454
 0x2c8a0 4 "MOV" "MOVD R12, R1" "mov x1, x12" ref=0x0 call=false iface.go:454
 0x2c8a4 4 "MOV" "MOVD ZR, R2" "mov x2, xzr" ref=0x0 call=false iface.go:454
 0x2c8a8 4 "BL" "CALL runtime.getitab(SB)" "bl .+0x4f608 <runtime.getitab>" ref=0x7beb0 call=true iface.go:454
-0x2c8ac 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18e0c>" ref=0x15d8ac call=false mfinal.go:266
+@ /usr/local/go/src/runtime/mfinal.go
+0x2c8ac 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:266
 0x2c8b0 4 "LDR" "MOVWU 3264(R27), R3" "ldr w3, [x27,#3264]" ref=0x0 call=false mfinal.go:266
 0x2c8b4 4 "CBNZ" "CBNZW R3, 3(PC)" "cbnz w3, .+0xc <runtime.runFinalizers+0x320>" ref=0x2c8c0 call=false mfinal.go:266
 0x2c8b8 4 "LDR" "MOVD 528(RSP), R1" "ldr x1, [sp,#528]" ref=0x0 call=false mfinal.go:266
@@ -521,7 +552,7 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2c900 4 "CMP" "CMPW $22, R12" "cmp w12, #0x16" ref=0x0 call=false mfinal.go:255
 0x2c904 4 "B" "BNE 70(PC)" "b.ne .+0x118 <runtime.runFinalizers+0x47c>" ref=0x2ca1c call=false mfinal.go:255
 0x2c908 4 "LDR" "MOVD 8(R7), R11" "ldr x11, [x7,#8]" ref=0x0 call=false mfinal.go:257
-0x2c90c 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18e6c>" ref=0x15d90c call=false mfinal.go:257
+0x2c90c 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:257
 0x2c910 4 "LDR" "MOVWU 3264(R27), R12" "ldr w12, [x27,#3264]" ref=0x0 call=false mfinal.go:257
 0x2c914 4 "CBZ" "CBZW R12, 4(PC)" "cbz w12, .+0x10 <runtime.runFinalizers+0x384>" ref=0x2c924 call=false mfinal.go:257
 0x2c918 4 "LDR" "MOVD (R10), R12" "ldr x12, [x10]" ref=0x0 call=false mfinal.go:257
@@ -529,21 +560,23 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2c920 4 "STP" "STP (R11, R12), (R25)" "stp x11, x12, [x25]" ref=0x0 call=false mfinal.go:257
 0x2c924 4 "STR" "MOVD R11, (R10)" "str x11, [x10]" ref=0x0 call=false mfinal.go:257
 0x2c928 4 "NOP" "NOOP" "nop " ref=0x0 call=false mfinal.go:271
-0x2c92c 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18e8c>" ref=0x15d92c call=false types.go:280
+@ /usr/local/go/src/internal/runtime/atomic/types.go
+0x2c92c 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false types.go:280
 0x2c930 4 "LDRB" "MOVBU 2636(R27), R10" "ldrb w10, [x27,#2636]" ref=0x0 call=false types.go:280
 0x2c934 4 "TBZ" "TBZ $0, R10, 6(PC)" "tbz w10, #0, .+0x18 <runtime.runFinalizers+0x3ac>" ref=0x2c94c call=false types.go:280
 0x2c938 4 "ORR" "ORR $2, ZR, R10" "orr x10, xzr, #0x2" ref=0x0 call=false types.go:280
-0x2c93c 4 "ADRP" "ADRP 1249280(PC), R11" "adrp x11, .+0x131000 <runtime.mheap_+0x18e9c>" ref=0x15d93c call=false types.go:280
+0x2c93c 4 "ADRP" "ADRP 1249280(PC), R11" "adrp x11, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false types.go:280
 0x2c940 4 "ADD" "ADD $2660, R11, R11" "add x11, x11, #0xa64" ref=0x0 call=false types.go:280
-0x2c944 4 "" "BYTE 0x6c31eab8" ".byte 0x6c31eab8" ref=0x0 call=false types.go:280
+0x2c944 4 "" "BYTE 0x6c, 0x31, 0xea, 0xb8" ".byte 0x6c, 0x31, 0xea, 0xb8" ref=0x0 call=false types.go:280
 0x2c948 4 "B" "JMP 8(PC)" "b .+0x20 <runtime.runFinalizers+0x3c8>" ref=0x2c968 call=false types.go:280
 0x2c94c 4 "ORR" "ORR $2, ZR, R10" "orr x10, xzr, #0x2" ref=0x0 call=false types.go:280
-0x2c950 4 "ADRP" "ADRP 1249280(PC), R11" "adrp x11, .+0x131000 <runtime.mheap_+0x18eb0>" ref=0x15d950 call=false types.go:280
+0x2c950 4 "ADRP" "ADRP 1249280(PC), R11" "adrp x11, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false types.go:280
 0x2c954 4 "ADD" "ADD $2660, R11, R11" "add x11, x11, #0xa64" ref=0x0 call=false types.go:280
 0x2c958 4 "LDAXR" "LDAXRW (R11), R13" "ldaxr w13, [x11]" ref=0x0 call=false types.go:280
 0x2c95c 4 "ORR" "ORR R10, R13, R12" "orr x12, x13, x10" ref=0x0 call=false types.go:280
 0x2c960 4 "STLXR" "STLXRW R12, (R11), R27" "stlxr w27, w12, [x11]" ref=0x0 call=false types.go:280
 0x2c964 4 "CBNZ" "CBNZ R27, -3(PC)" "cbnz x27, .+0xfffffffffffffff4 <runtime.runFinalizers+0x3b8>" ref=0x2c958 call=false types.go:280
+@ /usr/local/go/src/runtime/mfinal.go
 0x2c968 4 "LDR" "MOVD (R5)(R6), R0" "ldr x0, [x5,x6]" ref=0x0 call=false mfinal.go:272
 0x2c96c 4 "STR" "MOVD ZR, 8(RSP)" "str xzr, [sp,#8]" ref=0x0 call=false mfinal.go:272
 0x2c970 4 "STP" "STP (R0, R2), 16(RSP)" "stp x0, x2, [sp,#16]" ref=0x0 call=false mfinal.go:272
@@ -553,23 +586,25 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2c980 4 "STR" "MOVD R0, 48(RSP)" "str x0, [sp,#48]" ref=0x0 call=false mfinal.go:272
 0x2c984 4 "BL" "CALL runtime.reflectcall.abi0(SB)" "bl .+0x5385c <runtime.reflectcall.abi0>" ref=0x801e0 call=true mfinal.go:272
 0x2c988 4 "NOP" "NOOP" "nop " ref=0x0 call=false mfinal.go:273
-0x2c98c 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18eec>" ref=0x15d98c call=false types.go:269
+@ /usr/local/go/src/internal/runtime/atomic/types.go
+0x2c98c 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false types.go:269
 0x2c990 4 "LDRB" "MOVBU 2636(R27), R0" "ldrb w0, [x27,#2636]" ref=0x0 call=false types.go:269
 0x2c994 4 "TBZ" "TBZ $0, R0, 7(PC)" "tbz w0, #0, .+0x1c <runtime.runFinalizers+0x410>" ref=0x2c9b0 call=false types.go:269
 0x2c998 4 "MOV" "MOVD $-3, R3" "mov x3, #0xfffffffffffffffd" ref=0x0 call=false types.go:269
-0x2c99c 4 "ADRP" "ADRP 1249280(PC), R4" "adrp x4, .+0x131000 <runtime.mheap_+0x18efc>" ref=0x15d99c call=false types.go:269
+0x2c99c 4 "ADRP" "ADRP 1249280(PC), R4" "adrp x4, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false types.go:269
 0x2c9a0 4 "ADD" "ADD $2660, R4, R4" "add x4, x4, #0xa64" ref=0x0 call=false types.go:269
 0x2c9a4 4 "MVN" "MVN R3, R27" "mvn x27, x3" ref=0x0 call=false types.go:269
-0x2c9a8 4 "" "BYTE 0x8510fbb8" ".byte 0x8510fbb8" ref=0x0 call=false types.go:269
+0x2c9a8 4 "" "BYTE 0x85, 0x10, 0xfb, 0xb8" ".byte 0x85, 0x10, 0xfb, 0xb8" ref=0x0 call=false types.go:269
 0x2c9ac 4 "B" "JMP 8(PC)" "b .+0x20 <runtime.runFinalizers+0x42c>" ref=0x2c9cc call=false types.go:269
 0x2c9b0 4 "MOV" "MOVD $-3, R3" "mov x3, #0xfffffffffffffffd" ref=0x0 call=false types.go:269
-0x2c9b4 4 "ADRP" "ADRP 1249280(PC), R4" "adrp x4, .+0x131000 <runtime.mheap_+0x18f14>" ref=0x15d9b4 call=false types.go:269
+0x2c9b4 4 "ADRP" "ADRP 1249280(PC), R4" "adrp x4, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false types.go:269
 0x2c9b8 4 "ADD" "ADD $2660, R4, R4" "add x4, x4, #0xa64" ref=0x0 call=false types.go:269
 0x2c9bc 4 "LDAXR" "LDAXRW (R4), R6" "ldaxr w6, [x4]" ref=0x0 call=false types.go:269
 0x2c9c0 4 "AND" "AND R3, R6, R5" "and x5, x6, x3" ref=0x0 call=false types.go:269
 0x2c9c4 4 "STLXR" "STLXRW R5, (R4), R27" "stlxr w27, w5, [x4]" ref=0x0 call=false types.go:269
 0x2c9c8 4 "CBNZ" "CBNZ R27, -3(PC)" "cbnz x27, .+0xfffffffffffffff4 <runtime.runFinalizers+0x41c>" ref=0x2c9bc call=false types.go:269
-0x2c9cc 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18f2c>" ref=0x15d9cc call=false mfinal.go:279
+@ /usr/local/go/src/runtime/mfinal.go
+0x2c9cc 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false mfinal.go:279
 0x2c9d0 4 "LDR" "MOVWU 3264(R27), R3" "ldr w3, [x27,#3264]" ref=0x0 call=false mfinal.go:279
 0x2c9d4 4 "CBNZ" "CBNZW R3, 5(PC)" "cbnz w3, .+0x14 <runtime.runFinalizers+0x448>" ref=0x2c9e8 call=false mfinal.go:279
 0x2c9d8 4 "LDR" "MOVD 120(RSP), R3" "ldr x3, [sp,#120]" ref=0x0 call=false mfinal.go:279
@@ -589,29 +624,31 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2ca10 4 "MOV" "MOVD R1, R0" "mov x0, x1" ref=0x0 call=false mfinal.go:206
 0x2ca14 4 "MOV" "MOVD R2, R1" "mov x1, x2" ref=0x0 call=false mfinal.go:206
 0x2ca18 4 "B" "JMP -253(PC)" "b .+0xfffffffffffffc0c <runtime.runFinalizers+0x84>" ref=0x2c624 call=false mfinal.go:206
-0x2ca1c 4 "ADRP" "ADRP 503808(PC), R0" "adrp x0, .+0x7b000 <go:string.*+0x308c>" ref=0xa7a1c call=false mfinal.go:269
+0x2ca1c 4 "ADRP" "ADRP 503808(PC), R0" "adrp x0, .+0x7b000 <go:string.*+0x2670>" ref=0xa7000 call=false mfinal.go:269
 0x2ca20 4 "ADD" "ADD $3363, R0, R0" "add x0, x0, #0xd23" ref=0x0 call=false mfinal.go:269
 0x2ca24 4 "MOV" "MOVD $26, R1" "mov x1, #0x1a" ref=0x0 call=false mfinal.go:269
 0x2ca28 4 "BL" "CALL runtime.throw(SB)" "bl .+0x502f8 <runtime.throw>" ref=0x7cd20 call=true mfinal.go:269
 0x2ca2c 4 "STR" "MOVD R11, 128(RSP)" "str x11, [sp,#128]" ref=0x0 call=false mfinal.go:254
-0x2ca30 4 "ADRP" "ADRP 466944(PC), R0" "adrp x0, .+0x72000 <type:*+0xea30>" ref=0x9ea30 call=false iface.go:452
+@ /usr/local/go/src/runtime/iface.go
+0x2ca30 4 "ADRP" "ADRP 466944(PC), R0" "adrp x0, .+0x72000 <type:*+0xe000>" ref=0x9e000 call=false iface.go:452
 0x2ca34 4 "ADD" "ADD $3168, R0, R0" "add x0, x0, #0xc60" ref=0x0 call=false iface.go:452
 0x2ca38 4 "BL" "CALL runtime.newobject(SB)" "bl .+0xffffffffffffa4f8 <runtime.newobject>" ref=0x26f30 call=true iface.go:452
-0x2ca3c 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000" ref=0x0 call=false iface.go:452
+0x2ca3c 4 "ADRP" "ADRP 1249280(PC), R27" "adrp x27, .+0x131000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false iface.go:452
 0x2ca40 4 "LDR" "MOVWU 3264(R27), R1" "ldr w1, [x27,#3264]" ref=0x0 call=false iface.go:452
 0x2ca44 4 "CBNZ" "CBNZW R1, 8(PC)" "cbnz w1, .+0x20 <runtime.runFinalizers+0x4c4>" ref=0x2ca64 call=false iface.go:452
 0x2ca48 4 "LDR" "MOVD 128(RSP), R2" "ldr x2, [sp,#128]" ref=0x0 call=false iface.go:452
 0x2ca4c 4 "STR" "MOVD R2, 16(R0)" "str x2, [x0,#16]" ref=0x0 call=false iface.go:452
 0x2ca50 4 "STP" "STP (ZR, ZR), 24(R0)" "stp xzr, xzr, [x0,#24]" ref=0x0 call=false iface.go:452
 0x2ca54 4 "MOV" "MOVD R0, R1" "mov x1, x0" ref=0x0 call=false iface.go:452
-0x2ca58 4 "ADRP" "ADRP 446464(PC), R0" "adrp x0, .+0x6d000 <type:*+0x9a58>" ref=0x99a58 call=false iface.go:452
+0x2ca58 4 "ADRP" "ADRP 446464(PC), R0" "adrp x0, .+0x6d000 <type:*+0x9000>" ref=0x99000 call=false iface.go:452
 0x2ca5c 4 "ADD" "ADD $1088, R0, R0" "add x0, x0, #0x440" ref=0x0 call=false iface.go:452
 0x2ca60 4 "BL" "CALL runtime.gopanic(SB)" "bl .+0x4ff60 <runtime.gopanic>" ref=0x7c9c0 call=true iface.go:452
 0x2ca64 4 "BL" "CALL runtime.gcWriteBarrier1(SB)" "bl .+0x5556c <runtime.gcWriteBarrier1>" ref=0x81fd0 call=true iface.go:452
 0x2ca68 4 "LDR" "MOVD 128(RSP), R2" "ldr x2, [sp,#128]" ref=0x0 call=false iface.go:452
 0x2ca6c 4 "STR" "MOVD R2, (R25)" "str x2, [x25]" ref=0x0 call=false iface.go:452
 0x2ca70 4 "B" "JMP -10(PC)" "b .+0xffffffffffffffd8 <runtime.runFinalizers+0x4a8>" ref=0x2ca48 call=false iface.go:452
-0x2ca74 4 "ADRP" "ADRP 503808(PC), R0" "adrp x0, .+0x7b000 <go:string.*+0x30e4>" ref=0xa7a74 call=false mfinal.go:242
+@ /usr/local/go/src/runtime/mfinal.go
+0x2ca74 4 "ADRP" "ADRP 503808(PC), R0" "adrp x0, .+0x7b000 <go:string.*+0x2670>" ref=0xa7000 call=false mfinal.go:242
 0x2ca78 4 "ADD" "ADD $2682, R0, R0" "add x0, x0, #0xa7a" ref=0x0 call=false mfinal.go:242
 0x2ca7c 4 "MOV" "MOVD $25, R1" "mov x1, #0x19" ref=0x0 call=false mfinal.go:242
 0x2ca80 4 "BL" "CALL runtime.throw(SB)" "bl .+0x502a0 <runtime.throw>" ref=0x7cd20 call=true mfinal.go:242
@@ -621,21 +658,24 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x2ca90 4 "MOV" "MOVD R30, R3" "mov x3, x30" ref=0x0 call=false mfinal.go:193
 0x2ca94 4 "BL" "CALL runtime.morestack_noctxt.abi0(SB)" "bl .+0x5369c <runtime.morestack_noctxt.abi0>" ref=0x80130 call=true mfinal.go:193
 0x2ca98 4 "B" "JMP runtime.runFinalizers(SB)" "b .+0xfffffffffffffb08 <runtime.runFinalizers>" ref=0x2c5a0 call=false mfinal.go:193
-0x2ca9c 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false mfinal.go:193
+0x2ca9c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false mfinal.go:193
 == runtime.runPerThreadSyscall 0x4ac80 624 /usr/local/go/src/runtime/os_linux.go
+@ /usr/local/go/src/runtime/os_linux.go
 0x4ac80 4 "SUB" "SUB $256, RSP, R20" "sub x20, sp, #0x100" ref=0x0 call=false os_linux.go:890
 0x4ac84 4 "STP" "STP (R29, R30), -8(R20)" "stp x29, x30, [x20,#-8]" ref=0x0 call=false os_linux.go:890
 0x4ac88 4 "MOV" "MOVD R20, RSP" "mov sp, x20" ref=0x0 call=false os_linux.go:890
 0x4ac8c 4 "SUB" "SUB $8, RSP, R29" "sub x29, sp, #0x8" ref=0x0 call=false os_linux.go:890
 0x4ac90 4 "LDR" "MOVD 48(R28), R0" "ldr x0, [x28,#48]" ref=0x0 call=false os_linux.go:891
 0x4ac94 4 "LDRSB" "MOVB (R0), R27" "ldrsb x27, [x0]" ref=0x0 call=false os_linux.go:892
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x4ac98 4 "ADD" "ADD $1317, R0, R0" "add x0, x0, #0x525" ref=0x0 call=false types.go:124
 0x4ac9c 4 "LDARB" "LDARB (R0), R0" "ldarb w0, [x0]" ref=0x0 call=false types.go:124
+@ /usr/local/go/src/runtime/os_linux.go
 0x4aca0 4 "UBFX" "UBFX $0, R0, $8, R0" "ubfx x0, x0, #0, #8" ref=0x0 call=false os_linux.go:892
 0x4aca4 4 "CBZ" "CBZW R0, 142(PC)" "cbz w0, .+0x238 <runtime.runPerThreadSyscall+0x25c>" ref=0x4aedc call=false os_linux.go:892
 0x4aca8 4 "STR" "MOVD R28, 240(RSP)" "str x28, [sp,#240]" ref=0x0 call=false os_linux.go:891
 0x4acac 4 "ADD" "ADD $112, RSP, R0" "add x0, sp, #0x70" ref=0x0 call=false os_linux.go:896
-0x4acb0 4 "ADRP" "ADRP 1126400(PC), R1" "adrp x1, .+0x113000 <runtime.methodValueCallFrameObjs>" ref=0x15dcb0 call=false os_linux.go:896
+0x4acb0 4 "ADRP" "ADRP 1126400(PC), R1" "adrp x1, .+0x113000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false os_linux.go:896
 0x4acb4 4 "ADD" "ADD $4000, R1, R1" "add x1, x1, #0xfa0" ref=0x0 call=false os_linux.go:896
 0x4acb8 4 "LDP" "FLDPQ (R1), (F16, F17)" "ldp q16, q17, [x1]" ref=0x0 call=false os_linux.go:896
 0x4acbc 4 "STP" "FSTPQ (F16, F17), (R0)" "stp q16, q17, [x0]" ref=0x0 call=false os_linux.go:896
@@ -676,49 +716,49 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x4ad48 4 "LDR" "MOVD 160(RSP), R0" "ldr x0, [sp,#160]" ref=0x0 call=false os_linux.go:903
 0x4ad4c 4 "STR" "MOVD R0, 184(RSP)" "str x0, [sp,#184]" ref=0x0 call=false os_linux.go:903
 0x4ad50 4 "BL" "CALL runtime.printlock(SB)" "bl .+0x3fa0 <runtime.printlock>" ref=0x4ecf0 call=true os_linux.go:903
-0x4ad54 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <go:string.*+0x3c4>" ref=0xa4d54 call=false os_linux.go:903
+0x4ad54 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <type:*+0x14000>" ref=0xa4000 call=false os_linux.go:903
 0x4ad58 4 "ADD" "ADD $2953, R0, R0" "add x0, x0, #0xb89" ref=0x0 call=false os_linux.go:903
 0x4ad5c 4 "MOV" "MOVD $5, R1" "mov x1, #0x5" ref=0x0 call=false os_linux.go:903
 0x4ad60 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x49e0 <runtime.printstring>" ref=0x4f740 call=true os_linux.go:903
 0x4ad64 4 "LDR" "MOVD 232(RSP), R0" "ldr x0, [sp,#232]" ref=0x0 call=false os_linux.go:903
 0x4ad68 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x43f8 <runtime.printuint>" ref=0x4f160 call=true os_linux.go:903
-0x4ad6c 4 "ADRP" "ADRP 372736(PC), R0" "adrp x0, .+0x5b000 <go:string.*+0x13dc>" ref=0xa5d6c call=false os_linux.go:903
+0x4ad6c 4 "ADRP" "ADRP 372736(PC), R0" "adrp x0, .+0x5b000 <go:string.*+0x670>" ref=0xa5000 call=false os_linux.go:903
 0x4ad70 4 "ADD" "ADD $1791, R0, R0" "add x0, x0, #0x6ff" ref=0x0 call=false os_linux.go:903
 0x4ad74 4 "MOV" "MOVD $11, R1" "mov x1, #0xb" ref=0x0 call=false os_linux.go:903
 0x4ad78 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x49c8 <runtime.printstring>" ref=0x4f740 call=true os_linux.go:903
 0x4ad7c 4 "LDR" "MOVD 224(RSP), R0" "ldr x0, [sp,#224]" ref=0x0 call=false os_linux.go:903
 0x4ad80 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x43e0 <runtime.printuint>" ref=0x4f160 call=true os_linux.go:903
-0x4ad84 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <go:string.*+0x3f4>" ref=0xa4d84 call=false os_linux.go:903
+0x4ad84 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <type:*+0x14000>" ref=0xa4000 call=false os_linux.go:903
 0x4ad88 4 "ADD" "ADD $2459, R0, R0" "add x0, x0, #0x99b" ref=0x0 call=false os_linux.go:903
 0x4ad8c 4 "ORR" "ORR $1, ZR, R1" "orr x1, xzr, #0x1" ref=0x0 call=false os_linux.go:903
 0x4ad90 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x49b0 <runtime.printstring>" ref=0x4f740 call=true os_linux.go:903
 0x4ad94 4 "LDR" "MOVD 216(RSP), R0" "ldr x0, [sp,#216]" ref=0x0 call=false os_linux.go:903
 0x4ad98 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x43c8 <runtime.printuint>" ref=0x4f160 call=true os_linux.go:903
-0x4ad9c 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <go:string.*+0x40c>" ref=0xa4d9c call=false os_linux.go:903
+0x4ad9c 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <type:*+0x14000>" ref=0xa4000 call=false os_linux.go:903
 0x4ada0 4 "ADD" "ADD $2459, R0, R0" "add x0, x0, #0x99b" ref=0x0 call=false os_linux.go:903
 0x4ada4 4 "ORR" "ORR $1, ZR, R1" "orr x1, xzr, #0x1" ref=0x0 call=false os_linux.go:903
 0x4ada8 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x4998 <runtime.printstring>" ref=0x4f740 call=true os_linux.go:903
 0x4adac 4 "LDR" "MOVD 208(RSP), R0" "ldr x0, [sp,#208]" ref=0x0 call=false os_linux.go:903
 0x4adb0 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x43b0 <runtime.printuint>" ref=0x4f160 call=true os_linux.go:903
-0x4adb4 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <go:string.*+0x424>" ref=0xa4db4 call=false os_linux.go:903
+0x4adb4 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <type:*+0x14000>" ref=0xa4000 call=false os_linux.go:903
 0x4adb8 4 "ADD" "ADD $2459, R0, R0" "add x0, x0, #0x99b" ref=0x0 call=false os_linux.go:903
 0x4adbc 4 "ORR" "ORR $1, ZR, R1" "orr x1, xzr, #0x1" ref=0x0 call=false os_linux.go:903
 0x4adc0 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x4980 <runtime.printstring>" ref=0x4f740 call=true os_linux.go:903
 0x4adc4 4 "LDR" "MOVD 200(RSP), R0" "ldr x0, [sp,#200]" ref=0x0 call=false os_linux.go:903
 0x4adc8 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x4398 <runtime.printuint>" ref=0x4f160 call=true os_linux.go:903
-0x4adcc 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <go:string.*+0x43c>" ref=0xa4dcc call=false os_linux.go:903
+0x4adcc 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <type:*+0x14000>" ref=0xa4000 call=false os_linux.go:903
 0x4add0 4 "ADD" "ADD $2459, R0, R0" "add x0, x0, #0x99b" ref=0x0 call=false os_linux.go:903
 0x4add4 4 "ORR" "ORR $1, ZR, R1" "orr x1, xzr, #0x1" ref=0x0 call=false os_linux.go:903
 0x4add8 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x4968 <runtime.printstring>" ref=0x4f740 call=true os_linux.go:903
 0x4addc 4 "LDR" "MOVD 192(RSP), R0" "ldr x0, [sp,#192]" ref=0x0 call=false os_linux.go:903
 0x4ade0 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x4380 <runtime.printuint>" ref=0x4f160 call=true os_linux.go:903
-0x4ade4 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <go:string.*+0x454>" ref=0xa4de4 call=false os_linux.go:903
+0x4ade4 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <type:*+0x14000>" ref=0xa4000 call=false os_linux.go:903
 0x4ade8 4 "ADD" "ADD $2459, R0, R0" "add x0, x0, #0x99b" ref=0x0 call=false os_linux.go:903
 0x4adec 4 "ORR" "ORR $1, ZR, R1" "orr x1, xzr, #0x1" ref=0x0 call=false os_linux.go:903
 0x4adf0 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x4950 <runtime.printstring>" ref=0x4f740 call=true os_linux.go:903
 0x4adf4 4 "LDR" "MOVD 184(RSP), R0" "ldr x0, [sp,#184]" ref=0x0 call=false os_linux.go:903
 0x4adf8 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x4368 <runtime.printuint>" ref=0x4f160 call=true os_linux.go:903
-0x4adfc 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <go:string.*+0x46c>" ref=0xa4dfc call=false os_linux.go:903
+0x4adfc 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <type:*+0x14000>" ref=0xa4000 call=false os_linux.go:903
 0x4ae00 4 "ADD" "ADD $2505, R0, R0" "add x0, x0, #0x9c9" ref=0x0 call=false os_linux.go:903
 0x4ae04 4 "ORR" "ORR $2, ZR, R1" "orr x1, xzr, #0x2" ref=0x0 call=false os_linux.go:903
 0x4ae08 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x4938 <runtime.printstring>" ref=0x4f740 call=true os_linux.go:903
@@ -727,59 +767,62 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x4ae14 4 "STR" "MOVD R0, 232(RSP)" "str x0, [sp,#232]" ref=0x0 call=false os_linux.go:904
 0x4ae18 4 "STR" "MOVD R1, 224(RSP)" "str x1, [sp,#224]" ref=0x0 call=false os_linux.go:904
 0x4ae1c 4 "BL" "CALL runtime.printlock(SB)" "bl .+0x3ed4 <runtime.printlock>" ref=0x4ecf0 call=true os_linux.go:904
-0x4ae20 4 "ADRP" "ADRP 376832(PC), R0" "adrp x0, .+0x5c000 <go:string.*+0x2490>" ref=0xa6e20 call=false os_linux.go:904
+0x4ae20 4 "ADRP" "ADRP 376832(PC), R0" "adrp x0, .+0x5c000 <go:string.*+0x1670>" ref=0xa6000 call=false os_linux.go:904
 0x4ae24 4 "ADD" "ADD $1813, R0, R0" "add x0, x0, #0x715" ref=0x0 call=false os_linux.go:904
 0x4ae28 4 "MOV" "MOVD $17, R1" "mov x1, #0x11" ref=0x0 call=false os_linux.go:904
 0x4ae2c 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x4914 <runtime.printstring>" ref=0x4f740 call=true os_linux.go:904
 0x4ae30 4 "LDR" "MOVD 96(RSP), R0" "ldr x0, [sp,#96]" ref=0x0 call=false os_linux.go:904
 0x4ae34 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x432c <runtime.printuint>" ref=0x4f160 call=true os_linux.go:904
-0x4ae38 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <go:string.*+0x4a8>" ref=0xa4e38 call=false os_linux.go:904
+0x4ae38 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <type:*+0x14000>" ref=0xa4000 call=false os_linux.go:904
 0x4ae3c 4 "ADD" "ADD $2708, R0, R0" "add x0, x0, #0xa94" ref=0x0 call=false os_linux.go:904
 0x4ae40 4 "ORR" "ORR $4, ZR, R1" "orr x1, xzr, #0x4" ref=0x0 call=false os_linux.go:904
 0x4ae44 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x48fc <runtime.printstring>" ref=0x4f740 call=true os_linux.go:904
 0x4ae48 4 "LDR" "MOVD 88(RSP), R0" "ldr x0, [sp,#88]" ref=0x0 call=false os_linux.go:904
 0x4ae4c 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x4314 <runtime.printuint>" ref=0x4f160 call=true os_linux.go:904
-0x4ae50 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <go:string.*+0x4c0>" ref=0xa4e50 call=false os_linux.go:904
+0x4ae50 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <type:*+0x14000>" ref=0xa4000 call=false os_linux.go:904
 0x4ae54 4 "ADD" "ADD $3503, R0, R0" "add x0, x0, #0xdaf" ref=0x0 call=false os_linux.go:904
 0x4ae58 4 "ORR" "ORR $7, ZR, R1" "orr x1, xzr, #0x7" ref=0x0 call=false os_linux.go:904
 0x4ae5c 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x48e4 <runtime.printstring>" ref=0x4f740 call=true os_linux.go:904
 0x4ae60 4 "LDR" "MOVD 104(RSP), R0" "ldr x0, [sp,#104]" ref=0x0 call=false os_linux.go:904
 0x4ae64 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x42fc <runtime.printuint>" ref=0x4f160 call=true os_linux.go:904
-0x4ae68 4 "ADRP" "ADRP 372736(PC), R0" "adrp x0, .+0x5b000 <go:string.*+0x14d8>" ref=0xa5e68 call=false os_linux.go:904
+0x4ae68 4 "ADRP" "ADRP 372736(PC), R0" "adrp x0, .+0x5b000 <go:string.*+0x670>" ref=0xa5000 call=false os_linux.go:904
 0x4ae6c 4 "ADD" "ADD $2513, R0, R0" "add x0, x0, #0x9d1" ref=0x0 call=false os_linux.go:904
 0x4ae70 4 "ORR" "ORR $12, ZR, R1" "orr x1, xzr, #0xc" ref=0x0 call=false os_linux.go:904
 0x4ae74 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x48cc <runtime.printstring>" ref=0x4f740 call=true os_linux.go:904
 0x4ae78 4 "LDR" "MOVD 232(RSP), R0" "ldr x0, [sp,#232]" ref=0x0 call=false os_linux.go:904
 0x4ae7c 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x42e4 <runtime.printuint>" ref=0x4f160 call=true os_linux.go:904
-0x4ae80 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <go:string.*+0x4f0>" ref=0xa4e80 call=false os_linux.go:904
+0x4ae80 4 "ADRP" "ADRP 368640(PC), R0" "adrp x0, .+0x5a000 <type:*+0x14000>" ref=0xa4000 call=false os_linux.go:904
 0x4ae84 4 "ADD" "ADD $2708, R0, R0" "add x0, x0, #0xa94" ref=0x0 call=false os_linux.go:904
 0x4ae88 4 "ORR" "ORR $4, ZR, R1" "orr x1, xzr, #0x4" ref=0x0 call=false os_linux.go:904
 0x4ae8c 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x48b4 <runtime.printstring>" ref=0x4f740 call=true os_linux.go:904
 0x4ae90 4 "LDR" "MOVD 224(RSP), R0" "ldr x0, [sp,#224]" ref=0x0 call=false os_linux.go:904
 0x4ae94 4 "BL" "CALL runtime.printuint(SB)" "bl .+0x42cc <runtime.printuint>" ref=0x4f160 call=true os_linux.go:904
-0x4ae98 4 "ADRP" "ADRP 372736(PC), R0" "adrp x0, .+0x5b000 <go:string.*+0x1508>" ref=0xa5e98 call=false os_linux.go:904
+0x4ae98 4 "ADRP" "ADRP 372736(PC), R0" "adrp x0, .+0x5b000 <go:string.*+0x670>" ref=0xa5000 call=false os_linux.go:904
 0x4ae9c 4 "ADD" "ADD $1254, R0, R0" "add x0, x0, #0x4e6" ref=0x0 call=false os_linux.go:904
 0x4aea0 4 "MOV" "MOVD $10, R1" "mov x1, #0xa" ref=0x0 call=false os_linux.go:904
 0x4aea4 4 "BL" "CALL runtime.printstring(SB)" "bl .+0x489c <runtime.printstring>" ref=0x4f740 call=true os_linux.go:904
 0x4aea8 4 "BL" "CALL runtime.printunlock(SB)" "bl .+0x3ec8 <runtime.printunlock>" ref=0x4ed70 call=true os_linux.go:904
-0x4aeac 4 "ADRP" "ADRP 401408(PC), R0" "adrp x0, .+0x62000 <go:itab.internal/runtime/cgroup.stringError,error+0x4>" ref=0xaceac call=false os_linux.go:905
+0x4aeac 4 "ADRP" "ADRP 401408(PC), R0" "adrp x0, .+0x62000 <go:string.*+0x7670>" ref=0xac000 call=false os_linux.go:905
 0x4aeb0 4 "ADD" "ADD $309, R0, R0" "add x0, x0, #0x135" ref=0x0 call=false os_linux.go:905
 0x4aeb4 4 "MOV" "MOVD $68, R1" "mov x1, #0x44" ref=0x0 call=false os_linux.go:905
 0x4aeb8 4 "BL" "CALL runtime.fatal(SB)" "bl .+0x1438 <runtime.fatal>" ref=0x4c2f0 call=true os_linux.go:905
 0x4aebc 4 "LDR" "MOVD 240(RSP), R0" "ldr x0, [sp,#240]" ref=0x0 call=false os_linux.go:908
 0x4aec0 4 "LDR" "MOVD 48(R0), R0" "ldr x0, [x0,#48]" ref=0x0 call=false os_linux.go:908
 0x4aec4 4 "LDRSB" "MOVB (R0), R27" "ldrsb x27, [x0]" ref=0x0 call=false os_linux.go:908
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x4aec8 4 "ADD" "ADD $1317, R0, R0" "add x0, x0, #0x525" ref=0x0 call=false types.go:131
 0x4aecc 4 "STLRB" "STLRB ZR, (R0)" "stlrb wzr, [x0]" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/os_linux.go
 0x4aed0 4 "LDP" "LDP -8(RSP), (R29, R30)" "ldp x29, x30, [sp,#-8]" ref=0x0 call=false os_linux.go:909
 0x4aed4 4 "ADD" "ADD $256, RSP, RSP" "add sp, sp, #0x100" ref=0x0 call=false os_linux.go:909
 0x4aed8 4 "RET" "RET" "ret" ref=0x0 call=false os_linux.go:909
 0x4aedc 4 "LDP" "LDP -8(RSP), (R29, R30)" "ldp x29, x30, [sp,#-8]" ref=0x0 call=false os_linux.go:893
 0x4aee0 4 "ADD" "ADD $256, RSP, RSP" "add sp, sp, #0x100" ref=0x0 call=false os_linux.go:893
 0x4aee4 4 "RET" "RET" "ret" ref=0x0 call=false os_linux.go:893
-0x4aee8 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false os_linux.go:893
-0x4aeec 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false os_linux.go:893
+0x4aee8 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false os_linux.go:893
+0x4aeec 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false os_linux.go:893
 == runtime.runSafePointFn 0x536e0 256 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x536e0 4 "LDR" "MOVD 16(R28), R16" "ldr x16, [x28,#16]" ref=0x0 call=false proc.go:2232
 0x536e4 4 "CMP" "CMP R16, RSP" "cmp sp, x16" ref=0x0 call=false proc.go:2232
 0x536e8 4 "B" "BLS 56(PC)" "b.ls .+0xe0 <runtime.runSafePointFn+0xe8>" ref=0x537c8 call=false proc.go:2232
@@ -791,12 +834,12 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x53700 4 "LDRSB" "MOVB (R0), R27" "ldrsb x27, [x0]" ref=0x0 call=false proc.go:2237
 0x53704 4 "MOV" "MOVD $13664, R1" "mov x1, #0x3560" ref=0x0 call=false proc.go:2237
 0x53708 4 "ADD" "ADD R1, R0, R1" "add x1, x0, x1" ref=0x0 call=false proc.go:2237
-0x5370c 4 "ADRP" "ADRP 1089536(PC), R27" "adrp x27, .+0x10a000 <runtime.mheap_+0x18c6c>" ref=0x15d70c call=false proc.go:2237
+0x5370c 4 "ADRP" "ADRP 1089536(PC), R27" "adrp x27, .+0x10a000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false proc.go:2237
 0x53710 4 "LDRB" "MOVBU 2636(R27), R2" "ldrb w2, [x27,#2636]" ref=0x0 call=false proc.go:2237
 0x53714 4 "TBZ" "TBZ $0, R2, 7(PC)" "tbz w2, #0, .+0x1c <runtime.runSafePointFn+0x50>" ref=0x53730 call=false proc.go:2237
 0x53718 4 "ORR" "ORR $1, ZR, R2" "orr x2, xzr, #0x1" ref=0x0 call=false proc.go:2237
 0x5371c 4 "SXTW" "SXTW R2, R27" "sxtw x27, w2" ref=0x0 call=false proc.go:2237
-0x53720 4 "" "BYTE 0x3ffcfb88" ".byte 0x3ffcfb88" ref=0x0 call=false proc.go:2237
+0x53720 4 "" "BYTE 0x3f, 0xfc, 0xfb, 0x88" ".byte 0x3f, 0xfc, 0xfb, 0x88" ref=0x0 call=false proc.go:2237
 0x53724 4 "CMP" "CMPW R2, R27" "cmp w27, w2" ref=0x0 call=false proc.go:2237
 0x53728 4 "CSET" "CSET EQ, R3" "cset x3, eq" ref=0x0 call=false proc.go:2237
 0x5372c 4 "B" "JMP 8(PC)" "b .+0x20 <runtime.runSafePointFn+0x6c>" ref=0x5374c call=false proc.go:2237
@@ -808,30 +851,36 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x53744 4 "CBNZ" "CBNZ R27, -4(PC)" "cbnz x27, .+0xfffffffffffffff0 <runtime.runSafePointFn+0x54>" ref=0x53734 call=false proc.go:2237
 0x53748 4 "CSET" "CSET EQ, R3" "cset x3, eq" ref=0x0 call=false proc.go:2237
 0x5374c 4 "TBZ" "TBZ $0, R3, 28(PC)" "tbz w3, #0, .+0x70 <runtime.runSafePointFn+0xdc>" ref=0x537bc call=false proc.go:2237
-0x53750 4 "ADRP" "ADRP 942080(PC), R27" "adrp x27, .+0xe6000 <runtime.sched+0x490>" ref=0x139750 call=false proc.go:2240
+0x53750 4 "ADRP" "ADRP 942080(PC), R27" "adrp x27, .+0xe6000 <runtime.trace+0x700>" ref=0x139000 call=false proc.go:2240
 0x53754 4 "LDR" "MOVD 1000(R27), R26" "ldr x26, [x27,#1000]" ref=0x0 call=false proc.go:2240
 0x53758 4 "LDR" "MOVD (R26), R1" "ldr x1, [x26]" ref=0x0 call=false proc.go:2240
 0x5375c 4 "BLR" "CALL (R1)" "blr x1" ref=0x0 call=true proc.go:2240
 0x53760 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:2241
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x53764 4 "NOP" "NOOP" "nop " ref=0x0 call=false lock_spinbit.go:152
-0x53768 4 "ADRP" "ADRP 942080(PC), R0" "adrp x0, .+0xe6000 <runtime.sched+0x4a8>" ref=0x139768 call=false lockrank_off.go:24
+@ /usr/local/go/src/runtime/lockrank_off.go
+0x53768 4 "ADRP" "ADRP 942080(PC), R0" "adrp x0, .+0xe6000 <runtime.trace+0x700>" ref=0x139000 call=false lockrank_off.go:24
 0x5376c 4 "ADD" "ADD $736, R0, R0" "add x0, x0, #0x2e0" ref=0x0 call=false lockrank_off.go:24
 0x53770 4 "BL" "CALL runtime.lock2(SB)" "bl .+0xfffffffffffd0dd0 <runtime.lock2>" ref=0x24540 call=true lockrank_off.go:24
-0x53774 4 "ADRP" "ADRP 942080(PC), R27" "adrp x27, .+0xe6000 <runtime.sched+0x4b4>" ref=0x139774 call=false proc.go:2242
+@ /usr/local/go/src/runtime/proc.go
+0x53774 4 "ADRP" "ADRP 942080(PC), R27" "adrp x27, .+0xe6000 <runtime.trace+0x700>" ref=0x139000 call=false proc.go:2242
 0x53778 4 "LDRSW" "MOVW 1008(R27), R1" "ldrsw x1, [x27,#1008]" ref=0x0 call=false proc.go:2242
 0x5377c 4 "SUB" "SUB $1, R1, R2" "sub x2, x1, #0x1" ref=0x0 call=false proc.go:2242
-0x53780 4 "ADRP" "ADRP 942080(PC), R27" "adrp x27, .+0xe6000 <runtime.sched+0x4c0>" ref=0x139780 call=false proc.go:2242
+0x53780 4 "ADRP" "ADRP 942080(PC), R27" "adrp x27, .+0xe6000 <runtime.trace+0x700>" ref=0x139000 call=false proc.go:2242
 0x53784 4 "STR" "MOVW R2, 1008(R27)" "str w2, [x27,#1008]" ref=0x0 call=false proc.go:2242
 0x53788 4 "CMP" "CMPW $1, R1" "cmp w1, #0x1" ref=0x0 call=false proc.go:2243
 0x5378c 4 "B" "BNE 4(PC)" "b.ne .+0x10 <runtime.runSafePointFn+0xbc>" ref=0x5379c call=false proc.go:2243
-0x53790 4 "ADRP" "ADRP 942080(PC), R0" "adrp x0, .+0xe6000 <runtime.sched+0x4d0>" ref=0x139790 call=false proc.go:2244
+0x53790 4 "ADRP" "ADRP 942080(PC), R0" "adrp x0, .+0xe6000 <runtime.trace+0x700>" ref=0x139000 call=false proc.go:2244
 0x53794 4 "ADD" "ADD $1016, R0, R0" "add x0, x0, #0x3f8" ref=0x0 call=false proc.go:2244
 0x53798 4 "BL" "CALL runtime.notewakeup(SB)" "bl .+0xfffffffffffd07d8 <runtime.notewakeup>" ref=0x23f70 call=true proc.go:2244
 0x5379c 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:2246
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x537a0 4 "NOP" "NOOP" "nop " ref=0x0 call=false lock_spinbit.go:261
-0x537a4 4 "ADRP" "ADRP 942080(PC), R0" "adrp x0, .+0xe6000 <runtime.sched+0x4e4>" ref=0x1397a4 call=false lockrank_off.go:35
+@ /usr/local/go/src/runtime/lockrank_off.go
+0x537a4 4 "ADRP" "ADRP 942080(PC), R0" "adrp x0, .+0xe6000 <runtime.trace+0x700>" ref=0x139000 call=false lockrank_off.go:35
 0x537a8 4 "ADD" "ADD $736, R0, R0" "add x0, x0, #0x2e0" ref=0x0 call=false lockrank_off.go:35
 0x537ac 4 "BL" "CALL runtime.unlock2(SB)" "bl .+0xfffffffffffd1264 <runtime.unlock2>" ref=0x24a10 call=true lockrank_off.go:35
+@ /usr/local/go/src/runtime/proc.go
 0x537b0 4 "LDUR" "MOVD -8(RSP), R29" "ldur x29, [sp,#-8]" ref=0x0 call=false proc.go:2247
 0x537b4 4 "LDR" "MOVD.P 32(RSP), R30" "ldr x30, [sp],#32" ref=0x0 call=false proc.go:2247
 0x537b8 4 "RET" "RET" "ret" ref=0x0 call=false proc.go:2247
@@ -841,10 +890,11 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x537c8 4 "MOV" "MOVD R30, R3" "mov x3, x30" ref=0x0 call=false proc.go:2232
 0x537cc 4 "BL" "CALL runtime.morestack_noctxt.abi0(SB)" "bl .+0x2c964 <runtime.morestack_noctxt.abi0>" ref=0x80130 call=true proc.go:2232
 0x537d0 4 "B" "JMP runtime.runSafePointFn(SB)" "b .+0xffffffffffffff10 <runtime.runSafePointFn>" ref=0x536e0 call=false proc.go:2232
-0x537d4 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:2232
-0x537d8 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:2232
-0x537dc 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:2232
+0x537d4 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:2232
+0x537d8 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:2232
+0x537dc 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:2232
 == runtime.runqput 0x5f010 272 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x5f010 4 "LDR" "MOVD 16(R28), R16" "ldr x16, [x28,#16]" ref=0x0 call=false proc.go:7478
 0x5f014 4 "CMP" "CMP R16, RSP" "cmp sp, x16" ref=0x0 call=false proc.go:7478
 0x5f018 4 "B" "BLS 57(PC)" "b.ls .+0xe4 <runtime.runqput+0xec>" ref=0x5f0fc call=false proc.go:7478
@@ -874,7 +924,9 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f078 4 "AND" "AND $255, R3, R4" "and x4, x3, #0xff" ref=0x0 call=false proc.go:7511
 0x5f07c 4 "ADD" "ADD $404, R0, R0" "add x0, x0, #0x194" ref=0x0 call=false proc.go:7512
 0x5f080 4 "ADD" "ADD $1, R3, R3" "add x3, x3, #0x1" ref=0x0 call=false proc.go:7512
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f084 4 "STR" "MOVD R1, (R2)(R4<<3)" "str x1, [x2,x4,lsl #3]" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x5f088 4 "STLR" "STLRW R3, (R0)" "stlr w3, [x0]" ref=0x0 call=false proc.go:7512
 0x5f08c 4 "LDUR" "MOVD -8(RSP), R29" "ldur x29, [sp,#-8]" ref=0x0 call=false proc.go:7513
 0x5f090 4 "LDR" "MOVD.P 48(RSP), R30" "ldr x30, [sp],#48" ref=0x0 call=false proc.go:7513
@@ -883,11 +935,12 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f09c 4 "LDR" "MOVD 2456(R0), R4" "ldr x4, [x0,#2456]" ref=0x0 call=false proc.go:7496
 0x5f0a0 4 "ADD" "ADD $2456, R0, R5" "add x5, x0, #0x998" ref=0x0 call=false proc.go:7496
 0x5f0a4 4 "MOV" "MOVD R1, R6" "mov x6, x1" ref=0x0 call=false proc.go:7497
-0x5f0a8 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x18608>" ref=0x15d0a8 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/runtime2.go
+0x5f0a8 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false runtime2.go:252
 0x5f0ac 4 "LDRB" "MOVBU 2636(R27), R7" "ldrb w7, [x27,#2636]" ref=0x0 call=false runtime2.go:252
 0x5f0b0 4 "TBZ" "TBZ $0, R7, 6(PC)" "tbz w7, #0, .+0x18 <runtime.runqput+0xb8>" ref=0x5f0c8 call=false runtime2.go:252
 0x5f0b4 4 "MOV" "MOVD R4, R27" "mov x27, x4" ref=0x0 call=false runtime2.go:252
-0x5f0b8 4 "" "BYTE 0xa1fcfbc8" ".byte 0xa1fcfbc8" ref=0x0 call=false runtime2.go:252
+0x5f0b8 4 "" "BYTE 0xa1, 0xfc, 0xfb, 0xc8" ".byte 0xa1, 0xfc, 0xfb, 0xc8" ref=0x0 call=false runtime2.go:252
 0x5f0bc 4 "CMP" "CMP R4, R27" "cmp x27, x4" ref=0x0 call=false runtime2.go:252
 0x5f0c0 4 "CSET" "CSET EQ, R7" "cset x7, eq" ref=0x0 call=false runtime2.go:252
 0x5f0c4 4 "B" "JMP 7(PC)" "b .+0x1c <runtime.runqput+0xd0>" ref=0x5f0e0 call=false runtime2.go:252
@@ -897,6 +950,7 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f0d4 4 "STLXR" "STLXR R1, (R5), R27" "stlxr w27, x1, [x5]" ref=0x0 call=false runtime2.go:252
 0x5f0d8 4 "CBNZ" "CBNZ R27, -4(PC)" "cbnz x27, .+0xfffffffffffffff0 <runtime.runqput+0xb8>" ref=0x5f0c8 call=false runtime2.go:252
 0x5f0dc 4 "CSET" "CSET EQ, R7" "cset x7, eq" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x5f0e0 4 "TBZ" "TBZ $0, R7, -18(PC)" "tbz w7, #0, .+0xffffffffffffffb8 <runtime.runqput+0x88>" ref=0x5f098 call=false proc.go:7497
 0x5f0e4 4 "CBZ" "CBZ R4, 3(PC)" "cbz x4, .+0xc <runtime.runqput+0xe0>" ref=0x5f0f0 call=false proc.go:7500
 0x5f0e8 4 "MOV" "MOVD R4, R1" "mov x1, x4" ref=0x0 call=false proc.go:7507
@@ -911,9 +965,10 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f10c 4 "LDP" "LDP 8(RSP), (R0, R1)" "ldp x0, x1, [sp,#8]" ref=0x0 call=false proc.go:7478
 0x5f110 4 "LDRB" "MOVBU 24(RSP), R2" "ldrb w2, [sp,#24]" ref=0x0 call=false proc.go:7478
 0x5f114 4 "B" "JMP runtime.runqput(SB)" "b .+0xfffffffffffffefc <runtime.runqput>" ref=0x5f010 call=false proc.go:7478
-0x5f118 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:7478
-0x5f11c 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:7478
+0x5f118 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:7478
+0x5f11c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:7478
 == runtime.runqputslow 0x5f120 496 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x5f120 4 "LDR" "MOVD 16(R28), R16" "ldr x16, [x28,#16]" ref=0x0 call=false proc.go:7524
 0x5f124 4 "SUB" "SUB $960, RSP, R17" "sub x17, sp, #0x3c0" ref=0x0 call=false proc.go:7524
 0x5f128 4 "CMP" "CMP R16, R17" "cmp x17, x16" ref=0x0 call=false proc.go:7524
@@ -951,11 +1006,11 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f1a8 4 "LDRSB" "MOVB (R0), R27" "ldrsb x27, [x0]" ref=0x0 call=false proc.go:7536
 0x5f1ac 4 "ADD" "ADD $400, R0, R3" "add x3, x0, #0x190" ref=0x0 call=false proc.go:7536
 0x5f1b0 4 "ADD" "ADD $128, R2, R4" "add x4, x2, #0x80" ref=0x0 call=false proc.go:7536
-0x5f1b4 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x18714>" ref=0x15d1b4 call=false proc.go:7536
+0x5f1b4 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false proc.go:7536
 0x5f1b8 4 "LDRB" "MOVBU 2636(R27), R5" "ldrb w5, [x27,#2636]" ref=0x0 call=false proc.go:7536
 0x5f1bc 4 "TBZ" "TBZ $0, R5, 6(PC)" "tbz w5, #0, .+0x18 <runtime.runqputslow+0xb4>" ref=0x5f1d4 call=false proc.go:7536
 0x5f1c0 4 "SXTW" "SXTW R2, R27" "sxtw x27, w2" ref=0x0 call=false proc.go:7536
-0x5f1c4 4 "" "BYTE 0x64fcfb88" ".byte 0x64fcfb88" ref=0x0 call=false proc.go:7536
+0x5f1c4 4 "" "BYTE 0x64, 0xfc, 0xfb, 0x88" ".byte 0x64, 0xfc, 0xfb, 0x88" ref=0x0 call=false proc.go:7536
 0x5f1c8 4 "CMP" "CMPW R2, R27" "cmp w27, w2" ref=0x0 call=false proc.go:7536
 0x5f1cc 4 "CSET" "CSET EQ, R5" "cset x5, eq" ref=0x0 call=false proc.go:7536
 0x5f1d0 4 "B" "JMP 7(PC)" "b .+0x1c <runtime.runqputslow+0xcc>" ref=0x5f1ec call=false proc.go:7536
@@ -979,7 +1034,9 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f218 4 "ADD" "ADD $1, R0, R0" "add x0, x0, #0x1" ref=0x0 call=false proc.go:7550
 0x5f21c 4 "MOV" "MOVW R0, R3" "mov w3, w0" ref=0x0 call=false proc.go:7550
 0x5f220 4 "LDR" "MOVD (R2)(R3<<3), R3" "ldr x3, [x2,x3,lsl #3]" ref=0x0 call=false proc.go:7550
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f224 4 "STR" "MOVD R3, 160(R1)" "str x3, [x1,#160]" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x5f228 4 "CMP" "CMPW $128, R0" "cmp w0, #0x80" ref=0x0 call=false proc.go:7549
 0x5f22c 4 "B" "BCC -8(PC)" "b.cc .+0xffffffffffffffe0 <runtime.runqputslow+0xec>" ref=0x5f20c call=false proc.go:7549
 0x5f230 4 "LDR" "MOVD 48(RSP), R1" "ldr x1, [sp,#48]" ref=0x0 call=false proc.go:7553
@@ -988,42 +1045,50 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f23c 4 "MOV" "MOVD $129, R1" "mov x1, #0x81" ref=0x0 call=false proc.go:7553
 0x5f240 4 "STR" "MOVW R1, 40(RSP)" "str w1, [sp,#40]" ref=0x0 call=false proc.go:7553
 0x5f244 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:7556
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x5f248 4 "NOP" "NOOP" "nop " ref=0x0 call=false lock_spinbit.go:152
-0x5f24c 4 "ADRP" "ADRP 892928(PC), R0" "adrp x0, .+0xda000 <runtime.trace+0x94c>" ref=0x13924c call=false lockrank_off.go:24
+@ /usr/local/go/src/runtime/lockrank_off.go
+0x5f24c 4 "ADRP" "ADRP 892928(PC), R0" "adrp x0, .+0xda000 <runtime.trace+0x700>" ref=0x139000 call=false lockrank_off.go:24
 0x5f250 4 "ADD" "ADD $736, R0, R0" "add x0, x0, #0x2e0" ref=0x0 call=false lockrank_off.go:24
 0x5f254 4 "BL" "CALL runtime.lock2(SB)" "bl .+0xfffffffffffc52ec <runtime.lock2>" ref=0x24540 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/proc.go
 0x5f258 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:7557
 0x5f25c 4 "LDRSW" "MOVW 40(RSP), R1" "ldrsw x1, [sp,#40]" ref=0x0 call=false proc.go:7275
 0x5f260 4 "LDP" "LDP 24(RSP), (R2, R3)" "ldp x2, x3, [sp,#24]" ref=0x0 call=false proc.go:7275
 0x5f264 4 "CBZ" "CBZ R3, 17(PC)" "cbz x3, .+0x44 <runtime.runqputslow+0x188>" ref=0x5f2a8 call=false proc.go:7787
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f268 4 "MOV" "MOVD R3, R4" "mov x4, x3" ref=0x0 call=false runtime2.go:245
+@ /usr/local/go/src/runtime/proc.go
 0x5f26c 4 "STR" "MOVD ZR, 160(R3)" "str xzr, [x3,#160]" ref=0x0 call=false proc.go:7790
-0x5f270 4 "ADRP" "ADRP 892928(PC), R27" "adrp x27, .+0xda000 <runtime.trace+0x970>" ref=0x139270 call=false proc.go:7791
+0x5f270 4 "ADRP" "ADRP 892928(PC), R27" "adrp x27, .+0xda000 <runtime.trace+0x700>" ref=0x139000 call=false proc.go:7791
 0x5f274 4 "LDR" "MOVD 840(R27), R3" "ldr x3, [x27,#840]" ref=0x0 call=false proc.go:7791
 0x5f278 4 "CBZ" "CBZ R3, 3(PC)" "cbz x3, .+0xc <runtime.runqputslow+0x164>" ref=0x5f284 call=false proc.go:7791
 0x5f27c 4 "STR" "MOVD R2, 160(R3)" "str x2, [x3,#160]" ref=0x0 call=false proc.go:7792
 0x5f280 4 "B" "JMP 3(PC)" "b .+0xc <runtime.runqputslow+0x16c>" ref=0x5f28c call=false proc.go:7792
-0x5f284 4 "ADRP" "ADRP 892928(PC), R27" "adrp x27, .+0xda000 <runtime.trace+0x984>" ref=0x139284 call=false proc.go:7794
+0x5f284 4 "ADRP" "ADRP 892928(PC), R27" "adrp x27, .+0xda000 <runtime.trace+0x700>" ref=0x139000 call=false proc.go:7794
 0x5f288 4 "STR" "MOVD R2, 832(R27)" "str x2, [x27,#832]" ref=0x0 call=false proc.go:7794
-0x5f28c 4 "ADRP" "ADRP 892928(PC), R27" "adrp x27, .+0xda000 <runtime.trace+0x98c>" ref=0x13928c call=false proc.go:7796
+0x5f28c 4 "ADRP" "ADRP 892928(PC), R27" "adrp x27, .+0xda000 <runtime.trace+0x700>" ref=0x139000 call=false proc.go:7796
 0x5f290 4 "STR" "MOVD R4, 840(R27)" "str x4, [x27,#840]" ref=0x0 call=false proc.go:7796
-0x5f294 4 "ADRP" "ADRP 892928(PC), R27" "adrp x27, .+0xda000 <runtime.trace+0x994>" ref=0x139294 call=false proc.go:7797
+0x5f294 4 "ADRP" "ADRP 892928(PC), R27" "adrp x27, .+0xda000 <runtime.trace+0x700>" ref=0x139000 call=false proc.go:7797
 0x5f298 4 "LDRSW" "MOVW 848(R27), R2" "ldrsw x2, [x27,#848]" ref=0x0 call=false proc.go:7797
 0x5f29c 4 "ADD" "ADD R1, R2, R1" "add x1, x2, x1" ref=0x0 call=false proc.go:7797
-0x5f2a0 4 "ADRP" "ADRP 892928(PC), R27" "adrp x27, .+0xda000 <runtime.trace+0x9a0>" ref=0x1392a0 call=false proc.go:7797
+0x5f2a0 4 "ADRP" "ADRP 892928(PC), R27" "adrp x27, .+0xda000 <runtime.trace+0x700>" ref=0x139000 call=false proc.go:7797
 0x5f2a4 4 "STR" "MOVW R1, 848(R27)" "str w1, [x27,#848]" ref=0x0 call=false proc.go:7797
 0x5f2a8 4 "STP" "STP (ZR, ZR), 24(RSP)" "stp xzr, xzr, [sp,#24]" ref=0x0 call=false proc.go:7276
 0x5f2ac 4 "STR" "MOVW ZR, 40(RSP)" "str wzr, [sp,#40]" ref=0x0 call=false proc.go:7276
 0x5f2b0 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:7558
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x5f2b4 4 "NOP" "NOOP" "nop " ref=0x0 call=false lock_spinbit.go:261
-0x5f2b8 4 "ADRP" "ADRP 892928(PC), R0" "adrp x0, .+0xda000" ref=0x1392b8 call=false lockrank_off.go:35
+@ /usr/local/go/src/runtime/lockrank_off.go
+0x5f2b8 4 "ADRP" "ADRP 892928(PC), R0" "adrp x0, .+0xda000 <runtime.trace+0x700>" ref=0x139000 call=false lockrank_off.go:35
 0x5f2bc 4 "ADD" "ADD $736, R0, R0" "add x0, x0, #0x2e0" ref=0x0 call=false lockrank_off.go:35
 0x5f2c0 4 "BL" "CALL runtime.unlock2(SB)" "bl .+0xfffffffffffc5750 <runtime.unlock2>" ref=0x24a10 call=true lockrank_off.go:35
+@ /usr/local/go/src/runtime/proc.go
 0x5f2c4 4 "ORR" "ORR $1, ZR, R0" "orr x0, xzr, #0x1" ref=0x0 call=false proc.go:7559
 0x5f2c8 4 "LDP" "LDP -8(RSP), (R29, R30)" "ldp x29, x30, [sp,#-8]" ref=0x0 call=false proc.go:7559
 0x5f2cc 4 "ADD" "ADD $1088, RSP, RSP" "add sp, sp, #0x440" ref=0x0 call=false proc.go:7559
 0x5f2d0 4 "RET" "RET" "ret" ref=0x0 call=false proc.go:7559
-0x5f2d4 4 "ADRP" "ADRP 299008(PC), R0" "adrp x0, .+0x49000 <go:string.*+0x3944>" ref=0xa82d4 call=false proc.go:7531
+0x5f2d4 4 "ADRP" "ADRP 299008(PC), R0" "adrp x0, .+0x49000 <go:string.*+0x3670>" ref=0xa8000 call=false proc.go:7531
 0x5f2d8 4 "ADD" "ADD $2613, R0, R0" "add x0, x0, #0xa35" ref=0x0 call=false proc.go:7531
 0x5f2dc 4 "ORR" "ORR $30, ZR, R1" "orr x1, xzr, #0x1e" ref=0x0 call=false proc.go:7531
 0x5f2e0 4 "BL" "CALL runtime.throw(SB)" "bl .+0x1da40 <runtime.throw>" ref=0x7cd20 call=true proc.go:7531
@@ -1035,10 +1100,11 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f2f8 4 "LDP" "LDP 8(RSP), (R0, R1)" "ldp x0, x1, [sp,#8]" ref=0x0 call=false proc.go:7524
 0x5f2fc 4 "LDP" "LDPW 24(RSP), (R2, R3)" "ldp w2, w3, [sp,#24]" ref=0x0 call=false proc.go:7524
 0x5f300 4 "B" "JMP runtime.runqputslow(SB)" "b .+0xfffffffffffffe20 <runtime.runqputslow>" ref=0x5f120 call=false proc.go:7524
-0x5f304 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:7524
-0x5f308 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:7524
-0x5f30c 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:7524
+0x5f304 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:7524
+0x5f308 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:7524
+0x5f30c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:7524
 == runtime.runqputbatch 0x5f310 128 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x5f310 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:7565
 0x5f314 4 "LDR" "MOVD (R1), R2" "ldr x2, [x1]" ref=0x0 call=false proc.go:7759
 0x5f318 4 "CBZ" "CBZ R2, 6(PC)" "cbz x2, .+0x18 <runtime.runqputbatch+0x20>" ref=0x5f330 call=false proc.go:7566
@@ -1050,7 +1116,9 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f330 4 "RET" "RET" "ret" ref=0x0 call=false proc.go:7567
 0x5f334 4 "ADD" "ADD $408, R0, R5" "add x5, x0, #0x198" ref=0x0 call=false proc.go:7574
 0x5f338 4 "AND" "AND $255, R3, R6" "and x6, x3, #0xff" ref=0x0 call=false proc.go:7574
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f33c 4 "STR" "MOVD R4, (R5)(R6<<3)" "str x4, [x5,x6,lsl #3]" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x5f340 4 "ADD" "ADD $1, R3, R3" "add x3, x3, #0x1" ref=0x0 call=false proc.go:7575
 0x5f344 4 "LDR" "MOVD (R1), R4" "ldr x4, [x1]" ref=0x0 call=false proc.go:7759
 0x5f348 4 "CBZ" "CBZ R4, 15(PC)" "cbz x4, .+0x3c <runtime.runqputbatch+0x74>" ref=0x5f384 call=false proc.go:7572
@@ -1072,6 +1140,7 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f388 4 "STLR" "STLRW R3, (R0)" "stlr w3, [x0]" ref=0x0 call=false proc.go:7589
 0x5f38c 4 "RET" "RET" "ret" ref=0x0 call=false proc.go:7591
 == runtime.runqdrain 0x5f390 400 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x5f390 4 "STR" "MOVD.W R30, -48(RSP)" "str x30, [sp,#-48]!" ref=0x0 call=false proc.go:7623
 0x5f394 4 "STUR" "MOVD R29, -8(RSP)" "stur x29, [sp,#-8]" ref=0x0 call=false proc.go:7623
 0x5f398 4 "SUB" "SUB $8, RSP, R29" "sub x29, sp, #0x8" ref=0x0 call=false proc.go:7623
@@ -1080,11 +1149,12 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f3a4 4 "LDR" "MOVD 2456(R0), R3" "ldr x3, [x0,#2456]" ref=0x0 call=false proc.go:7624
 0x5f3a8 4 "CBZ" "CBZ R3, 34(PC)" "cbz x3, .+0x88 <runtime.runqdrain+0xa0>" ref=0x5f430 call=false proc.go:7625
 0x5f3ac 4 "ADD" "ADD $2456, R0, R4" "add x4, x0, #0x998" ref=0x0 call=false proc.go:7624
-0x5f3b0 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x18910>" ref=0x15d3b0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/runtime2.go
+0x5f3b0 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false runtime2.go:252
 0x5f3b4 4 "LDRB" "MOVBU 2636(R27), R5" "ldrb w5, [x27,#2636]" ref=0x0 call=false runtime2.go:252
 0x5f3b8 4 "TBZ" "TBZ $0, R5, 6(PC)" "tbz w5, #0, .+0x18 <runtime.runqdrain+0x40>" ref=0x5f3d0 call=false runtime2.go:252
 0x5f3bc 4 "MOV" "MOVD R3, R27" "mov x27, x3" ref=0x0 call=false runtime2.go:252
-0x5f3c0 4 "" "BYTE 0x9ffcfbc8" ".byte 0x9ffcfbc8" ref=0x0 call=false runtime2.go:252
+0x5f3c0 4 "" "BYTE 0x9f, 0xfc, 0xfb, 0xc8" ".byte 0x9f, 0xfc, 0xfb, 0xc8" ref=0x0 call=false runtime2.go:252
 0x5f3c4 4 "CMP" "CMP R3, R27" "cmp x27, x3" ref=0x0 call=false runtime2.go:252
 0x5f3c8 4 "CSET" "CSET EQ, R5" "cset x5, eq" ref=0x0 call=false runtime2.go:252
 0x5f3cc 4 "B" "JMP 7(PC)" "b .+0x1c <runtime.runqdrain+0x58>" ref=0x5f3e8 call=false runtime2.go:252
@@ -1094,21 +1164,30 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f3dc 4 "STLXR" "STLXR ZR, (R4), R27" "stlxr w27, xzr, [x4]" ref=0x0 call=false runtime2.go:252
 0x5f3e0 4 "CBNZ" "CBNZ R27, -4(PC)" "cbnz x27, .+0xfffffffffffffff0 <runtime.runqdrain+0x40>" ref=0x5f3d0 call=false runtime2.go:252
 0x5f3e4 4 "CSET" "CSET EQ, R5" "cset x5, eq" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x5f3e8 4 "TBZ" "TBZ $0, R5, 18(PC)" "tbz w5, #0, .+0x48 <runtime.runqdrain+0xa0>" ref=0x5f430 call=false proc.go:7625
 0x5f3ec 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:7626
 0x5f3f0 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:7626
 0x5f3f4 4 "STR" "MOVD ZR, 160(R3)" "str xzr, [x3,#160]" ref=0x0 call=false proc.go:7774
 0x5f3f8 4 "LDR" "MOVD 24(RSP), R4" "ldr x4, [sp,#24]" ref=0x0 call=false proc.go:7775
 0x5f3fc 4 "CBZ" "CBZ R4, 4(PC)" "cbz x4, .+0x10 <runtime.runqdrain+0x7c>" ref=0x5f40c call=false proc.go:7775
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f400 4 "MOV" "MOVD R3, R5" "mov x5, x3" ref=0x0 call=false runtime2.go:248
 0x5f404 4 "STR" "MOVD R3, 160(R4)" "str x3, [x4,#160]" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x5f408 4 "B" "JMP 5(PC)" "b .+0x14 <runtime.runqdrain+0x8c>" ref=0x5f41c call=false proc.go:7776
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f40c 4 "MOV" "MOVD R3, R4" "mov x4, x3" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x5f410 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:7778
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f414 4 "STR" "MOVD R3, 16(RSP)" "str x3, [sp,#16]" ref=0x0 call=false runtime2.go:248
 0x5f418 4 "MOV" "MOVD R4, R5" "mov x5, x4" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x5f41c 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:7780
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f420 4 "STR" "MOVD R5, 24(RSP)" "str x5, [sp,#24]" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x5f424 4 "LDRSW" "MOVW 32(RSP), R3" "ldrsw x3, [sp,#32]" ref=0x0 call=false proc.go:7781
 0x5f428 4 "ADD" "ADD $1, R3, R3" "add x3, x3, #0x1" ref=0x0 call=false proc.go:7781
 0x5f42c 4 "STR" "MOVW R3, 32(RSP)" "str w3, [sp,#32]" ref=0x0 call=false proc.go:7781
@@ -1119,11 +1198,11 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f440 4 "CBZ" "CBZW R6, 20(PC)" "cbz w6, .+0x50 <runtime.runqdrain+0x100>" ref=0x5f490 call=false proc.go:7633
 0x5f444 4 "CMP" "CMPW $256, R6" "cmp w6, #0x100" ref=0x0 call=false proc.go:7636
 0x5f448 4 "B" "BHI -6(PC)" "b.hi .+0xffffffffffffffe8 <runtime.runqdrain+0xa0>" ref=0x5f430 call=false proc.go:7636
-0x5f44c 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x189ac>" ref=0x15d44c call=false proc.go:7640
+0x5f44c 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false proc.go:7640
 0x5f450 4 "LDRB" "MOVBU 2636(R27), R7" "ldrb w7, [x27,#2636]" ref=0x0 call=false proc.go:7640
 0x5f454 4 "TBZ" "TBZ $0, R7, 6(PC)" "tbz w7, #0, .+0x18 <runtime.runqdrain+0xdc>" ref=0x5f46c call=false proc.go:7640
 0x5f458 4 "SXTW" "SXTW R4, R27" "sxtw x27, w4" ref=0x0 call=false proc.go:7640
-0x5f45c 4 "" "BYTE 0x65fcfb88" ".byte 0x65fcfb88" ref=0x0 call=false proc.go:7640
+0x5f45c 4 "" "BYTE 0x65, 0xfc, 0xfb, 0x88" ".byte 0x65, 0xfc, 0xfb, 0x88" ref=0x0 call=false proc.go:7640
 0x5f460 4 "CMP" "CMPW R4, R27" "cmp w27, w4" ref=0x0 call=false proc.go:7640
 0x5f464 4 "CSET" "CSET EQ, R7" "cset x7, eq" ref=0x0 call=false proc.go:7640
 0x5f468 4 "B" "JMP 7(PC)" "b .+0x1c <runtime.runqdrain+0xf4>" ref=0x5f484 call=false proc.go:7640
@@ -1142,7 +1221,9 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f49c 4 "ADD" "ADD $48, RSP, RSP" "add sp, sp, #0x30" ref=0x0 call=false proc.go:7634
 0x5f4a0 4 "RET" "RET" "ret" ref=0x0 call=false proc.go:7634
 0x5f4a4 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:7780
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f4a8 4 "STR" "MOVD R7, 24(RSP)" "str x7, [sp,#24]" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x5f4ac 4 "LDRSW" "MOVW 32(RSP), R3" "ldrsw x3, [sp,#32]" ref=0x0 call=false proc.go:7781
 0x5f4b0 4 "ADD" "ADD $1, R3, R3" "add x3, x3, #0x1" ref=0x0 call=false proc.go:7781
 0x5f4b4 4 "STR" "MOVW R3, 32(RSP)" "str w3, [sp,#32]" ref=0x0 call=false proc.go:7781
@@ -1157,22 +1238,27 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f4d8 4 "STR" "MOVD ZR, 160(R3)" "str xzr, [x3,#160]" ref=0x0 call=false proc.go:7774
 0x5f4dc 4 "LDR" "MOVD 24(RSP), R5" "ldr x5, [sp,#24]" ref=0x0 call=false proc.go:7775
 0x5f4e0 4 "CBZ" "CBZ R5, 4(PC)" "cbz x5, .+0x10 <runtime.runqdrain+0x160>" ref=0x5f4f0 call=false proc.go:7775
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f4e4 4 "MOV" "MOVD R3, R7" "mov x7, x3" ref=0x0 call=false runtime2.go:248
 0x5f4e8 4 "STR" "MOVD R3, 160(R5)" "str x3, [x5,#160]" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x5f4ec 4 "B" "JMP -18(PC)" "b .+0xffffffffffffffb8 <runtime.runqdrain+0x114>" ref=0x5f4a4 call=false proc.go:7776
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f4f0 4 "MOV" "MOVD R3, R5" "mov x5, x3" ref=0x0 call=false runtime2.go:248
 0x5f4f4 4 "STR" "MOVD R3, 16(RSP)" "str x3, [sp,#16]" ref=0x0 call=false runtime2.go:248
 0x5f4f8 4 "MOV" "MOVD R5, R7" "mov x7, x5" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x5f4fc 4 "B" "JMP -22(PC)" "b .+0xffffffffffffffa8 <runtime.runqdrain+0x114>" ref=0x5f4a4 call=false proc.go:7778
 0x5f500 4 "LDP" "LDP 16(RSP), (R0, R1)" "ldp x0, x1, [sp,#16]" ref=0x0 call=false proc.go:7655
 0x5f504 4 "LDRSW" "MOVW 32(RSP), R2" "ldrsw x2, [sp,#32]" ref=0x0 call=false proc.go:7655
 0x5f508 4 "ADD" "ADD $40, RSP, R29" "add x29, sp, #0x28" ref=0x0 call=false proc.go:7655
 0x5f50c 4 "ADD" "ADD $48, RSP, RSP" "add sp, sp, #0x30" ref=0x0 call=false proc.go:7655
 0x5f510 4 "RET" "RET" "ret" ref=0x0 call=false proc.go:7655
-0x5f514 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:7655
-0x5f518 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:7655
-0x5f51c 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:7655
+0x5f514 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:7655
+0x5f518 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:7655
+0x5f51c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:7655
 == runtime.runqgrab 0x5f520 480 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x5f520 4 "LDR" "MOVD 16(R28), R16" "ldr x16, [x28,#16]" ref=0x0 call=false proc.go:7662
 0x5f524 4 "CMP" "CMP R16, RSP" "cmp sp, x16" ref=0x0 call=false proc.go:7662
 0x5f528 4 "B" "BLS 107(PC)" "b.ls .+0x1ac <runtime.runqgrab+0x1b4>" ref=0x5f6d4 call=false proc.go:7662
@@ -1204,9 +1290,13 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f590 4 "STR" "MOVD R4, 16(RSP)" "str x4, [sp,#16]" ref=0x0 call=false proc.go:7671
 0x5f594 4 "LDR" "MOVD 184(R5), R5" "ldr x5, [x5,#184]" ref=0x0 call=false proc.go:7674
 0x5f598 4 "CBZ" "CBZ R5, 7(PC)" "cbz x5, .+0x1c <runtime.runqgrab+0x94>" ref=0x5f5b4 call=false proc.go:7674
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x5f59c 4 "ADD" "ADD $144, R5, R5" "add x5, x5, #0x90" ref=0x0 call=false types.go:194
+@ /usr/local/go/src/runtime/proc.go
 0x5f5a0 4 "NOP" "NOOP" "nop " ref=0x0 call=false proc.go:1208
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x5f5a4 4 "LDAR" "LDARW (R5), R5" "ldar w5, [x5]" ref=0x0 call=false types.go:194
+@ /usr/local/go/src/runtime/proc.go
 0x5f5a8 4 "AND" "AND $-4097, R5, R5" "and x5, x5, #0xffffffffffffefff" ref=0x0 call=false proc.go:7674
 0x5f5ac 4 "CMP" "CMPW $3, R5" "cmp w5, #0x3" ref=0x0 call=false proc.go:7674
 0x5f5b0 4 "B" "BEQ 9(PC)" "b.eq .+0x24 <runtime.runqgrab+0xb4>" ref=0x5f5d4 call=false proc.go:7674
@@ -1217,13 +1307,16 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f5c4 4 "LDR" "MOVD 48(RSP), R1" "ldr x1, [sp,#48]" ref=0x0 call=false proc.go:7719
 0x5f5c8 4 "LDR" "MOVWU 56(RSP), R2" "ldr w2, [sp,#56]" ref=0x0 call=false proc.go:7719
 0x5f5cc 4 "LDRB" "MOVBU 60(RSP), R3" "ldrb w3, [sp,#60]" ref=0x0 call=false proc.go:7669
+@ /usr/local/go/src/runtime/runtime2.go
 0x5f5d0 4 "LDR" "MOVD 16(RSP), R4" "ldr x4, [sp,#16]" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x5f5d4 4 "ADD" "ADD $2456, R0, R5" "add x5, x0, #0x998" ref=0x0 call=false proc.go:7705
-0x5f5d8 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x18b38>" ref=0x15d5d8 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/runtime2.go
+0x5f5d8 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false runtime2.go:252
 0x5f5dc 4 "LDRB" "MOVBU 2636(R27), R6" "ldrb w6, [x27,#2636]" ref=0x0 call=false runtime2.go:252
 0x5f5e0 4 "TBZ" "TBZ $0, R6, 6(PC)" "tbz w6, #0, .+0x18 <runtime.runqgrab+0xd8>" ref=0x5f5f8 call=false runtime2.go:252
 0x5f5e4 4 "MOV" "MOVD R4, R27" "mov x27, x4" ref=0x0 call=false runtime2.go:252
-0x5f5e8 4 "" "BYTE 0xbffcfbc8" ".byte 0xbffcfbc8" ref=0x0 call=false runtime2.go:252
+0x5f5e8 4 "" "BYTE 0xbf, 0xfc, 0xfb, 0xc8" ".byte 0xbf, 0xfc, 0xfb, 0xc8" ref=0x0 call=false runtime2.go:252
 0x5f5ec 4 "CMP" "CMP R4, R27" "cmp x27, x4" ref=0x0 call=false runtime2.go:252
 0x5f5f0 4 "CSET" "CSET EQ, R6" "cset x6, eq" ref=0x0 call=false runtime2.go:252
 0x5f5f4 4 "B" "JMP 7(PC)" "b .+0x1c <runtime.runqgrab+0xf0>" ref=0x5f610 call=false runtime2.go:252
@@ -1233,6 +1326,7 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f604 4 "STLXR" "STLXR ZR, (R5), R27" "stlxr w27, xzr, [x5]" ref=0x0 call=false runtime2.go:252
 0x5f608 4 "CBNZ" "CBNZ R27, -4(PC)" "cbnz x27, .+0xfffffffffffffff0 <runtime.runqgrab+0xd8>" ref=0x5f5f8 call=false runtime2.go:252
 0x5f60c 4 "CSET" "CSET EQ, R6" "cset x6, eq" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x5f610 4 "TBZ" "TBZ $0, R6, -50(PC)" "tbz w6, #0, .+0xffffffffffffff38 <runtime.runqgrab+0x28>" ref=0x5f548 call=false proc.go:7705
 0x5f614 4 "B" "JMP 33(PC)" "b .+0x84 <runtime.runqgrab+0x178>" ref=0x5f698 call=false proc.go:7705
 0x5f618 4 "CMP" "CMPW $128, R6" "cmp w6, #0x80" ref=0x0 call=false proc.go:7714
@@ -1251,11 +1345,11 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f64c 4 "CMP" "CMPW R6, R7" "cmp w7, w6" ref=0x0 call=false proc.go:7717
 0x5f650 4 "B" "BCC -10(PC)" "b.cc .+0xffffffffffffffd8 <runtime.runqgrab+0x108>" ref=0x5f628 call=false proc.go:7717
 0x5f654 4 "ADD" "ADD R5, R6, R7" "add x7, x6, x5" ref=0x0 call=false proc.go:7721
-0x5f658 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x18bb8>" ref=0x15d658 call=false proc.go:7721
+0x5f658 4 "ADRP" "ADRP 1040384(PC), R27" "adrp x27, .+0xfe000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false proc.go:7721
 0x5f65c 4 "LDRB" "MOVBU 2636(R27), R8" "ldrb w8, [x27,#2636]" ref=0x0 call=false proc.go:7721
 0x5f660 4 "TBZ" "TBZ $0, R8, 6(PC)" "tbz w8, #0, .+0x18 <runtime.runqgrab+0x158>" ref=0x5f678 call=false proc.go:7721
 0x5f664 4 "SXTW" "SXTW R5, R27" "sxtw x27, w5" ref=0x0 call=false proc.go:7721
-0x5f668 4 "" "BYTE 0x87fcfb88" ".byte 0x87fcfb88" ref=0x0 call=false proc.go:7721
+0x5f668 4 "" "BYTE 0x87, 0xfc, 0xfb, 0x88" ".byte 0x87, 0xfc, 0xfb, 0x88" ref=0x0 call=false proc.go:7721
 0x5f66c 4 "CMP" "CMPW R5, R27" "cmp w27, w5" ref=0x0 call=false proc.go:7721
 0x5f670 4 "CSET" "CSET EQ, R8" "cset x8, eq" ref=0x0 call=false proc.go:7721
 0x5f674 4 "B" "JMP 7(PC)" "b .+0x1c <runtime.runqgrab+0x170>" ref=0x5f690 call=false proc.go:7721
@@ -1291,9 +1385,10 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f6ec 4 "LDR" "MOVWU 24(RSP), R2" "ldr w2, [sp,#24]" ref=0x0 call=false proc.go:7662
 0x5f6f0 4 "LDRB" "MOVBU 28(RSP), R3" "ldrb w3, [sp,#28]" ref=0x0 call=false proc.go:7662
 0x5f6f4 4 "B" "JMP runtime.runqgrab(SB)" "b .+0xfffffffffffffe2c <runtime.runqgrab>" ref=0x5f520 call=false proc.go:7662
-0x5f6f8 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:7662
-0x5f6fc 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:7662
+0x5f6f8 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:7662
+0x5f6fc 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:7662
 == runtime.runqsteal 0x5f700 240 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x5f700 4 "LDR" "MOVD 16(R28), R16" "ldr x16, [x28,#16]" ref=0x0 call=false proc.go:7730
 0x5f704 4 "CMP" "CMP R16, RSP" "cmp sp, x16" ref=0x0 call=false proc.go:7730
 0x5f708 4 "B" "BLS 50(PC)" "b.ls .+0xc8 <runtime.runqsteal+0xd0>" ref=0x5f7d0 call=false proc.go:7730
@@ -1341,7 +1436,7 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f7b0 4 "LDUR" "MOVD -8(RSP), R29" "ldur x29, [sp,#-8]" ref=0x0 call=false proc.go:7734
 0x5f7b4 4 "LDR" "MOVD.P 64(RSP), R30" "ldr x30, [sp],#64" ref=0x0 call=false proc.go:7734
 0x5f7b8 4 "RET" "RET" "ret" ref=0x0 call=false proc.go:7734
-0x5f7bc 4 "ADRP" "ADRP 294912(PC), R0" "adrp x0, .+0x48000 <go:string.*+0x2e2c>" ref=0xa77bc call=false proc.go:7743
+0x5f7bc 4 "ADRP" "ADRP 294912(PC), R0" "adrp x0, .+0x48000 <go:string.*+0x2670>" ref=0xa7000 call=false proc.go:7743
 0x5f7c0 4 "ADD" "ADD $2313, R0, R0" "add x0, x0, #0x909" ref=0x0 call=false proc.go:7743
 0x5f7c4 4 "ORR" "ORR $24, ZR, R1" "orr x1, xzr, #0x18" ref=0x0 call=false proc.go:7743
 0x5f7c8 4 "BL" "CALL runtime.throw(SB)" "bl .+0x1d558 <runtime.throw>" ref=0x7cd20 call=true proc.go:7743
@@ -1353,8 +1448,9 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x5f7e0 4 "LDP" "LDP 8(RSP), (R0, R1)" "ldp x0, x1, [sp,#8]" ref=0x0 call=false proc.go:7730
 0x5f7e4 4 "LDRB" "MOVBU 24(RSP), R2" "ldrb w2, [sp,#24]" ref=0x0 call=false proc.go:7730
 0x5f7e8 4 "B" "JMP runtime.runqsteal(SB)" "b .+0xffffffffffffff18 <runtime.runqsteal>" ref=0x5f700 call=false proc.go:7730
-0x5f7ec 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false proc.go:7730
+0x5f7ec 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false proc.go:7730
 == runtime.memmove 0x824c0 624 /usr/local/go/src/runtime/memmove_arm64.s
+@ /usr/local/go/src/runtime/memmove_arm64.s
 0x824c0 4 "CBZ" "CBZ R2, 37(PC)" "cbz x2, .+0x94 <runtime.memmove+0x94>" ref=0x82554 call=false memmove_arm64.s:30
 0x824c4 4 "CMP" "CMP $16, R2" "cmp x2, #0x10" ref=0x0 call=false memmove_arm64.s:33
 0x824c8 4 "B" "BLE 12(PC)" "b.le .+0x30 <runtime.memmove+0x38>" ref=0x824f8 call=false memmove_arm64.s:34
@@ -1427,7 +1523,7 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x825d4 4 "MOV" "MOVD ZR, R8" "mov x8, xzr" ref=0x0 call=false memmove_arm64.s:127
 0x825d8 4 "CMP" "CMP $1024, R2" "cmp x2, #0x400" ref=0x0 call=false memmove_arm64.s:129
 0x825dc 4 "B" "BLT 9(PC)" "b.lt .+0x24 <runtime.memmove+0x140>" ref=0x82600 call=false memmove_arm64.s:130
-0x825e0 4 "ADRP" "ADRP 897024(PC), R27" "adrp x27, .+0xdb000 <runtime.mheap_+0x18b40>" ref=0x15d5e0 call=false memmove_arm64.s:132
+0x825e0 4 "ADRP" "ADRP 897024(PC), R27" "adrp x27, .+0xdb000 <runtime.mheap_+0x18560>" ref=0x15d000 call=false memmove_arm64.s:132
 0x825e4 4 "LDRB" "MOVBU 2637(R27), R6" "ldrb w6, [x27,#2637]" ref=0x0 call=false memmove_arm64.s:132
 0x825e8 4 "CBNZ" "CBNZ R6, 4(PC)" "cbnz x6, .+0x10 <runtime.memmove+0x138>" ref=0x825f8 call=false memmove_arm64.s:133
 0x825ec 4 "MOV" "MOVD R0, R7" "mov x7, x0" ref=0x0 call=false memmove_arm64.s:134
@@ -1509,9 +1605,10 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x8271c 4 "STP" "STP (R8, R9), 16(R0)" "stp x8, x9, [x0,#16]" ref=0x0 call=false memmove_arm64.s:236
 0x82720 4 "STP" "STP (R10, R11), (R0)" "stp x10, x11, [x0]" ref=0x0 call=false memmove_arm64.s:237
 0x82724 4 "RET" "RET" "ret" ref=0x0 call=false memmove_arm64.s:238
-0x82728 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false memmove_arm64.s:238
-0x8272c 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false memmove_arm64.s:238
+0x82728 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false memmove_arm64.s:238
+0x8272c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false memmove_arm64.s:238
 == main.sumInts 0x845f0 48 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x845f0 4 "STR" "MOVD R0, 8(RSP)" "str x0, [sp,#8]" ref=0x0 call=false main.go:19
 0x845f4 4 "MOV" "MOVD ZR, R2" "mov x2, xzr" ref=0x0 call=false main.go:21
 0x845f8 4 "MOV" "MOVD ZR, R3" "mov x3, xzr" ref=0x0 call=false main.go:21
@@ -1523,8 +1620,9 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x84610 4 "B" "BGT -4(PC)" "b.gt .+0xfffffffffffffff0 <main.sumInts+0x10>" ref=0x84600 call=false main.go:21
 0x84614 4 "MOV" "MOVD R3, R0" "mov x0, x3" ref=0x0 call=false main.go:24
 0x84618 4 "RET" "RET" "ret" ref=0x0 call=false main.go:24
-0x8461c 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false main.go:24
+0x8461c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false main.go:24
 == main.dot 0x84620 144 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x84620 4 "LDR" "MOVD 16(R28), R16" "ldr x16, [x28,#16]" ref=0x0 call=false main.go:28
 0x84624 4 "CMP" "CMP R16, RSP" "cmp sp, x16" ref=0x0 call=false main.go:28
 0x84628 4 "B" "BLS 23(PC)" "b.ls .+0x5c <main.dot+0x64>" ref=0x84684 call=false main.go:28
@@ -1559,9 +1657,10 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x8469c 4 "LDP" "LDP 24(RSP), (R2, R3)" "ldp x2, x3, [sp,#24]" ref=0x0 call=false main.go:28
 0x846a0 4 "LDP" "LDP 40(RSP), (R4, R5)" "ldp x4, x5, [sp,#40]" ref=0x0 call=false main.go:28
 0x846a4 4 "B" "JMP main.dot(SB)" "b .+0xffffffffffffff7c <main.dot>" ref=0x84620 call=false main.go:28
-0x846a8 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false main.go:28
-0x846ac 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false main.go:28
+0x846a8 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false main.go:28
+0x846ac 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false main.go:28
 == main.popcountAll 0x846b0 64 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x846b0 4 "STR" "MOVD R0, 8(RSP)" "str x0, [sp,#8]" ref=0x0 call=false main.go:37
 0x846b4 4 "MOV" "MOVD ZR, R2" "mov x2, xzr" ref=0x0 call=false main.go:39
 0x846b8 4 "MOV" "MOVD ZR, R3" "mov x3, xzr" ref=0x0 call=false main.go:39
@@ -1577,8 +1676,9 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x846e0 4 "B" "BGT -8(PC)" "b.gt .+0xffffffffffffffe0 <main.popcountAll+0x10>" ref=0x846c0 call=false main.go:39
 0x846e4 4 "MOV" "MOVD R3, R0" "mov x0, x3" ref=0x0 call=false main.go:42
 0x846e8 4 "RET" "RET" "ret" ref=0x0 call=false main.go:42
-0x846ec 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false main.go:42
+0x846ec 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false main.go:42
 == main.collatzSteps 0x846f0 64 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x846f0 4 "MOV" "MOVD ZR, R1" "mov x1, xzr" ref=0x0 call=false main.go:48
 0x846f4 4 "B" "JMP 3(PC)" "b .+0xc <main.collatzSteps+0x10>" ref=0x84700 call=false main.go:48
 0x846f8 4 "ADD" "ADD $1, R1, R1" "add x1, x1, #0x1" ref=0x0 call=false main.go:54
@@ -1594,8 +1694,9 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x84720 4 "B" "JMP -10(PC)" "b .+0xffffffffffffffd8 <main.collatzSteps+0x8>" ref=0x846f8 call=false main.go:52
 0x84724 4 "MOV" "MOVD R1, R0" "mov x0, x1" ref=0x0 call=false main.go:56
 0x84728 4 "RET" "RET" "ret" ref=0x0 call=false main.go:56
-0x8472c 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false main.go:56
+0x8472c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false main.go:56
 == main.mat4Mul 0x84730 272 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x84730 4 "LDR" "MOVD 16(R28), R16" "ldr x16, [x28,#16]" ref=0x0 call=false main.go:60
 0x84734 4 "SUB" "SUB $16, RSP, R17" "sub x17, sp, #0x10" ref=0x0 call=false main.go:60
 0x84738 4 "CMP" "CMP R16, R17" "cmp x17, x16" ref=0x0 call=false main.go:60
@@ -1663,8 +1764,9 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x84830 4 "BL" "CALL runtime.morestack_noctxt.abi0(SB)" "bl .+0xffffffffffffb900 <runtime.morestack_noctxt.abi0>" ref=0x80130 call=true main.go:60
 0x84834 4 "LDP" "LDP 136(RSP), (R0, R1)" "ldp x0, x1, [sp,#136]" ref=0x0 call=false main.go:60
 0x84838 4 "B" "JMP main.mat4Mul(SB)" "b .+0xfffffffffffffef8 <main.mat4Mul>" ref=0x84730 call=false main.go:60
-0x8483c 4 "" "BYTE 0x00000000" ".byte 0x00000000" ref=0x0 call=false main.go:60
+0x8483c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false main.go:60
 == main.normalize 0x84840 80 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x84840 4 "STR" "MOVD R0, 8(RSP)" "str x0, [sp,#8]" ref=0x0 call=false main.go:73
 0x84844 4 "MOV" "MOVD ZR, R2" "mov x2, xzr" ref=0x0 call=false main.go:75
 0x84848 4 "FMOV" "FMOVD ZR, F0" "fmov d0, xzr" ref=0x0 call=false main.go:75
@@ -1675,7 +1777,9 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x8485c 4 "CMP" "CMP R2, R1" "cmp x1, x2" ref=0x0 call=false main.go:75
 0x84860 4 "B" "BGT -4(PC)" "b.gt .+0xfffffffffffffff0 <main.normalize+0x10>" ref=0x84850 call=false main.go:75
 0x84864 4 "NOP" "NOOP" "nop " ref=0x0 call=false main.go:78
+@ /usr/local/go/src/math/sqrt.go
 0x84868 4 "FSQRT" "FSQRTD F0, F0" "fsqrt d0, d0" ref=0x0 call=false sqrt.go:94
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x8486c 4 "MOV" "MOVD ZR, R2" "mov x2, xzr" ref=0x0 call=false main.go:79
 0x84870 4 "B" "JMP 5(PC)" "b .+0x14 <main.normalize+0x44>" ref=0x84884 call=false main.go:79
 0x84874 4 "LDR" "FMOVD (R0)(R2<<3), F1" "ldr d1, [x0,x2,lsl #3]" ref=0x0 call=false main.go:80
@@ -1686,6 +1790,7 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x84888 4 "B" "BGT -5(PC)" "b.gt .+0xffffffffffffffec <main.normalize+0x34>" ref=0x84874 call=false main.go:79
 0x8488c 4 "RET" "RET" "ret" ref=0x0 call=false main.go:82
 == main.main 0x84890 528 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x84890 4 "LDR" "MOVD 16(R28), R16" "ldr x16, [x28,#16]" ref=0x0 call=false main.go:84
 0x84894 4 "SUB" "SUB $576, RSP, R17" "sub x17, sp, #0x240" ref=0x0 call=false main.go:84
 0x84898 4 "CMP" "CMP R16, R17" "cmp x17, x16" ref=0x0 call=false main.go:84
@@ -1709,13 +1814,13 @@ arch=arm64 funcs=1559 sha256=c6a6846c67198c7a198f1e8d50575acad2b7ae58934565aca37
 0x848e0 4 "ORR" "ORR $6, ZR, R3" "orr x3, xzr, #0x6" ref=0x0 call=false main.go:85
 0x848e4 4 "ADD" "ADD $680, RSP, R27" "add x27, sp, #0x2a8" ref=0x0 call=false main.go:85
 0x848e8 4 "STP" "STP (R2, R3), (R27)" "stp x2, x3, [x27]" ref=0x0 call=false main.go:85
-0x848ec 4 "ADRP" "ADRP 163840(PC), R27" "adrp x27, .+0x28000 <runtime.gcbits.*+0x1f4>" ref=0xac8ec call=false main.go:86
+0x848ec 4 "ADRP" "ADRP 163840(PC), R27" "adrp x27, .+0x28000 <go:string.*+0x7670>" ref=0xac000 call=false main.go:86
 0x848f0 4 "LDR" "FMOVD 2936(R27), F0" "ldr d0, [x27,#2936]" ref=0x0 call=false main.go:86
-0x848f4 4 "ADRP" "ADRP 163840(PC), R27" "adrp x27, .+0x28000 <runtime.gcbits.*+0x1fc>" ref=0xac8f4 call=false main.go:86
+0x848f4 4 "ADRP" "ADRP 163840(PC), R27" "adrp x27, .+0x28000 <go:string.*+0x7670>" ref=0xac000 call=false main.go:86
 0x848f8 4 "LDR" "FMOVD 2928(R27), F1" "ldr d1, [x27,#2928]" ref=0x0 call=false main.go:86
 0x848fc 4 "ADD" "ADD $600, RSP, R27" "add x27, sp, #0x258" ref=0x0 call=false main.go:86
 0x84900 4 "STP" "FSTPD (F0, F1), (R27)" "stp d0, d1, [x27]" ref=0x0 call=false main.go:86
-0x84904 4 "ADRP" "ADRP 163840(PC), R27" "adrp x27, .+0x28000 <runtime.gcbits.*+0x20c>" ref=0xac904 call=false main.go:86
+0x84904 4 "ADRP" "ADRP 163840(PC), R27" "adrp x27, .+0x28000 <go:string.*+0x7670>" ref=0xac000 call=false main.go:86
 0x84908 4 "LDR" "FMOVD 2944(R27), F0" "ldr d0, [x27,#2944]" ref=0x0 call=false main.go:86
 0x8490c 4 "ADD" "ADD $616, RSP, R27" "add x27, sp, #0x268" ref=0x0 call=false main.go:86
 0x84910 4 "STP" "FSTPD (F0, F1), (R27)" "stp d0, d1, [x27]" ref=0x0 call=false main.go:86

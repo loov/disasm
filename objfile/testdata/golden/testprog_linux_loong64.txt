@@ -1,8 +1,9 @@
-arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b23334f3f15b5727
+arch=loong64 funcs=1508 sha256=32b4f72abac1285fbfff6df342e20c694e636972013fcc4726ac50912bf9d84d
 == runtime.runGCProg 0x2ebd0 1104 /usr/local/go/src/runtime/mbitmap.go
+@ /usr/local/go/src/runtime/mbitmap.go
 0x2ebd0 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false mbitmap.go:1565
 0x2ebd4 4 "SLTU" "SGTU R3, R20" "sltu $t8, $t8, $sp" ref=0x0 call=false mbitmap.go:1565
-0x2ebd8 4 "BEQZ" "BEQ R20, 266(PC)" "beqz $t8, 1064" ref=0x0 call=false mbitmap.go:1565
+0x2ebd8 4 "BEQZ" "BEQ R20, 266(PC)" "beqz $t8, 1064 <runtime.runGCProg+0x430>" ref=0x2f000 call=false mbitmap.go:1565
 0x2ebdc 4 "ST.D" "MOVV R1, -8(R3)" "st.d $ra, $sp, -8" ref=0x0 call=false mbitmap.go:1565
 0x2ebe0 4 "ADDI.D" "ADDV $-8, R3" "addi.d $sp, $sp, -8" ref=0x0 call=false mbitmap.go:1565
 0x2ebe4 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false mbitmap.go:1565
@@ -22,18 +23,18 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2ec1c 4 "SRLI.D" "SRLV $8, R6" "srli.d $a2, $a2, 0x8" ref=0x0 call=false mbitmap.go:1580
 0x2ec20 4 "ADDI.D" "ADDV $1, R5" "addi.d $a1, $a1, 1" ref=0x0 call=false mbitmap.go:1056
 0x2ec24 4 "ORI" "MOVW $8, R9" "ori $a5, $zero, 0x8" ref=0x0 call=false mbitmap.go:1577
-0x2ec28 4 "BGEU" "BGEU R8, R9, -6(PC)" "bgeu $a4, $a5, -24" ref=0x0 call=false mbitmap.go:1577
+0x2ec28 4 "BGEU" "BGEU R8, R9, -6(PC)" "bgeu $a4, $a5, -24 <runtime.runGCProg+0x40>" ref=0x2ec10 call=false mbitmap.go:1577
 0x2ec2c 4 "LD.BU" "MOVBU 0(R4), R10" "ld.bu $a6, $a0, 0" ref=0x0 call=false mbitmap.go:1584
 0x2ec30 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mbitmap.go:1585
 0x2ec34 4 "ANDI" "AND $127, R10, R11" "andi $a7, $a6, 0x7f" ref=0x0 call=false mbitmap.go:1586
 0x2ec38 4 "ADDI.D" "ADDV $1, R4, R12" "addi.d $t0, $a0, 1" ref=0x0 call=false mbitmap.go:1056
 0x2ec3c 4 "ANDI" "AND $128, R10, R13" "andi $t1, $a6, 0x80" ref=0x0 call=false mbitmap.go:1587
-0x2ec40 4 "BNEZ" "BNE R13, 5(PC)" "bnez $t1, 20" ref=0x0 call=false mbitmap.go:1587
-0x2ec44 4 "BEQZ" "BEQ R11, 86(PC)" "beqz $a7, 344" ref=0x0 call=false mbitmap.go:1589
+0x2ec40 4 "BNEZ" "BNE R13, 5(PC)" "bnez $t1, 20 <runtime.runGCProg+0x84>" ref=0x2ec54 call=false mbitmap.go:1587
+0x2ec44 4 "BEQZ" "BEQ R11, 86(PC)" "beqz $a7, 344 <runtime.runGCProg+0x1cc>" ref=0x2ed9c call=false mbitmap.go:1589
 0x2ec48 4 "SRLI.D" "SRLV $3, R11, R9" "srli.d $a5, $a7, 0x3" ref=0x0 call=false mbitmap.go:1593
 0x2ec4c 4 "OR" "MOVV R0, R11" "move $a7, $zero" ref=0x0 call=false mbitmap.go:1594
 0x2ec50 4 "B" "JMP 222(PC)" "b 888 <runtime.runGCProg+0x3f8>" ref=0x2efc8 call=false mbitmap.go:1594
-0x2ec54 4 "BNEZ" "BNE R11, 7(PC)" "bnez $a7, 28" ref=0x0 call=false mbitmap.go:1610
+0x2ec54 4 "BNEZ" "BNE R11, 7(PC)" "bnez $a7, 28 <runtime.runGCProg+0xa0>" ref=0x2ec70 call=false mbitmap.go:1610
 0x2ec58 4 "OR" "MOVV R0, R10" "move $a6, $zero" ref=0x0 call=false mbitmap.go:1610
 0x2ec5c 4 "OR" "MOVV R0, R11" "move $a7, $zero" ref=0x0 call=false mbitmap.go:1610
 0x2ec60 4 "B" "JMP 181(PC)" "b 724 <runtime.runGCProg+0x364>" ref=0x2ef34 call=false mbitmap.go:1610
@@ -54,10 +55,10 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2ec9c 4 "ADDI.D" "ADDV $1, R12" "addi.d $t0, $t0, 1" ref=0x0 call=false mbitmap.go:1056
 0x2eca0 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mbitmap.go:1625
 0x2eca4 4 "ANDI" "AND $128, R14" "andi $t2, $t2, 0x80" ref=0x0 call=false mbitmap.go:1627
-0x2eca8 4 "BNEZ" "BNE R14, -10(PC)" "bnez $t2, -40" ref=0x0 call=false mbitmap.go:1627
+0x2eca8 4 "BNEZ" "BNE R14, -10(PC)" "bnez $t2, -40 <runtime.runGCProg+0xb0>" ref=0x2ec80 call=false mbitmap.go:1627
 0x2ecac 4 "MUL.D" "MULV R10, R11, R10" "mul.d $a6, $a7, $a6" ref=0x0 call=false mbitmap.go:1631
 0x2ecb0 4 "ORI" "MOVW $57, R4" "ori $a0, $zero, 0x39" ref=0x0 call=false mbitmap.go:1642
-0x2ecb4 4 "BLTU" "BLTU R4, R11, 6(PC)" "bltu $a0, $a7, 24" ref=0x0 call=false mbitmap.go:1642
+0x2ecb4 4 "BLTU" "BLTU R4, R11, 6(PC)" "bltu $a0, $a7, 24 <runtime.runGCProg+0xfc>" ref=0x2eccc call=false mbitmap.go:1642
 0x2ecb8 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mbitmap.go:1648
 0x2ecbc 4 "ADDI.D" "ADDV $-1, R5, R13" "addi.d $t1, $a1, -1" ref=0x0 call=false mbitmap.go:1069
 0x2ecc0 4 "OR" "MOVV R8, R14" "move $t2, $a4" ref=0x0 call=false mbitmap.go:1577
@@ -70,7 +71,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2ecdc 4 "SUB.D" "SUBV R11, R5" "sub.d $a1, $a1, $a7" ref=0x0 call=false mbitmap.go:1045
 0x2ece0 4 "OR" "MOVV R5, R11" "move $a7, $a1" ref=0x0 call=false mbitmap.go:1045
 0x2ece4 4 "ANDI" "AND $7, R9" "andi $a5, $a5, 0x7" ref=0x0 call=false mbitmap.go:1726
-0x2ece8 4 "BEQZ" "BEQ R9, 12(PC)" "beqz $a5, 48" ref=0x0 call=false mbitmap.go:1726
+0x2ece8 4 "BEQZ" "BEQ R9, 12(PC)" "beqz $a5, 48 <runtime.runGCProg+0x148>" ref=0x2ed18 call=false mbitmap.go:1726
 0x2ecec 4 "LD.BU" "MOVBU 0(R5), R14" "ld.bu $t2, $a1, 0" ref=0x0 call=false mbitmap.go:1727
 0x2ecf0 4 "ORI" "MOVW $8, R15" "ori $t3, $zero, 0x8" ref=0x0 call=false mbitmap.go:1727
 0x2ecf4 4 "SUB.D" "SUBV R9, R15, R16" "sub.d $t4, $t3, $a5" ref=0x0 call=false mbitmap.go:1727
@@ -99,9 +100,9 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2ed50 4 "ADDI.D" "ADDV $-1, R9" "addi.d $a5, $a5, -1" ref=0x0 call=false mbitmap.go:1734
 0x2ed54 4 "ADDI.D" "ADDV $1, R5" "addi.d $a1, $a1, 1" ref=0x0 call=false mbitmap.go:1056
 0x2ed58 4 "ADDI.D" "ADDV $1, R13" "addi.d $t1, $t1, 1" ref=0x0 call=false mbitmap.go:1056
-0x2ed5c 4 "BNEZ" "BNE R9, -11(PC)" "bnez $a5, -44" ref=0x0 call=false mbitmap.go:1734
+0x2ed5c 4 "BNEZ" "BNE R9, -11(PC)" "bnez $a5, -44 <runtime.runGCProg+0x160>" ref=0x2ed30 call=false mbitmap.go:1734
 0x2ed60 4 "ANDI" "AND $7, R10, R9" "andi $a5, $a6, 0x7" ref=0x0 call=false mbitmap.go:1742
-0x2ed64 4 "BEQZ" "BEQ R9, 12(PC)" "beqz $a5, 48" ref=0x0 call=false mbitmap.go:1742
+0x2ed64 4 "BEQZ" "BEQ R9, 12(PC)" "beqz $a5, 48 <runtime.runGCProg+0x1c4>" ref=0x2ed94 call=false mbitmap.go:1742
 0x2ed68 4 "LD.BU" "MOVBU 0(R5), R5" "ld.bu $a1, $a1, 0" ref=0x0 call=false mbitmap.go:1743
 0x2ed6c 4 "ORI" "MOVW $1, R10" "ori $a6, $zero, 0x1" ref=0x0 call=false mbitmap.go:1743
 0x2ed70 4 "SLL.D" "SLLV R9, R10, R11" "sll.d $a7, $a6, $a5" ref=0x0 call=false mbitmap.go:1743
@@ -130,8 +131,8 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2edcc 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mbitmap.go:1652
 0x2edd0 4 "ADDI.D" "ADDV $8, R8" "addi.d $a4, $a4, 8" ref=0x0 call=false mbitmap.go:1653
 0x2edd4 4 "ADDI.D" "ADDV $-1, R13" "addi.d $t1, $t1, -1" ref=0x0 call=false mbitmap.go:1069
-0x2edd8 4 "BLTU" "BLTU R8, R11, -6(PC)" "bltu $a4, $a7, -24" ref=0x0 call=false mbitmap.go:1649
-0x2eddc 4 "BGEU" "BGEU R11, R8, 6(PC)" "bgeu $a7, $a4, 24" ref=0x0 call=false mbitmap.go:1660
+0x2edd8 4 "BLTU" "BLTU R8, R11, -6(PC)" "bltu $a4, $a7, -24 <runtime.runGCProg+0x1f0>" ref=0x2edc0 call=false mbitmap.go:1649
+0x2eddc 4 "BGEU" "BGEU R11, R8, 6(PC)" "bgeu $a7, $a4, 24 <runtime.runGCProg+0x224>" ref=0x2edf4 call=false mbitmap.go:1660
 0x2ede0 4 "SUB.D" "SUBV R11, R8, R13" "sub.d $t1, $a4, $a7" ref=0x0 call=false mbitmap.go:1661
 0x2ede4 4 "SRL.D" "SRLV R13, R6, R16" "srl.d $t4, $a2, $t1" ref=0x0 call=false mbitmap.go:1661
 0x2ede8 4 "SLTUI" "SGTU $64, R13" "sltui $t1, $t1, 64" ref=0x0 call=false mbitmap.go:1661
@@ -139,9 +140,9 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2edf0 4 "B" "JMP 2(PC)" "b 8 <runtime.runGCProg+0x228>" ref=0x2edf8 call=false mbitmap.go:1662
 0x2edf4 4 "OR" "MOVV R8, R11" "move $a7, $a4" ref=0x0 call=false mbitmap.go:1666
 0x2edf8 4 "XORI" "XOR $1, R11, R8" "xori $a4, $a7, 0x1" ref=0x0 call=false mbitmap.go:1666
-0x2edfc 4 "BNEZ" "BNE R8, 9(PC)" "bnez $a4, 36" ref=0x0 call=false mbitmap.go:1666
+0x2edfc 4 "BNEZ" "BNE R8, 9(PC)" "bnez $a4, 36 <runtime.runGCProg+0x250>" ref=0x2ee20 call=false mbitmap.go:1666
 0x2ee00 4 "XORI" "XOR $1, R6, R8" "xori $a4, $a2, 0x1" ref=0x0 call=false mbitmap.go:1673
-0x2ee04 4 "BNEZ" "BNE R8, 5(PC)" "bnez $a4, 20" ref=0x0 call=false mbitmap.go:1673
+0x2ee04 4 "BNEZ" "BNE R8, 5(PC)" "bnez $a4, 20 <runtime.runGCProg+0x248>" ref=0x2ee18 call=false mbitmap.go:1673
 0x2ee08 4 "ADDI.D" "MOVW $-1, R6" "addi.d $a2, $zero, -1" ref=0x0 call=false mbitmap.go:1673
 0x2ee0c 4 "LU52I.D" "LU52ID $31, R6" "lu52i.d $a2, $a2, 31" ref=0x0 call=false mbitmap.go:1673
 0x2ee10 4 "ORI" "MOVW $57, R8" "ori $a4, $zero, 0x39" ref=0x0 call=false mbitmap.go:1673
@@ -149,7 +150,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2ee18 4 "OR" "MOVV R10, R8" "move $a4, $a6" ref=0x0 call=false mbitmap.go:1673
 0x2ee1c 4 "B" "JMP 12(PC)" "b 48 <runtime.runGCProg+0x27c>" ref=0x2ee4c call=false mbitmap.go:1677
 0x2ee20 4 "ADD.D" "ADDV R11, R11, R8" "add.d $a4, $a7, $a7" ref=0x0 call=false mbitmap.go:1682
-0x2ee24 4 "BLTU" "BLTU R4, R8, 3(PC)" "bltu $a0, $a4, 12" ref=0x0 call=false mbitmap.go:1682
+0x2ee24 4 "BLTU" "BLTU R4, R8, 3(PC)" "bltu $a0, $a4, 12 <runtime.runGCProg+0x260>" ref=0x2ee30 call=false mbitmap.go:1682
 0x2ee28 4 "OR" "MOVV R11, R8" "move $a4, $a7" ref=0x0 call=false mbitmap.go:1666
 0x2ee2c 4 "B" "JMP 50(PC)" "b 200 <runtime.runGCProg+0x324>" ref=0x2eef4 call=false mbitmap.go:1682
 0x2ee30 4 "OR" "MOVV R11, R8" "move $a4, $a7" ref=0x0 call=false mbitmap.go:1700
@@ -159,7 +160,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2ee40 4 "SUB.D" "SUBV R8, R10" "sub.d $a6, $a6, $a4" ref=0x0 call=false mbitmap.go:1700
 0x2ee44 4 "OR" "MOVV R13, R14" "move $t2, $t1" ref=0x0 call=false mbitmap.go:1700
 0x2ee48 4 "OR" "MOVV R11, R15" "move $t3, $a7" ref=0x0 call=false mbitmap.go:1700
-0x2ee4c 4 "BLTU" "BLTU R10, R8, 16(PC)" "bltu $a6, $a4, 64" ref=0x0 call=false mbitmap.go:1700
+0x2ee4c 4 "BLTU" "BLTU R10, R8, 16(PC)" "bltu $a6, $a4, 64 <runtime.runGCProg+0x2bc>" ref=0x2ee8c call=false mbitmap.go:1700
 0x2ee50 4 "SLL.D" "SLLV R14, R6, R11" "sll.d $a7, $a2, $t2" ref=0x0 call=false mbitmap.go:1701
 0x2ee54 4 "SLTUI" "SGTU $64, R14, R13" "sltui $t1, $t2, 64" ref=0x0 call=false mbitmap.go:1701
 0x2ee58 4 "MASKEQZ" "MASKEQZ R13, R11" "maskeqz $a7, $a7, $t1" ref=0x0 call=false mbitmap.go:1701
@@ -173,9 +174,9 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2ee78 4 "SRLI.D" "SRLV $8, R11" "srli.d $a7, $a7, 0x8" ref=0x0 call=false mbitmap.go:1706
 0x2ee7c 4 "ADDI.D" "ADDV $-8, R13" "addi.d $t1, $t1, -8" ref=0x0 call=false mbitmap.go:1707
 0x2ee80 4 "ADDI.D" "ADDV $1, R5" "addi.d $a1, $a1, 1" ref=0x0 call=false mbitmap.go:1056
-0x2ee84 4 "BGEU" "BGEU R13, R9, -5(PC)" "bgeu $t1, $a5, -20" ref=0x0 call=false mbitmap.go:1703
+0x2ee84 4 "BGEU" "BGEU R13, R9, -5(PC)" "bgeu $t1, $a5, -20 <runtime.runGCProg+0x2a0>" ref=0x2ee70 call=false mbitmap.go:1703
 0x2ee88 4 "B" "JMP -18(PC)" "b -72 <runtime.runGCProg+0x270>" ref=0x2ee40 call=false mbitmap.go:1703
-0x2ee8c 4 "BEQZ" "BEQ R10, 13(PC)" "beqz $a6, 52" ref=0x0 call=false mbitmap.go:1712
+0x2ee8c 4 "BEQZ" "BEQ R10, 13(PC)" "beqz $a6, 52 <runtime.runGCProg+0x2f0>" ref=0x2eec0 call=false mbitmap.go:1712
 0x2ee90 4 "ORI" "MOVW $1, R8" "ori $a4, $zero, 0x1" ref=0x0 call=false mbitmap.go:1713
 0x2ee94 4 "SLL.D" "SLLV R10, R8, R9" "sll.d $a5, $a4, $a6" ref=0x0 call=false mbitmap.go:1713
 0x2ee98 4 "SLTUI" "SGTU $64, R10, R11" "sltui $a7, $a6, 64" ref=0x0 call=false mbitmap.go:1713
@@ -202,8 +203,8 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2eeec 4 "OR" "OR R16, R6" "or $a2, $a2, $t4" ref=0x0 call=false mbitmap.go:1685
 0x2eef0 4 "ADD.D" "ADDV R11, R11" "add.d $a7, $a7, $a7" ref=0x0 call=false mbitmap.go:1686
 0x2eef4 4 "ORI" "MOVW $64, R13" "ori $t1, $zero, 0x40" ref=0x0 call=false mbitmap.go:1684
-0x2eef8 4 "BGEU" "BGEU R13, R11, -6(PC)" "bgeu $t1, $a7, -24" ref=0x0 call=false mbitmap.go:1684
-0x2eefc 4 "BEQZ" "BEQ R8, 10(PC)" "beqz $a4, 40" ref=0x0 call=false mbitmap.go:1690
+0x2eef8 4 "BGEU" "BGEU R13, R11, -6(PC)" "bgeu $t1, $a7, -24 <runtime.runGCProg+0x310>" ref=0x2eee0 call=false mbitmap.go:1684
+0x2eefc 4 "BEQZ" "BEQ R8, 10(PC)" "beqz $a4, 40 <runtime.runGCProg+0x354>" ref=0x2ef24 call=false mbitmap.go:1690
 0x2ef00 4 "DIV.DU" "DIVVU R8, R4, R16" "div.du $t4, $a0, $a4" ref=0x0 call=false mbitmap.go:1690
 0x2ef04 4 "MUL.D" "MULV R8, R16, R11" "mul.d $a7, $t4, $a4" ref=0x0 call=false mbitmap.go:1690
 0x2ef08 4 "ORI" "MOVW $1, R8" "ori $a4, $zero, 0x1" ref=0x0 call=false mbitmap.go:1691
@@ -226,7 +227,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2ef4c 4 "ADDI.D" "ADDV $1, R12" "addi.d $t0, $t0, 1" ref=0x0 call=false mbitmap.go:1056
 0x2ef50 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mbitmap.go:1613
 0x2ef54 4 "ANDI" "AND $128, R13" "andi $t1, $t1, 0x80" ref=0x0 call=false mbitmap.go:1615
-0x2ef58 4 "BNEZ" "BNE R13, -10(PC)" "bnez $t1, -40" ref=0x0 call=false mbitmap.go:1615
+0x2ef58 4 "BNEZ" "BNE R13, -10(PC)" "bnez $t1, -40 <runtime.runGCProg+0x360>" ref=0x2ef30 call=false mbitmap.go:1615
 0x2ef5c 4 "OR" "MOVV R10, R11" "move $a7, $a6" ref=0x0 call=false mbitmap.go:1622
 0x2ef60 4 "B" "JMP -188(PC)" "b -752 <runtime.runGCProg+0xa0>" ref=0x2ec70 call=false mbitmap.go:1616
 0x2ef64 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mbitmap.go:1616
@@ -237,7 +238,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2ef78 4 "ADDI.D" "ADDV $-8, R7" "addi.d $a3, $a3, -8" ref=0x0 call=false mbitmap.go:1751
 0x2ef7c 4 "SRLI.D" "SRLV $8, R6" "srli.d $a2, $a2, 0x8" ref=0x0 call=false mbitmap.go:1754
 0x2ef80 4 "ADDI.D" "ADDV $1, R5" "addi.d $a1, $a1, 1" ref=0x0 call=false mbitmap.go:1056
-0x2ef84 4 "BNEZ" "BNE R7, -5(PC)" "bnez $a3, -20" ref=0x0 call=false mbitmap.go:1751
+0x2ef84 4 "BNEZ" "BNE R7, -5(PC)" "bnez $a3, -20 <runtime.runGCProg+0x3a0>" ref=0x2ef70 call=false mbitmap.go:1751
 0x2ef88 4 "LD.D" "MOVV 0(R3), R1" "ld.d $ra, $sp, 0" ref=0x0 call=false mbitmap.go:1756
 0x2ef8c 4 "ADDI.D" "ADDV $8, R3" "addi.d $sp, $sp, 8" ref=0x0 call=false mbitmap.go:1756
 0x2ef90 4 "JIRL" "RET" "ret" ref=0x0 call=false mbitmap.go:1756
@@ -254,9 +255,9 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2efbc 4 "ADDI.D" "ADDV $1, R11" "addi.d $a7, $a7, 1" ref=0x0 call=false mbitmap.go:1594
 0x2efc0 4 "ADDI.D" "ADDV $1, R12" "addi.d $t0, $t0, 1" ref=0x0 call=false mbitmap.go:1056
 0x2efc4 4 "ADDI.D" "ADDV $1, R5" "addi.d $a1, $a1, 1" ref=0x0 call=false mbitmap.go:1056
-0x2efc8 4 "BLTU" "BLTU R11, R9, -10(PC)" "bltu $a7, $a5, -40" ref=0x0 call=false mbitmap.go:1594
+0x2efc8 4 "BLTU" "BLTU R11, R9, -10(PC)" "bltu $a7, $a5, -40 <runtime.runGCProg+0x3d0>" ref=0x2efa0 call=false mbitmap.go:1594
 0x2efcc 4 "ANDI" "AND $7, R10, R9" "andi $a5, $a6, 0x7" ref=0x0 call=false mbitmap.go:1601
-0x2efd0 4 "BEQZ" "BEQ R9, 7(PC)" "beqz $a5, 28" ref=0x0 call=false mbitmap.go:1601
+0x2efd0 4 "BEQZ" "BEQ R9, 7(PC)" "beqz $a5, 28 <runtime.runGCProg+0x41c>" ref=0x2efec call=false mbitmap.go:1601
 0x2efd4 4 "LD.BU" "MOVBU 0(R12), R10" "ld.bu $a6, $t0, 0" ref=0x0 call=false mbitmap.go:1602
 0x2efd8 4 "SLL.D" "SLLV R8, R10" "sll.d $a6, $a6, $a4" ref=0x0 call=false mbitmap.go:1602
 0x2efdc 4 "OR" "OR R10, R6" "or $a2, $a2, $a6" ref=0x0 call=false mbitmap.go:1602
@@ -275,16 +276,18 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x2f010 4 "LD.D" "MOVV 8(R3), R4" "ld.d $a0, $sp, 8" ref=0x0 call=false mbitmap.go:1565
 0x2f014 4 "LD.D" "MOVV 16(R3), R5" "ld.d $a1, $sp, 16" ref=0x0 call=false mbitmap.go:1565
 0x2f018 4 "B" "JMP runtime.runGCProg(SB)" "b -1096 <runtime.runGCProg>" ref=0x2ebd0 call=false mbitmap.go:1565
-0x2f01c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x2f01c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == runtime.runCheckmark 0x30320 208 /usr/local/go/src/runtime/mcheckmark.go
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x30320 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false mcheckmark.go:126
 0x30324 4 "SLTU" "SGTU R3, R20" "sltu $t8, $t8, $sp" ref=0x0 call=false mcheckmark.go:126
-0x30328 4 "BEQZ" "BEQ R20, 45(PC)" "beqz $t8, 180" ref=0x0 call=false mcheckmark.go:126
+0x30328 4 "BEQZ" "BEQ R20, 45(PC)" "beqz $t8, 180 <runtime.runCheckmark+0xbc>" ref=0x303dc call=false mcheckmark.go:126
 0x3032c 4 "ST.D" "MOVV R1, -32(R3)" "st.d $ra, $sp, -32" ref=0x0 call=false mcheckmark.go:126
 0x30330 4 "ADDI.D" "ADDV $-32, R3" "addi.d $sp, $sp, -32" ref=0x0 call=false mcheckmark.go:126
 0x30334 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false mcheckmark.go:126
 0x30338 4 "ST.D" "MOVV R4, 40(R3)" "st.d $a0, $sp, 40" ref=0x0 call=false mcheckmark.go:144
 0x3033c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mcheckmark.go:134
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x30340 4 "ANDI" "NOOP" "nop" ref=0x0 call=false types.go:179
 0x30344 4 "OR" "MOVV R0, R4" "move $a0, $zero" ref=0x0 call=false types.go:131
 0x30348 4 "PCALAU12I" "PCALAU12I $281, R5" "pcalau12i $a1, 281" ref=0x0 call=false types.go:131
@@ -292,6 +295,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x30350 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false types.go:131
 0x30354 4 "ST.B" "MOVB R4, 0(R5)" "st.b $a0, $a1, 0" ref=0x0 call=false types.go:131
 0x30358 4 "DBAR" "DBAR" "dbar 0x18" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x3035c 4 "BL" "CALL runtime.startCheckmarks(SB)" "bl -1084 <runtime.startCheckmarks>" ref=0x2ff20 call=true mcheckmark.go:135
 0x30360 4 "BL" "CALL runtime.gcResetMarkState(SB)" "bl 24704 <runtime.gcResetMarkState>" ref=0x363e0 call=true mcheckmark.go:136
 0x30364 4 "LD.D" "MOVV 48(R22), R4" "ld.d $a0, $fp, 48" ref=0x0 call=false mcheckmark.go:137
@@ -314,6 +318,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x303a8 4 "BL" "CALL runtime.(*gcWork).dispose(SB)" "bl 84216 <runtime.(*gcWork).dispose>" ref=0x44ca0 call=true mcheckmark.go:141
 0x303ac 4 "BL" "CALL runtime.endCheckmarks(SB)" "bl -940 <runtime.endCheckmarks>" ref=0x30000 call=true mcheckmark.go:142
 0x303b0 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mcheckmark.go:143
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x303b4 4 "ANDI" "NOOP" "nop" ref=0x0 call=false types.go:179
 0x303b8 4 "ORI" "MOVW $1, R4" "ori $a0, $zero, 0x1" ref=0x0 call=false types.go:131
 0x303bc 4 "PCALAU12I" "PCALAU12I $281, R5" "pcalau12i $a1, 281" ref=0x0 call=false types.go:131
@@ -321,6 +326,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x303c4 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false types.go:131
 0x303c8 4 "ST.B" "MOVB R4, 0(R5)" "st.b $a0, $a1, 0" ref=0x0 call=false types.go:131
 0x303cc 4 "DBAR" "DBAR" "dbar 0x18" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x303d0 4 "LD.D" "MOVV 0(R3), R1" "ld.d $ra, $sp, 0" ref=0x0 call=false mcheckmark.go:144
 0x303d4 4 "ADDI.D" "ADDV $32, R3" "addi.d $sp, $sp, 32" ref=0x0 call=false mcheckmark.go:144
 0x303d8 4 "JIRL" "RET" "ret" ref=0x0 call=false mcheckmark.go:144
@@ -330,22 +336,26 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x303e8 4 "LD.D" "MOVV 8(R3), R4" "ld.d $a0, $sp, 8" ref=0x0 call=false mcheckmark.go:126
 0x303ec 4 "B" "JMP runtime.runCheckmark(SB)" "b -204 <runtime.runCheckmark>" ref=0x30320 call=false mcheckmark.go:126
 == runtime.runFinalizers 0x32100 1376 /usr/local/go/src/runtime/mfinal.go
+@ /usr/local/go/src/runtime/mfinal.go
 0x32100 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false mfinal.go:193
 0x32104 4 "ADDI.D" "ADDV $-456, R3, R24" "addi.d $s1, $sp, -456" ref=0x0 call=false mfinal.go:193
 0x32108 4 "SLTU" "SGTU R24, R20" "sltu $t8, $t8, $s1" ref=0x0 call=false mfinal.go:193
-0x3210c 4 "BEQZ" "BEQ R20, 336(PC)" "beqz $t8, 1344" ref=0x0 call=false mfinal.go:193
+0x3210c 4 "BEQZ" "BEQ R20, 336(PC)" "beqz $t8, 1344 <runtime.runFinalizers+0x54c>" ref=0x3264c call=false mfinal.go:193
 0x32110 4 "ST.D" "MOVV R1, -584(R3)" "st.d $ra, $sp, -584" ref=0x0 call=false mfinal.go:193
 0x32114 4 "ADDI.D" "ADDV $-584, R3" "addi.d $sp, $sp, -584" ref=0x0 call=false mfinal.go:193
 0x32118 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false mfinal.go:193
 0x3211c 4 "ST.D" "MOVV R22, 536(R3)" "st.d $fp, $sp, 536" ref=0x0 call=false mfinal.go:200
 0x32120 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mfinal.go:201
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x32124 4 "ANDI" "NOOP" "nop" ref=0x0 call=false lock_spinbit.go:161
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x32128 4 "PCALAU12I" "PCALAU12I $309, R4" "pcalau12i $a0, 309" ref=0x0 call=false lockrank_off.go:24
 0x3212c 4 "ADDI.D" "ADDV $1624, R4" "addi.d $a0, $a0, 1624" ref=0x0 call=false lockrank_off.go:24
 0x32130 4 "BL" "CALL runtime.lock2(SB)" "bl -46848 <runtime.lock2>" ref=0x26a30 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/mfinal.go
 0x32134 4 "PCALAU12I" "PCALAU12I $310, R30" "pcalau12i $s7, 310" ref=0x0 call=false mfinal.go:202
 0x32138 4 "LD.WU" "MOVWU -2048(R30), R5" "ld.wu $a1, $s7, -2048" ref=0x0 call=false mfinal.go:202
-0x3213c 4 "BNEZ" "BNE R5, 3(PC)" "bnez $a1, 12" ref=0x0 call=false mfinal.go:202
+0x3213c 4 "BNEZ" "BNE R5, 3(PC)" "bnez $a1, 12 <runtime.runFinalizers+0x48>" ref=0x32148 call=false mfinal.go:202
 0x32140 4 "LD.D" "MOVV 536(R3), R6" "ld.d $a2, $sp, 536" ref=0x0 call=false mfinal.go:202
 0x32144 4 "B" "JMP 7(PC)" "b 28 <runtime.runFinalizers+0x60>" ref=0x32160 call=false mfinal.go:202
 0x32148 4 "PCALAU12I" "PCALAU12I $277, R30" "pcalau12i $s7, 277" ref=0x0 call=false mfinal.go:202
@@ -357,7 +367,9 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x32160 4 "PCALAU12I" "PCALAU12I $277, R30" "pcalau12i $s7, 277" ref=0x0 call=false mfinal.go:202
 0x32164 4 "ST.D" "MOVV R6, 808(R30)" "st.d $a2, $s7, 808" ref=0x0 call=false mfinal.go:202
 0x32168 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mfinal.go:203
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x3216c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false lock_spinbit.go:270
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x32170 4 "PCALAU12I" "PCALAU12I $309, R4" "pcalau12i $a0, 309" ref=0x0 call=false lockrank_off.go:36
 0x32174 4 "ADDI.D" "ADDV $1624, R4" "addi.d $a0, $a0, 1624" ref=0x0 call=false lockrank_off.go:36
 0x32178 4 "BL" "CALL runtime.unlock2(SB)" "bl -45576 <runtime.unlock2>" ref=0x26f70 call=true lockrank_off.go:36
@@ -368,27 +380,34 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x3218c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false lockrank_off.go:36
 0x32190 4 "ST.D" "MOVV R5, 544(R3)" "st.d $a1, $sp, 544" ref=0x0 call=false lockrank_off.go:36
 0x32194 4 "ST.D" "MOVV R4, 64(R3)" "st.d $a0, $sp, 64" ref=0x0 call=false lockrank_off.go:36
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x32198 4 "ANDI" "NOOP" "nop" ref=0x0 call=false lock_spinbit.go:161
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x3219c 4 "PCALAU12I" "PCALAU12I $309, R4" "pcalau12i $a0, 309" ref=0x0 call=false lockrank_off.go:24
 0x321a0 4 "ADDI.D" "ADDV $1624, R4" "addi.d $a0, $a0, 1624" ref=0x0 call=false lockrank_off.go:24
 0x321a4 4 "BL" "CALL runtime.lock2(SB)" "bl -46964 <runtime.lock2>" ref=0x26a30 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/mfinal.go
 0x321a8 4 "PCALAU12I" "PCALAU12I $309, R30" "pcalau12i $s7, 309" ref=0x0 call=false mfinal.go:207
 0x321ac 4 "LD.D" "MOVV 1632(R30), R5" "ld.d $a1, $s7, 1632" ref=0x0 call=false mfinal.go:207
 0x321b0 4 "PCALAU12I" "PCALAU12I $309, R30" "pcalau12i $s7, 309" ref=0x0 call=false mfinal.go:208
 0x321b4 4 "ST.D" "MOVV R0, 1632(R30)" "st.d $zero, $s7, 1632" ref=0x0 call=false mfinal.go:208
-0x321b8 4 "BEQZ" "BEQ R5, 13(PC)" "beqz $a1, 52" ref=0x0 call=false mfinal.go:209
+0x321b8 4 "BEQZ" "BEQ R5, 13(PC)" "beqz $a1, 52 <runtime.runFinalizers+0xec>" ref=0x321ec call=false mfinal.go:209
 0x321bc 4 "ST.D" "MOVV R5, 72(R3)" "st.d $a1, $sp, 72" ref=0x0 call=false mfinal.go:207
 0x321c0 4 "PCALAU12I" "PCALAU12I $270, R30" "pcalau12i $s7, 270" ref=0x0 call=false mfinal.go:213
 0x321c4 4 "LD.D" "MOVV 1224(R30), R5" "ld.d $a1, $s7, 1224" ref=0x0 call=false mfinal.go:213
 0x321c8 4 "ST.D" "MOVV R5, 80(R3)" "st.d $a1, $sp, 80" ref=0x0 call=false mfinal.go:213
 0x321cc 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mfinal.go:214
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x321d0 4 "PCALAU12I" "PCALAU12I $309, R4" "pcalau12i $a0, 309" ref=0x0 call=false lockrank_off.go:36
 0x321d4 4 "ADDI.D" "ADDV $1624, R4" "addi.d $a0, $a0, 1624" ref=0x0 call=false lockrank_off.go:36
 0x321d8 4 "BL" "CALL runtime.unlock2(SB)" "bl -45672 <runtime.unlock2>" ref=0x26f70 call=true lockrank_off.go:36
+@ /usr/local/go/src/runtime/mfinal.go
 0x321dc 4 "LD.D" "MOVV 72(R3), R4" "ld.d $a0, $sp, 72" ref=0x0 call=false mfinal.go:218
 0x321e0 4 "LD.D" "MOVV 64(R3), R5" "ld.d $a1, $sp, 64" ref=0x0 call=false mfinal.go:218
 0x321e4 4 "LD.D" "MOVV 544(R3), R6" "ld.d $a2, $sp, 544" ref=0x0 call=false mfinal.go:218
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x321e8 4 "B" "JMP 45(PC)" "b 180 <runtime.runFinalizers+0x19c>" ref=0x3229c call=false lock_spinbit.go:270
+@ /usr/local/go/src/runtime/mfinal.go
 0x321ec 4 "PCALAU12I" "PCALAU12I $266, R4" "pcalau12i $a0, 266" ref=0x0 call=false mfinal.go:210
 0x321f0 4 "ADDI.D" "ADDV $-616, R4" "addi.d $a0, $a0, -616" ref=0x0 call=false mfinal.go:210
 0x321f4 4 "PCALAU12I" "PCALAU12I $309, R5" "pcalau12i $a1, 309" ref=0x0 call=false mfinal.go:210
@@ -409,10 +428,13 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x32230 4 "LD.D" "MOVV 8(R4), R5" "ld.d $a1, $a0, 8" ref=0x0 call=false mfinal.go:284
 0x32234 4 "ST.D" "MOVV R5, 88(R3)" "st.d $a1, $sp, 88" ref=0x0 call=false mfinal.go:284
 0x32238 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mfinal.go:285
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x3223c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false lock_spinbit.go:161
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x32240 4 "PCALAU12I" "PCALAU12I $309, R4" "pcalau12i $a0, 309" ref=0x0 call=false lockrank_off.go:24
 0x32244 4 "ADDI.D" "ADDV $1624, R4" "addi.d $a0, $a0, 1624" ref=0x0 call=false lockrank_off.go:24
 0x32248 4 "BL" "CALL runtime.lock2(SB)" "bl -47128 <runtime.lock2>" ref=0x26a30 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/mfinal.go
 0x3224c 4 "PCALAU12I" "PCALAU12I $309, R30" "pcalau12i $s7, 309" ref=0x0 call=false mfinal.go:286
 0x32250 4 "LD.D" "MOVV 1656(R30), R5" "ld.d $a1, $s7, 1656" ref=0x0 call=false mfinal.go:286
 0x32254 4 "LD.D" "MOVV 96(R3), R6" "ld.d $a2, $sp, 96" ref=0x0 call=false mfinal.go:286
@@ -426,14 +448,17 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x32274 4 "PCALAU12I" "PCALAU12I $309, R30" "pcalau12i $s7, 309" ref=0x0 call=false mfinal.go:288
 0x32278 4 "ST.D" "MOVV R6, 1640(R30)" "st.d $a2, $s7, 1640" ref=0x0 call=false mfinal.go:288
 0x3227c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mfinal.go:289
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x32280 4 "ANDI" "NOOP" "nop" ref=0x0 call=false lock_spinbit.go:270
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x32284 4 "PCALAU12I" "PCALAU12I $309, R4" "pcalau12i $a0, 309" ref=0x0 call=false lockrank_off.go:36
 0x32288 4 "ADDI.D" "ADDV $1624, R4" "addi.d $a0, $a0, 1624" ref=0x0 call=false lockrank_off.go:36
 0x3228c 4 "BL" "CALL runtime.unlock2(SB)" "bl -45852 <runtime.unlock2>" ref=0x26f70 call=true lockrank_off.go:36
+@ /usr/local/go/src/runtime/mfinal.go
 0x32290 4 "LD.D" "MOVV 88(R3), R4" "ld.d $a0, $sp, 88" ref=0x0 call=false mfinal.go:218
 0x32294 4 "LD.D" "MOVV 104(R3), R5" "ld.d $a1, $sp, 104" ref=0x0 call=false mfinal.go:218
 0x32298 4 "LD.D" "MOVV 560(R3), R6" "ld.d $a2, $sp, 560" ref=0x0 call=false mfinal.go:218
-0x3229c 4 "BEQZ" "BEQ R4, 200(PC)" "beqz $a0, 800" ref=0x0 call=false mfinal.go:218
+0x3229c 4 "BEQZ" "BEQ R4, 200(PC)" "beqz $a0, 800 <runtime.runFinalizers+0x4bc>" ref=0x325bc call=false mfinal.go:218
 0x322a0 4 "ST.D" "MOVV R4, 72(R3)" "st.d $a0, $sp, 72" ref=0x0 call=false mfinal.go:218
 0x322a4 4 "LD.WU" "MOVWU 16(R4), R7" "ld.wu $a3, $a0, 16" ref=0x0 call=false mfinal.go:219
 0x322a8 4 "ST.W" "MOVW R7, 56(R3)" "st.w $a3, $sp, 56" ref=0x0 call=false mfinal.go:219
@@ -447,11 +472,11 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x322c8 4 "LD.D" "MOVV 112(R3), R5" "ld.d $a1, $sp, 112" ref=0x0 call=false mfinal.go:220
 0x322cc 4 "LD.D" "MOVV 568(R3), R6" "ld.d $a2, $sp, 568" ref=0x0 call=false mfinal.go:220
 0x322d0 4 "BSTRPICK.D" "BSTRPICKV $31, R7, $0, R9" "bstrpick.d $a5, $a3, 0x1f, 0x0" ref=0x0 call=false mfinal.go:220
-0x322d4 4 "BEQZ" "BEQ R9, -45(PC)" "beqz $a5, -180" ref=0x0 call=false mfinal.go:220
+0x322d4 4 "BEQZ" "BEQ R9, -45(PC)" "beqz $a5, -180 <runtime.runFinalizers+0x120>" ref=0x32220 call=false mfinal.go:220
 0x322d8 4 "ADDI.D" "ADDV $-1, R7" "addi.d $a3, $a3, -1" ref=0x0 call=false mfinal.go:221
 0x322dc 4 "BSTRPICK.D" "BSTRPICKV $31, R7, $0, R9" "bstrpick.d $a5, $a3, 0x1f, 0x0" ref=0x0 call=false mfinal.go:221
 0x322e0 4 "ORI" "MOVW $101, R10" "ori $a6, $zero, 0x65" ref=0x0 call=false mfinal.go:221
-0x322e4 4 "BGEU" "BGEU R9, R10, 215(PC)" "bgeu $a5, $a6, 860" ref=0x0 call=false mfinal.go:221
+0x322e4 4 "BGEU" "BGEU R9, R10, 215(PC)" "bgeu $a5, $a6, 860 <runtime.runFinalizers+0x540>" ref=0x32640 call=false mfinal.go:221
 0x322e8 4 "ST.W" "MOVW R7, 60(R3)" "st.w $a3, $sp, 60" ref=0x0 call=false mfinal.go:221
 0x322ec 4 "ADDI.D" "ADDV $24, R4, R11" "addi.d $a7, $a0, 24" ref=0x0 call=false mfinal.go:221
 0x322f0 4 "ST.D" "MOVV R11, 576(R3)" "st.d $a7, $sp, 576" ref=0x0 call=false mfinal.go:221
@@ -464,7 +489,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x3230c 4 "ADDI.D" "ADDV $384, R13, R14" "addi.d $t2, $t1, 384" ref=0x0 call=false mfinal.go:223
 0x32310 4 "PCALAU12I" "PCALAU12I $309, R30" "pcalau12i $s7, 309" ref=0x0 call=false mfinal.go:223
 0x32314 4 "LD.BU" "MOVBU 1422(R30), R30" "ld.bu $s7, $s7, 1422" ref=0x0 call=false mfinal.go:223
-0x32318 4 "BNEZ" "BNE R30, 13(PC)" "bnez $s7, 52" ref=0x0 call=false mfinal.go:223
+0x32318 4 "BNEZ" "BNE R30, 13(PC)" "bnez $s7, 52 <runtime.runFinalizers+0x24c>" ref=0x3234c call=false mfinal.go:223
 0x3231c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mfinal.go:223
 0x32320 4 "ST.D" "MOVV R0, 0(R13)" "st.d $zero, $t1, 0" ref=0x0 call=false mfinal.go:223
 0x32324 4 "ST.D" "MOVV R0, 8(R13)" "st.d $zero, $t1, 8" ref=0x0 call=false mfinal.go:223
@@ -475,20 +500,20 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x32338 4 "ST.D" "MOVV R0, 48(R13)" "st.d $zero, $t1, 48" ref=0x0 call=false mfinal.go:223
 0x3233c 4 "ST.D" "MOVV R0, 56(R13)" "st.d $zero, $t1, 56" ref=0x0 call=false mfinal.go:223
 0x32340 4 "ADDI.D" "ADDV $64, R13" "addi.d $t1, $t1, 64" ref=0x0 call=false mfinal.go:223
-0x32344 4 "BNE" "BNE R14, R13, -9(PC)" "bne $t2, $t1, -36" ref=0x0 call=false mfinal.go:223
+0x32344 4 "BNE" "BNE R14, R13, -9(PC)" "bne $t2, $t1, -36 <runtime.runFinalizers+0x220>" ref=0x32320 call=false mfinal.go:223
 0x32348 4 "B" "JMP 8(PC)" "b 32 <runtime.runFinalizers+0x268>" ref=0x32368 call=false mfinal.go:223
-0x3234c 4 "" "BYTE 0xff7f2771" ".byte 0xff7f2771" ref=0x0 call=false mfinal.go:223
-0x32350 4 "" "BYTE 0xbf01402c" ".byte 0xbf01402c" ref=0x0 call=false mfinal.go:223
-0x32354 4 "" "BYTE 0xbf41402c" ".byte 0xbf41402c" ref=0x0 call=false mfinal.go:223
-0x32358 4 "" "BYTE 0xbf81402c" ".byte 0xbf81402c" ref=0x0 call=false mfinal.go:223
-0x3235c 4 "" "BYTE 0xbfc1402c" ".byte 0xbfc1402c" ref=0x0 call=false mfinal.go:223
+0x3234c 4 "" "BYTE 0xff, 0x7f, 0x27, 0x71" ".byte 0xff, 0x7f, 0x27, 0x71" ref=0x0 call=false mfinal.go:223
+0x32350 4 "" "BYTE 0xbf, 0x01, 0x40, 0x2c" ".byte 0xbf, 0x01, 0x40, 0x2c" ref=0x0 call=false mfinal.go:223
+0x32354 4 "" "BYTE 0xbf, 0x41, 0x40, 0x2c" ".byte 0xbf, 0x41, 0x40, 0x2c" ref=0x0 call=false mfinal.go:223
+0x32358 4 "" "BYTE 0xbf, 0x81, 0x40, 0x2c" ".byte 0xbf, 0x81, 0x40, 0x2c" ref=0x0 call=false mfinal.go:223
+0x3235c 4 "" "BYTE 0xbf, 0xc1, 0x40, 0x2c" ".byte 0xbf, 0xc1, 0x40, 0x2c" ref=0x0 call=false mfinal.go:223
 0x32360 4 "ADDI.D" "ADDV $64, R13" "addi.d $t1, $t1, 64" ref=0x0 call=false mfinal.go:223
-0x32364 4 "BNE" "BNE R14, R13, -5(PC)" "bne $t2, $t1, -20" ref=0x0 call=false mfinal.go:223
+0x32364 4 "BNE" "BNE R14, R13, -5(PC)" "bne $t2, $t1, -20 <runtime.runFinalizers+0x250>" ref=0x32350 call=false mfinal.go:223
 0x32368 4 "ST.D" "MOVV R0, 0(R13)" "st.d $zero, $t1, 0" ref=0x0 call=false mfinal.go:223
 0x3236c 4 "LD.D" "MOVV 16(R12), R13" "ld.d $t1, $t0, 16" ref=0x0 call=false mfinal.go:232
 0x32370 4 "ADDI.D" "ADDV $16, R13" "addi.d $t1, $t1, 16" ref=0x0 call=false mfinal.go:232
 0x32374 4 "ST.D" "MOVV R13, 64(R3)" "st.d $t1, $sp, 64" ref=0x0 call=false mfinal.go:232
-0x32378 4 "BGEU" "BGEU R5, R13, 15(PC)" "bgeu $a1, $t1, 60" ref=0x0 call=false mfinal.go:233
+0x32378 4 "BGEU" "BGEU R5, R13, 15(PC)" "bgeu $a1, $t1, 60 <runtime.runFinalizers+0x2b4>" ref=0x323b4 call=false mfinal.go:233
 0x3237c 4 "OR" "MOVV R13, R4" "move $a0, $t1" ref=0x0 call=false mfinal.go:238
 0x32380 4 "OR" "MOVV R0, R5" "move $a1, $zero" ref=0x0 call=false mfinal.go:238
 0x32384 4 "ORI" "MOVW $1, R6" "ori $a2, $zero, 0x1" ref=0x0 call=false mfinal.go:238
@@ -504,9 +529,9 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x323ac 4 "OR" "MOVV R13, R5" "move $a1, $t1" ref=0x0 call=false mfinal.go:241
 0x323b0 4 "LD.D" "MOVV 72(R3), R4" "ld.d $a0, $sp, 72" ref=0x0 call=false mfinal.go:282
 0x323b4 4 "LD.D" "MOVV 24(R12), R14" "ld.d $t2, $t0, 24" ref=0x0 call=false mfinal.go:241
-0x323b8 4 "BEQZ" "BEQ R14, 158(PC)" "beqz $t2, 632" ref=0x0 call=false mfinal.go:241
+0x323b8 4 "BEQZ" "BEQ R14, 158(PC)" "beqz $t2, 632 <runtime.runFinalizers+0x530>" ref=0x32630 call=false mfinal.go:241
 0x323bc 4 "LD.D" "MOVV 80(R3), R14" "ld.d $t2, $sp, 80" ref=0x0 call=false mfinal.go:245
-0x323c0 4 "BGE" "BLEZ R14, 3(PC)" "blez $t2, 12" ref=0x0 call=false mfinal.go:245
+0x323c0 4 "BGE" "BLEZ R14, 3(PC)" "blez $t2, 12 <runtime.runFinalizers+0x2cc>" ref=0x323cc call=false mfinal.go:245
 0x323c4 4 "ADDI.D" "ADDV $136, R3, R15" "addi.d $t3, $sp, 136" ref=0x0 call=false mfinal.go:246
 0x323c8 4 "B" "JMP 4(PC)" "b 16 <runtime.runFinalizers+0x2d8>" ref=0x323d8 call=false mfinal.go:246
 0x323cc 4 "ST.D" "MOVV R0, 0(R6)" "st.d $zero, $a2, 0" ref=0x0 call=false mfinal.go:252
@@ -515,15 +540,17 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x323d8 4 "ST.D" "MOVV R6, 568(R3)" "st.d $a2, $sp, 568" ref=0x0 call=false mfinal.go:241
 0x323dc 4 "ST.D" "MOVV R5, 112(R3)" "st.d $a1, $sp, 112" ref=0x0 call=false mfinal.go:241
 0x323e0 4 "LD.D" "MOVV 24(R12), R16" "ld.d $t4, $t0, 24" ref=0x0 call=false mfinal.go:254
+@ /usr/local/go/src/internal/abi/type.go
 0x323e4 4 "LD.BU" "MOVBU 23(R16), R17" "ld.bu $t5, $t4, 23" ref=0x0 call=false type.go:197
+@ /usr/local/go/src/runtime/mfinal.go
 0x323e8 4 "XORI" "XOR $20, R17, R18" "xori $t6, $t5, 0x14" ref=0x0 call=false mfinal.go:258
-0x323ec 4 "BNEZ" "BNE R18, 52(PC)" "bnez $t6, 208" ref=0x0 call=false mfinal.go:258
+0x323ec 4 "BNEZ" "BNE R18, 52(PC)" "bnez $t6, 208 <runtime.runFinalizers+0x3bc>" ref=0x324bc call=false mfinal.go:258
 0x323f0 4 "LD.B" "MOVB 0(R15), R30" "ld.b $s7, $t3, 0" ref=0x0 call=false mfinal.go:261
 0x323f4 4 "PCALAU12I" "PCALAU12I $310, R30" "pcalau12i $s7, 310" ref=0x0 call=false mfinal.go:261
 0x323f8 4 "LD.WU" "MOVWU -2048(R30), R17" "ld.wu $t5, $s7, -2048" ref=0x0 call=false mfinal.go:261
 0x323fc 4 "LD.D" "MOVV 32(R12), R18" "ld.d $t6, $t0, 32" ref=0x0 call=false mfinal.go:261
 0x32400 4 "LD.B" "MOVB 0(R18), R30" "ld.b $s7, $t6, 0" ref=0x0 call=false mfinal.go:261
-0x32404 4 "BEQZ" "BEQ R17, 5(PC)" "beqz $t5, 20" ref=0x0 call=false mfinal.go:261
+0x32404 4 "BEQZ" "BEQ R17, 5(PC)" "beqz $t5, 20 <runtime.runFinalizers+0x318>" ref=0x32418 call=false mfinal.go:261
 0x32408 4 "LD.D" "MOVV 0(R15), R17" "ld.d $t5, $t3, 0" ref=0x0 call=false mfinal.go:261
 0x3240c 4 "BL" "CALL runtime.gcWriteBarrier2(SB)" "bl 384324 <runtime.gcWriteBarrier2>" ref=0x90150 call=true mfinal.go:261
 0x32410 4 "ST.D" "MOVV R18, 0(R29)" "st.d $t6, $s6, 0" ref=0x0 call=false mfinal.go:261
@@ -532,23 +559,27 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x3241c 4 "PCALAU12I" "PCALAU12I $310, R30" "pcalau12i $s7, 310" ref=0x0 call=false mfinal.go:262
 0x32420 4 "LD.WU" "MOVWU -2048(R30), R17" "ld.wu $t5, $s7, -2048" ref=0x0 call=false mfinal.go:262
 0x32424 4 "LD.D" "MOVV 8(R12), R19" "ld.d $t7, $t0, 8" ref=0x0 call=false mfinal.go:262
-0x32428 4 "BEQZ" "BEQ R17, 5(PC)" "beqz $t5, 20" ref=0x0 call=false mfinal.go:262
+0x32428 4 "BEQZ" "BEQ R17, 5(PC)" "beqz $t5, 20 <runtime.runFinalizers+0x33c>" ref=0x3243c call=false mfinal.go:262
 0x3242c 4 "LD.D" "MOVV 8(R15), R17" "ld.d $t5, $t3, 8" ref=0x0 call=false mfinal.go:262
 0x32430 4 "BL" "CALL runtime.gcWriteBarrier2(SB)" "bl 384288 <runtime.gcWriteBarrier2>" ref=0x90150 call=true mfinal.go:262
 0x32434 4 "ST.D" "MOVV R19, 0(R29)" "st.d $t7, $s6, 0" ref=0x0 call=false mfinal.go:262
 0x32438 4 "ST.D" "MOVV R17, 8(R29)" "st.d $t5, $s6, 8" ref=0x0 call=false mfinal.go:262
 0x3243c 4 "ST.D" "MOVV R19, 8(R15)" "st.d $t7, $t3, 8" ref=0x0 call=false mfinal.go:262
 0x32440 4 "LD.D" "MOVV 64(R16), R17" "ld.d $t5, $t4, 64" ref=0x0 call=false mfinal.go:263
-0x32444 4 "BEQZ" "BEQ R17, 41(PC)" "beqz $t5, 164" ref=0x0 call=false mfinal.go:263
-0x32448 4 "BEQZ" "BEQ R18, 100(PC)" "beqz $t6, 400" ref=0x0 call=false iface.go:468
+0x32444 4 "BEQZ" "BEQ R17, 41(PC)" "beqz $t5, 164 <runtime.runFinalizers+0x3e8>" ref=0x324e8 call=false mfinal.go:263
+@ /usr/local/go/src/runtime/iface.go
+0x32448 4 "BEQZ" "BEQ R18, 100(PC)" "beqz $t6, 400 <runtime.runFinalizers+0x4d8>" ref=0x325d8 call=false iface.go:468
+@ /usr/local/go/src/runtime/mfinal.go
 0x3244c 4 "ST.D" "MOVV R15, 528(R3)" "st.d $t3, $sp, 528" ref=0x0 call=false mfinal.go:254
+@ /usr/local/go/src/runtime/iface.go
 0x32450 4 "OR" "MOVV R16, R4" "move $a0, $t4" ref=0x0 call=false iface.go:472
 0x32454 4 "OR" "MOVV R18, R5" "move $a1, $t6" ref=0x0 call=false iface.go:472
 0x32458 4 "OR" "MOVV R0, R6" "move $a2, $zero" ref=0x0 call=false iface.go:472
 0x3245c 4 "BL" "CALL runtime.getitab(SB)" "bl 356068 <runtime.getitab>" ref=0x89340 call=true iface.go:472
+@ /usr/local/go/src/runtime/mfinal.go
 0x32460 4 "PCALAU12I" "PCALAU12I $310, R30" "pcalau12i $s7, 310" ref=0x0 call=false mfinal.go:266
 0x32464 4 "LD.WU" "MOVWU -2048(R30), R7" "ld.wu $a3, $s7, -2048" ref=0x0 call=false mfinal.go:266
-0x32468 4 "BNEZ" "BNE R7, 3(PC)" "bnez $a3, 12" ref=0x0 call=false mfinal.go:266
+0x32468 4 "BNEZ" "BNE R7, 3(PC)" "bnez $a3, 12 <runtime.runFinalizers+0x374>" ref=0x32474 call=false mfinal.go:266
 0x3246c 4 "LD.D" "MOVV 528(R3), R5" "ld.d $a1, $sp, 528" ref=0x0 call=false mfinal.go:266
 0x32470 4 "B" "JMP 6(PC)" "b 24 <runtime.runFinalizers+0x388>" ref=0x32488 call=false mfinal.go:266
 0x32474 4 "LD.D" "MOVV 528(R3), R5" "ld.d $a1, $sp, 528" ref=0x0 call=false mfinal.go:266
@@ -570,21 +601,23 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x324b4 4 "LD.D" "MOVV 80(R3), R14" "ld.d $t2, $sp, 80" ref=0x0 call=false mfinal.go:245
 0x324b8 4 "B" "JMP 12(PC)" "b 48 <runtime.runFinalizers+0x3e8>" ref=0x324e8 call=false mfinal.go:266
 0x324bc 4 "XORI" "XOR $22, R17, R16" "xori $t4, $t5, 0x16" ref=0x0 call=false mfinal.go:255
-0x324c0 4 "BNEZ" "BNE R16, 66(PC)" "bnez $t4, 264" ref=0x0 call=false mfinal.go:255
+0x324c0 4 "BNEZ" "BNE R16, 66(PC)" "bnez $t4, 264 <runtime.runFinalizers+0x4c8>" ref=0x325c8 call=false mfinal.go:255
 0x324c4 4 "PCALAU12I" "PCALAU12I $310, R30" "pcalau12i $s7, 310" ref=0x0 call=false mfinal.go:257
 0x324c8 4 "LD.WU" "MOVWU -2048(R30), R16" "ld.wu $t4, $s7, -2048" ref=0x0 call=false mfinal.go:257
 0x324cc 4 "LD.D" "MOVV 8(R12), R17" "ld.d $t5, $t0, 8" ref=0x0 call=false mfinal.go:257
-0x324d0 4 "BEQZ" "BEQ R16, 5(PC)" "beqz $t4, 20" ref=0x0 call=false mfinal.go:257
+0x324d0 4 "BEQZ" "BEQ R16, 5(PC)" "beqz $t4, 20 <runtime.runFinalizers+0x3e4>" ref=0x324e4 call=false mfinal.go:257
 0x324d4 4 "LD.D" "MOVV 0(R15), R16" "ld.d $t4, $t3, 0" ref=0x0 call=false mfinal.go:257
 0x324d8 4 "BL" "CALL runtime.gcWriteBarrier2(SB)" "bl 384120 <runtime.gcWriteBarrier2>" ref=0x90150 call=true mfinal.go:257
 0x324dc 4 "ST.D" "MOVV R17, 0(R29)" "st.d $t5, $s6, 0" ref=0x0 call=false mfinal.go:257
 0x324e0 4 "ST.D" "MOVV R16, 8(R29)" "st.d $t4, $s6, 8" ref=0x0 call=false mfinal.go:257
 0x324e4 4 "ST.D" "MOVV R17, 0(R15)" "st.d $t5, $t3, 0" ref=0x0 call=false mfinal.go:257
 0x324e8 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mfinal.go:271
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x324ec 4 "ORI" "MOVW $2, R4" "ori $a0, $zero, 0x2" ref=0x0 call=false types.go:280
 0x324f0 4 "PCALAU12I" "PCALAU12I $309, R5" "pcalau12i $a1, 309" ref=0x0 call=false types.go:280
 0x324f4 4 "ADDI.D" "ADDV $1448, R5" "addi.d $a1, $a1, 1448" ref=0x0 call=false types.go:280
 0x324f8 4 "AMOR_DB.W" "AMORDBW R4, (R5), R0" "amor_db.w $zero, $a0, $a1" ref=0x0 call=false types.go:280
+@ /usr/local/go/src/runtime/mfinal.go
 0x324fc 4 "LDX.D" "MOVV (R11)(R9), R4" "ldx.d $a0, $a7, $a5" ref=0x0 call=false mfinal.go:272
 0x32500 4 "ST.D" "MOVV R0, 8(R3)" "st.d $zero, $sp, 8" ref=0x0 call=false mfinal.go:272
 0x32504 4 "ST.D" "MOVV R4, 16(R3)" "st.d $a0, $sp, 16" ref=0x0 call=false mfinal.go:272
@@ -596,13 +629,15 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x3251c 4 "ST.D" "MOVV R4, 48(R3)" "st.d $a0, $sp, 48" ref=0x0 call=false mfinal.go:272
 0x32520 4 "BL" "CALL runtime.reflectcall.abi0(SB)" "bl 372832 <runtime.reflectcall.abi0>" ref=0x8d580 call=true mfinal.go:272
 0x32524 4 "ANDI" "NOOP" "nop" ref=0x0 call=false mfinal.go:273
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x32528 4 "ADDI.D" "MOVW $-3, R4" "addi.d $a0, $zero, -3" ref=0x0 call=false types.go:269
 0x3252c 4 "PCALAU12I" "PCALAU12I $309, R5" "pcalau12i $a1, 309" ref=0x0 call=false types.go:269
 0x32530 4 "ADDI.D" "ADDV $1448, R5" "addi.d $a1, $a1, 1448" ref=0x0 call=false types.go:269
 0x32534 4 "AMAND_DB.W" "AMANDDBW R4, (R5), R0" "amand_db.w $zero, $a0, $a1" ref=0x0 call=false types.go:269
+@ /usr/local/go/src/runtime/mfinal.go
 0x32538 4 "PCALAU12I" "PCALAU12I $310, R30" "pcalau12i $s7, 310" ref=0x0 call=false mfinal.go:279
 0x3253c 4 "LD.WU" "MOVWU -2048(R30), R4" "ld.wu $a0, $s7, -2048" ref=0x0 call=false mfinal.go:279
-0x32540 4 "BNEZ" "BNE R4, 5(PC)" "bnez $a0, 20" ref=0x0 call=false mfinal.go:279
+0x32540 4 "BNEZ" "BNE R4, 5(PC)" "bnez $a0, 20 <runtime.runFinalizers+0x454>" ref=0x32554 call=false mfinal.go:279
 0x32544 4 "LD.D" "MOVV 120(R3), R7" "ld.d $a3, $sp, 120" ref=0x0 call=false mfinal.go:279
 0x32548 4 "LD.D" "MOVV 576(R3), R8" "ld.d $a4, $sp, 576" ref=0x0 call=false mfinal.go:279
 0x3254c 4 "LD.D" "MOVV 552(R3), R10" "ld.d $a6, $sp, 552" ref=0x0 call=false mfinal.go:280
@@ -624,7 +659,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x3258c 4 "LD.BU" "MOVBU 1421(R30), R7" "ld.bu $a3, $s7, 1421" ref=0x0 call=false mfinal.go:282
 0x32590 4 "LD.D" "MOVV 72(R3), R8" "ld.d $a4, $sp, 72" ref=0x0 call=false mfinal.go:282
 0x32594 4 "ADDI.D" "ADDV $16, R8, R9" "addi.d $a5, $a4, 16" ref=0x0 call=false mfinal.go:282
-0x32598 4 "BEQZ" "BEQ R7, 6(PC)" "beqz $a3, 24" ref=0x0 call=false mfinal.go:282
+0x32598 4 "BEQZ" "BEQ R7, 6(PC)" "beqz $a3, 24 <runtime.runFinalizers+0x4b0>" ref=0x325b0 call=false mfinal.go:282
 0x3259c 4 "LD.WU" "MOVWU 60(R3), R7" "ld.wu $a3, $sp, 60" ref=0x0 call=false mfinal.go:282
 0x325a0 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false mfinal.go:282
 0x325a4 4 "ST.W" "MOVW R7, 0(R9)" "st.w $a3, $a5, 0" ref=0x0 call=false mfinal.go:282
@@ -641,12 +676,13 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x325d0 4 "ORI" "MOVW $26, R5" "ori $a1, $zero, 0x1a" ref=0x0 call=false mfinal.go:269
 0x325d4 4 "BL" "CALL runtime.throw(SB)" "bl 359564 <runtime.throw>" ref=0x8a260 call=true mfinal.go:269
 0x325d8 4 "ST.D" "MOVV R16, 128(R3)" "st.d $t4, $sp, 128" ref=0x0 call=false mfinal.go:254
+@ /usr/local/go/src/runtime/iface.go
 0x325dc 4 "PCALAU12I" "PCALAU12I $261, R4" "pcalau12i $a0, 261" ref=0x0 call=false iface.go:470
 0x325e0 4 "ADDI.D" "ADDV $840, R4" "addi.d $a0, $a0, 840" ref=0x0 call=false iface.go:470
 0x325e4 4 "BL" "CALL runtime.newobject(SB)" "bl -37636 <runtime.newobject>" ref=0x292e0 call=true iface.go:470
 0x325e8 4 "PCALAU12I" "PCALAU12I $310, R30" "pcalau12i $s7, 310" ref=0x0 call=false iface.go:470
 0x325ec 4 "LD.WU" "MOVWU -2048(R30), R5" "ld.wu $a1, $s7, -2048" ref=0x0 call=false iface.go:470
-0x325f0 4 "BNEZ" "BNE R5, 12(PC)" "bnez $a1, 48" ref=0x0 call=false iface.go:470
+0x325f0 4 "BNEZ" "BNE R5, 12(PC)" "bnez $a1, 48 <runtime.runFinalizers+0x520>" ref=0x32620 call=false iface.go:470
 0x325f4 4 "ANDI" "NOOP" "nop" ref=0x0 call=false iface.go:470
 0x325f8 4 "ANDI" "NOOP" "nop" ref=0x0 call=false iface.go:470
 0x325fc 4 "ANDI" "NOOP" "nop" ref=0x0 call=false iface.go:470
@@ -662,6 +698,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x32624 4 "LD.D" "MOVV 128(R3), R6" "ld.d $a2, $sp, 128" ref=0x0 call=false iface.go:470
 0x32628 4 "ST.D" "MOVV R6, 0(R29)" "st.d $a2, $s6, 0" ref=0x0 call=false iface.go:470
 0x3262c 4 "B" "JMP -11(PC)" "b -44 <runtime.runFinalizers+0x500>" ref=0x32600 call=false iface.go:470
+@ /usr/local/go/src/runtime/mfinal.go
 0x32630 4 "PCALAU12I" "PCALAU12I $113, R4" "pcalau12i $a0, 113" ref=0x0 call=false mfinal.go:242
 0x32634 4 "ADDI.D" "ADDV $239, R4" "addi.d $a0, $a0, 239" ref=0x0 call=false mfinal.go:242
 0x32638 4 "ORI" "MOVW $25, R5" "ori $a1, $zero, 0x19" ref=0x0 call=false mfinal.go:242
@@ -672,19 +709,22 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x3264c 4 "OR" "MOVV R1, R31" "move $s8, $ra" ref=0x0 call=false mfinal.go:193
 0x32650 4 "BL" "CALL runtime.morestack_noctxt.abi0(SB)" "bl 372512 <runtime.morestack_noctxt.abi0>" ref=0x8d570 call=true mfinal.go:193
 0x32654 4 "B" "JMP runtime.runFinalizers(SB)" "b -1364 <runtime.runFinalizers>" ref=0x32100 call=false mfinal.go:193
-0x32658 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x3265c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x32658 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x3265c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == runtime.runPerThreadSyscall 0x51fe0 704 /usr/local/go/src/runtime/os_linux.go
+@ /usr/local/go/src/runtime/os_linux.go
 0x51fe0 4 "ST.D" "MOVV R1, -224(R3)" "st.d $ra, $sp, -224" ref=0x0 call=false os_linux.go:890
 0x51fe4 4 "ADDI.D" "ADDV $-224, R3" "addi.d $sp, $sp, -224" ref=0x0 call=false os_linux.go:890
 0x51fe8 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false os_linux.go:890
 0x51fec 4 "LD.D" "MOVV 48(R22), R11" "ld.d $a7, $fp, 48" ref=0x0 call=false os_linux.go:891
 0x51ff0 4 "LD.B" "MOVB 0(R11), R30" "ld.b $s7, $a7, 0" ref=0x0 call=false os_linux.go:892
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x51ff4 4 "ADDI.D" "ADDV $1317, R11" "addi.d $a7, $a7, 1317" ref=0x0 call=false types.go:124
 0x51ff8 4 "LD.B" "MOVB 0(R11), R11" "ld.b $a7, $a7, 0" ref=0x0 call=false types.go:124
 0x51ffc 4 "DBAR" "DBAR" "dbar 0x14" ref=0x0 call=false types.go:124
+@ /usr/local/go/src/runtime/os_linux.go
 0x52000 4 "ANDI" "MOVBU R11" "andi $a7, $a7, 0xff" ref=0x0 call=false os_linux.go:892
-0x52004 4 "BEQZ" "BEQ R11, 163(PC)" "beqz $a7, 652" ref=0x0 call=false os_linux.go:892
+0x52004 4 "BEQZ" "BEQ R11, 163(PC)" "beqz $a7, 652 <runtime.runPerThreadSyscall+0x2b0>" ref=0x52290 call=false os_linux.go:892
 0x52008 4 "ST.D" "MOVV R22, 216(R3)" "st.d $fp, $sp, 216" ref=0x0 call=false os_linux.go:891
 0x5200c 4 "PCALAU12I" "PCALAU12I $278, R30" "pcalau12i $s7, 278" ref=0x0 call=false os_linux.go:897
 0x52010 4 "LD.D" "MOVV -1312(R30), R4" "ld.d $a0, $s7, -1312" ref=0x0 call=false os_linux.go:897
@@ -725,11 +765,11 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x5209c 4 "ST.D" "MOVV R4, 72(R3)" "st.d $a0, $sp, 72" ref=0x0 call=false os_linux.go:897
 0x520a0 4 "ST.D" "MOVV R5, 64(R3)" "st.d $a1, $sp, 64" ref=0x0 call=false os_linux.go:897
 0x520a4 4 "ST.D" "MOVV R6, 80(R3)" "st.d $a2, $sp, 80" ref=0x0 call=false os_linux.go:897
-0x520a8 4 "BNEZ" "BNE R6, 5(PC)" "bnez $a2, 20" ref=0x0 call=false os_linux.go:902
+0x520a8 4 "BNEZ" "BNE R6, 5(PC)" "bnez $a2, 20 <runtime.runPerThreadSyscall+0xdc>" ref=0x520bc call=false os_linux.go:902
 0x520ac 4 "LD.D" "MOVV 144(R3), R7" "ld.d $a3, $sp, 144" ref=0x0 call=false os_linux.go:902
-0x520b0 4 "BNE" "BNE R4, R7, 3(PC)" "bne $a0, $a3, 12" ref=0x0 call=false os_linux.go:902
+0x520b0 4 "BNE" "BNE R4, R7, 3(PC)" "bne $a0, $a3, 12 <runtime.runPerThreadSyscall+0xdc>" ref=0x520bc call=false os_linux.go:902
 0x520b4 4 "LD.D" "MOVV 152(R3), R7" "ld.d $a3, $sp, 152" ref=0x0 call=false os_linux.go:902
-0x520b8 4 "BEQ" "BEQ R5, R7, 107(PC)" "beq $a1, $a3, 428" ref=0x0 call=false os_linux.go:902
+0x520b8 4 "BEQ" "BEQ R5, R7, 107(PC)" "beq $a1, $a3, 428 <runtime.runPerThreadSyscall+0x284>" ref=0x52264 call=false os_linux.go:902
 0x520bc 4 "LD.D" "MOVV 88(R3), R4" "ld.d $a0, $sp, 88" ref=0x0 call=false os_linux.go:903
 0x520c0 4 "ST.D" "MOVV R4, 208(R3)" "st.d $a0, $sp, 208" ref=0x0 call=false os_linux.go:903
 0x520c4 4 "LD.D" "MOVV 96(R3), R4" "ld.d $a0, $sp, 96" ref=0x0 call=false os_linux.go:903
@@ -839,22 +879,25 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x52264 4 "LD.D" "MOVV 216(R3), R4" "ld.d $a0, $sp, 216" ref=0x0 call=false os_linux.go:908
 0x52268 4 "LD.D" "MOVV 48(R4), R4" "ld.d $a0, $a0, 48" ref=0x0 call=false os_linux.go:908
 0x5226c 4 "LD.B" "MOVB 0(R4), R30" "ld.b $s7, $a0, 0" ref=0x0 call=false os_linux.go:908
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x52270 4 "ADDI.D" "ADDV $1317, R4" "addi.d $a0, $a0, 1317" ref=0x0 call=false types.go:131
 0x52274 4 "OR" "MOVV R0, R5" "move $a1, $zero" ref=0x0 call=false types.go:131
 0x52278 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false types.go:131
 0x5227c 4 "ST.B" "MOVB R5, 0(R4)" "st.b $a1, $a0, 0" ref=0x0 call=false types.go:131
 0x52280 4 "DBAR" "DBAR" "dbar 0x18" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/os_linux.go
 0x52284 4 "LD.D" "MOVV 0(R3), R1" "ld.d $ra, $sp, 0" ref=0x0 call=false os_linux.go:909
 0x52288 4 "ADDI.D" "ADDV $224, R3" "addi.d $sp, $sp, 224" ref=0x0 call=false os_linux.go:909
 0x5228c 4 "JIRL" "RET" "ret" ref=0x0 call=false os_linux.go:909
 0x52290 4 "LD.D" "MOVV 0(R3), R1" "ld.d $ra, $sp, 0" ref=0x0 call=false os_linux.go:893
 0x52294 4 "ADDI.D" "ADDV $224, R3" "addi.d $sp, $sp, 224" ref=0x0 call=false os_linux.go:893
 0x52298 4 "JIRL" "RET" "ret" ref=0x0 call=false os_linux.go:893
-0x5229c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x5229c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == runtime.runSafePointFn 0x5af30 288 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x5af30 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false proc.go:2250
 0x5af34 4 "SLTU" "SGTU R3, R20" "sltu $t8, $t8, $sp" ref=0x0 call=false proc.go:2250
-0x5af38 4 "BEQZ" "BEQ R20, 64(PC)" "beqz $t8, 256" ref=0x0 call=false proc.go:2250
+0x5af38 4 "BEQZ" "BEQ R20, 64(PC)" "beqz $t8, 256 <runtime.runSafePointFn+0x108>" ref=0x5b038 call=false proc.go:2250
 0x5af3c 4 "ST.D" "MOVV R1, -16(R3)" "st.d $ra, $sp, -16" ref=0x0 call=false proc.go:2250
 0x5af40 4 "ADDI.D" "ADDV $-16, R3" "addi.d $sp, $sp, -16" ref=0x0 call=false proc.go:2250
 0x5af44 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false proc.go:2250
@@ -866,13 +909,13 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x5af5c 4 "LU12I.W" "LU12IW $3, R30" "lu12i.w $s7, 3" ref=0x0 call=false proc.go:2255
 0x5af60 4 "ORI" "OR $1376, R30" "ori $s7, $s7, 0x560" ref=0x0 call=false proc.go:2255
 0x5af64 4 "ADD.D" "ADDV R30, R4, R6" "add.d $a2, $a0, $s7" ref=0x0 call=false proc.go:2255
-0x5af68 4 "BEQZ" "BEQ R5, 9(PC)" "beqz $a1, 36" ref=0x0 call=false proc.go:2255
+0x5af68 4 "BEQZ" "BEQ R5, 9(PC)" "beqz $a1, 36 <runtime.runSafePointFn+0x5c>" ref=0x5af8c call=false proc.go:2255
 0x5af6c 4 "ORI" "MOVW $1, R5" "ori $a1, $zero, 0x1" ref=0x0 call=false proc.go:2255
 0x5af70 4 "OR" "MOVV R0, R7" "move $a3, $zero" ref=0x0 call=false proc.go:2255
 0x5af74 4 "OR" "MOVV R0, R8" "move $a4, $zero" ref=0x0 call=false proc.go:2255
 0x5af78 4 "OR" "MOVV R5, R30" "move $s7, $a1" ref=0x0 call=false proc.go:2255
 0x5af7c 4 "AMCAS_DB.W" "AMCASDBW R7, (R6), R30" "amcas_db.w $s7, $a3, $a2" ref=0x0 call=false proc.go:2255
-0x5af80 4 "BNE" "BNE R5, R30, 2(PC)" "bne $a1, $s7, 8" ref=0x0 call=false proc.go:2255
+0x5af80 4 "BNE" "BNE R5, R30, 2(PC)" "bne $a1, $s7, 8 <runtime.runSafePointFn+0x58>" ref=0x5af88 call=false proc.go:2255
 0x5af84 4 "ORI" "MOVW $1, R8" "ori $a4, $zero, 0x1" ref=0x0 call=false proc.go:2255
 0x5af88 4 "B" "JMP 12(PC)" "b 48 <runtime.runSafePointFn+0x88>" ref=0x5afb8 call=false proc.go:2255
 0x5af8c 4 "ORI" "MOVW $1, R5" "ori $a1, $zero, 0x1" ref=0x0 call=false proc.go:2255
@@ -881,37 +924,43 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x5af98 4 "DBAR" "DBAR" "dbar 0x14" ref=0x0 call=false proc.go:2255
 0x5af9c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:2255
 0x5afa0 4 "LL.W" "LL 0(R6), R30" "ll.w $s7, $a2, 0" ref=0x0 call=false proc.go:2255
-0x5afa4 4 "BNE" "BNE R5, R30, 4(PC)" "bne $a1, $s7, 16" ref=0x0 call=false proc.go:2255
+0x5afa4 4 "BNE" "BNE R5, R30, 4(PC)" "bne $a1, $s7, 16 <runtime.runSafePointFn+0x84>" ref=0x5afb4 call=false proc.go:2255
 0x5afa8 4 "OR" "MOVV R7, R8" "move $a4, $a3" ref=0x0 call=false proc.go:2255
 0x5afac 4 "SC.W" "SC R8, 0(R6)" "sc.w $a4, $a2, 0" ref=0x0 call=false proc.go:2255
-0x5afb0 4 "BEQZ" "BEQ R8, -4(PC)" "beqz $a4, -16" ref=0x0 call=false proc.go:2255
+0x5afb0 4 "BEQZ" "BEQ R8, -4(PC)" "beqz $a4, -16 <runtime.runSafePointFn+0x70>" ref=0x5afa0 call=false proc.go:2255
 0x5afb4 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false proc.go:2255
 0x5afb8 4 "ANDI" "MOVBU R8, R5" "andi $a1, $a4, 0xff" ref=0x0 call=false proc.go:2255
-0x5afbc 4 "BEQZ" "BEQ R5, 28(PC)" "beqz $a1, 112" ref=0x0 call=false proc.go:2255
+0x5afbc 4 "BEQZ" "BEQ R5, 28(PC)" "beqz $a1, 112 <runtime.runSafePointFn+0xfc>" ref=0x5b02c call=false proc.go:2255
 0x5afc0 4 "PCALAU12I" "PCALAU12I $239, R30" "pcalau12i $s7, 239" ref=0x0 call=false proc.go:2258
 0x5afc4 4 "LD.D" "MOVV 104(R30), R29" "ld.d $s6, $s7, 104" ref=0x0 call=false proc.go:2258
 0x5afc8 4 "LD.D" "MOVV 0(R29), R5" "ld.d $a1, $s6, 0" ref=0x0 call=false proc.go:2258
 0x5afcc 4 "JIRL" "CALL (R5)" "jirl $ra, $a1, 0" ref=0x0 call=true proc.go:2258
 0x5afd0 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:2259
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x5afd4 4 "ANDI" "NOOP" "nop" ref=0x0 call=false lock_spinbit.go:161
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x5afd8 4 "PCALAU12I" "PCALAU12I $239, R4" "pcalau12i $a0, 239" ref=0x0 call=false lockrank_off.go:24
 0x5afdc 4 "ADDI.D" "ADDV $-160, R4" "addi.d $a0, $a0, -160" ref=0x0 call=false lockrank_off.go:24
 0x5afe0 4 "BL" "CALL runtime.lock2(SB)" "bl -214448 <runtime.lock2>" ref=0x26a30 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/proc.go
 0x5afe4 4 "PCALAU12I" "PCALAU12I $239, R30" "pcalau12i $s7, 239" ref=0x0 call=false proc.go:2260
 0x5afe8 4 "LD.W" "MOVW 112(R30), R5" "ld.w $a1, $s7, 112" ref=0x0 call=false proc.go:2260
 0x5afec 4 "ADDI.D" "ADDV $-1, R5" "addi.d $a1, $a1, -1" ref=0x0 call=false proc.go:2260
 0x5aff0 4 "PCALAU12I" "PCALAU12I $239, R30" "pcalau12i $s7, 239" ref=0x0 call=false proc.go:2260
 0x5aff4 4 "ST.W" "MOVW R5, 112(R30)" "st.w $a1, $s7, 112" ref=0x0 call=false proc.go:2260
 0x5aff8 4 "BSTRPICK.D" "BSTRPICKV $31, R5, $0, R5" "bstrpick.d $a1, $a1, 0x1f, 0x0" ref=0x0 call=false proc.go:2261
-0x5affc 4 "BNEZ" "BNE R5, 4(PC)" "bnez $a1, 16" ref=0x0 call=false proc.go:2261
+0x5affc 4 "BNEZ" "BNE R5, 4(PC)" "bnez $a1, 16 <runtime.runSafePointFn+0xdc>" ref=0x5b00c call=false proc.go:2261
 0x5b000 4 "PCALAU12I" "PCALAU12I $238, R4" "pcalau12i $a0, 238" ref=0x0 call=false proc.go:2262
 0x5b004 4 "ADDI.D" "ADDV $120, R4" "addi.d $a0, $a0, 120" ref=0x0 call=false proc.go:2262
 0x5b008 4 "BL" "CALL runtime.notewakeup(SB)" "bl -215976 <runtime.notewakeup>" ref=0x26460 call=true proc.go:2262
 0x5b00c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:2264
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x5b010 4 "ANDI" "NOOP" "nop" ref=0x0 call=false lock_spinbit.go:270
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x5b014 4 "PCALAU12I" "PCALAU12I $238, R4" "pcalau12i $a0, 238" ref=0x0 call=false lockrank_off.go:36
 0x5b018 4 "ADDI.D" "ADDV $-160, R4" "addi.d $a0, $a0, -160" ref=0x0 call=false lockrank_off.go:36
 0x5b01c 4 "BL" "CALL runtime.unlock2(SB)" "bl -213164 <runtime.unlock2>" ref=0x26f70 call=true lockrank_off.go:36
+@ /usr/local/go/src/runtime/proc.go
 0x5b020 4 "LD.D" "MOVV 0(R3), R1" "ld.d $ra, $sp, 0" ref=0x0 call=false proc.go:2265
 0x5b024 4 "ADDI.D" "ADDV $16, R3" "addi.d $sp, $sp, 16" ref=0x0 call=false proc.go:2265
 0x5b028 4 "JIRL" "RET" "ret" ref=0x0 call=false proc.go:2265
@@ -921,18 +970,19 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x5b038 4 "OR" "MOVV R1, R31" "move $s8, $ra" ref=0x0 call=false proc.go:2250
 0x5b03c 4 "BL" "CALL runtime.morestack_noctxt.abi0(SB)" "bl 206132 <runtime.morestack_noctxt.abi0>" ref=0x8d570 call=true proc.go:2250
 0x5b040 4 "B" "JMP runtime.runSafePointFn(SB)" "b -272 <runtime.runSafePointFn>" ref=0x5af30 call=false proc.go:2250
-0x5b044 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x5b048 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x5b04c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x5b044 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x5b048 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x5b04c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == runtime.runqput 0x66450 368 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x66450 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false proc.go:7529
 0x66454 4 "SLTU" "SGTU R3, R20" "sltu $t8, $t8, $sp" ref=0x0 call=false proc.go:7529
-0x66458 4 "BEQZ" "BEQ R20, 80(PC)" "beqz $t8, 320" ref=0x0 call=false proc.go:7529
+0x66458 4 "BEQZ" "BEQ R20, 80(PC)" "beqz $t8, 320 <runtime.runqput+0x148>" ref=0x66598 call=false proc.go:7529
 0x6645c 4 "ST.D" "MOVV R1, -40(R3)" "st.d $ra, $sp, -40" ref=0x0 call=false proc.go:7529
 0x66460 4 "ADDI.D" "ADDV $-40, R3" "addi.d $sp, $sp, -40" ref=0x0 call=false proc.go:7529
 0x66464 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false proc.go:7529
 0x66468 4 "ANDI" "MOVBU R6, R8" "andi $a4, $a2, 0xff" ref=0x0 call=false proc.go:7545
-0x6646c 4 "BNEZ" "BNE R8, 42(PC)" "bnez $a4, 168" ref=0x0 call=false proc.go:7545
+0x6646c 4 "BNEZ" "BNE R8, 42(PC)" "bnez $a4, 168 <runtime.runqput+0xc4>" ref=0x66514 call=false proc.go:7545
 0x66470 4 "ST.D" "MOVV R4, 48(R3)" "st.d $a0, $sp, 48" ref=0x0 call=false proc.go:7545
 0x66474 4 "ST.D" "MOVV R5, 32(R3)" "st.d $a1, $sp, 32" ref=0x0 call=false proc.go:7558
 0x66478 4 "B" "JMP 4(PC)" "b 16 <runtime.runqput+0x38>" ref=0x66488 call=false proc.go:7559
@@ -947,22 +997,26 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x6649c 4 "SUB.D" "SUBV R6, R7, R8" "sub.d $a4, $a3, $a2" ref=0x0 call=false proc.go:7561
 0x664a0 4 "BSTRPICK.D" "BSTRPICKV $31, R8, $0, R8" "bstrpick.d $a4, $a4, 0x1f, 0x0" ref=0x0 call=false proc.go:7561
 0x664a4 4 "ORI" "MOVW $256, R9" "ori $a5, $zero, 0x100" ref=0x0 call=false proc.go:7561
-0x664a8 4 "BLTU" "BLTU R8, R9, 7(PC)" "bltu $a4, $a5, 28" ref=0x0 call=false proc.go:7561
+0x664a8 4 "BLTU" "BLTU R8, R9, 7(PC)" "bltu $a4, $a5, 28 <runtime.runqput+0x74>" ref=0x664c4 call=false proc.go:7561
 0x664ac 4 "BL" "CALL runtime.runqputslow(SB)" "bl 276 <runtime.runqputslow>" ref=0x665c0 call=true proc.go:7566
 0x664b0 4 "ANDI" "MOVBU R4, R8" "andi $a4, $a0, 0xff" ref=0x0 call=false proc.go:7566
-0x664b4 4 "BEQZ" "BEQ R8, -13(PC)" "beqz $a4, -52" ref=0x0 call=false proc.go:7566
+0x664b4 4 "BEQZ" "BEQ R8, -13(PC)" "beqz $a4, -52 <runtime.runqput+0x30>" ref=0x66480 call=false proc.go:7566
 0x664b8 4 "LD.D" "MOVV 0(R3), R1" "ld.d $ra, $sp, 0" ref=0x0 call=false proc.go:7567
 0x664bc 4 "ADDI.D" "ADDV $40, R3" "addi.d $sp, $sp, 40" ref=0x0 call=false proc.go:7567
 0x664c0 4 "JIRL" "RET" "ret" ref=0x0 call=false proc.go:7567
 0x664c4 4 "ADDI.D" "ADDV $408, R4, R6" "addi.d $a2, $a0, 408" ref=0x0 call=false proc.go:7562
 0x664c8 4 "ANDI" "MOVBU R7, R8" "andi $a4, $a3, 0xff" ref=0x0 call=false proc.go:7562
+@ /usr/local/go/src/runtime/runtime2.go
 0x664cc 4 "SLLI.D" "SLLV $3, R8" "slli.d $a4, $a4, 0x3" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x664d0 4 "ADDI.D" "ADDV $404, R4" "addi.d $a0, $a0, 404" ref=0x0 call=false proc.go:7560
+@ /usr/local/go/src/runtime/runtime2.go
 0x664d4 4 "STX.D" "MOVV R5, (R6)(R8)" "stx.d $a1, $a2, $a4" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x664d8 4 "PCALAU12I" "PCALAU12I $257, R30" "pcalau12i $s7, 257" ref=0x0 call=false proc.go:7563
 0x664dc 4 "LD.BU" "MOVBU 1421(R30), R5" "ld.bu $a1, $s7, 1421" ref=0x0 call=false proc.go:7563
 0x664e0 4 "ADDI.D" "ADDV $1, R7, R6" "addi.d $a2, $a3, 1" ref=0x0 call=false proc.go:7563
-0x664e4 4 "BEQZ" "BEQ R5, 5(PC)" "beqz $a1, 20" ref=0x0 call=false proc.go:7563
+0x664e4 4 "BEQZ" "BEQ R5, 5(PC)" "beqz $a1, 20 <runtime.runqput+0xa8>" ref=0x664f8 call=false proc.go:7563
 0x664e8 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false proc.go:7563
 0x664ec 4 "ST.W" "MOVW R6, 0(R4)" "st.w $a2, $a0, 0" ref=0x0 call=false proc.go:7563
 0x664f0 4 "DBAR" "DBAR" "dbar 0x18" ref=0x0 call=false proc.go:7563
@@ -974,19 +1028,22 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66508 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7564
 0x6650c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7564
 0x66510 4 "OR" "MOVV R11, R5" "move $a1, $a7" ref=0x0 call=false proc.go:7548
+@ /usr/local/go/src/runtime/runtime2.go
 0x66514 4 "PCALAU12I" "PCALAU12I $257, R30" "pcalau12i $s7, 257" ref=0x0 call=false runtime2.go:252
 0x66518 4 "LD.BU" "MOVBU 1419(R30), R8" "ld.bu $a4, $s7, 1419" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x6651c 4 "LU12I.W" "LU12IW $1, R30" "lu12i.w $s7, 1" ref=0x0 call=false proc.go:7547
 0x66520 4 "ADD.D" "ADDV R4, R30" "add.d $s7, $s7, $a0" ref=0x0 call=false proc.go:7547
 0x66524 4 "LD.D" "MOVV -1640(R30), R9" "ld.d $a5, $s7, -1640" ref=0x0 call=false proc.go:7547
 0x66528 4 "ORI" "MOVW $2456, R30" "ori $s7, $zero, 0x998" ref=0x0 call=false proc.go:7547
 0x6652c 4 "ADD.D" "ADDV R30, R4, R10" "add.d $a6, $a0, $s7" ref=0x0 call=false proc.go:7547
 0x66530 4 "OR" "MOVV R5, R11" "move $a7, $a1" ref=0x0 call=false proc.go:7548
-0x66534 4 "BEQZ" "BEQ R8, 7(PC)" "beqz $a4, 28" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/runtime2.go
+0x66534 4 "BEQZ" "BEQ R8, 7(PC)" "beqz $a4, 28 <runtime.runqput+0x100>" ref=0x66550 call=false runtime2.go:252
 0x66538 4 "OR" "MOVV R0, R8" "move $a4, $zero" ref=0x0 call=false runtime2.go:252
 0x6653c 4 "OR" "MOVV R9, R30" "move $s7, $a5" ref=0x0 call=false runtime2.go:252
 0x66540 4 "AMCAS_DB.D" "AMCASDBV R5, (R10), R30" "amcas_db.d $s7, $a1, $a6" ref=0x0 call=false runtime2.go:252
-0x66544 4 "BNE" "BNE R9, R30, 2(PC)" "bne $a5, $s7, 8" ref=0x0 call=false runtime2.go:252
+0x66544 4 "BNE" "BNE R9, R30, 2(PC)" "bne $a5, $s7, 8 <runtime.runqput+0xfc>" ref=0x6654c call=false runtime2.go:252
 0x66548 4 "ORI" "MOVW $1, R8" "ori $a4, $zero, 0x1" ref=0x0 call=false runtime2.go:252
 0x6654c 4 "B" "JMP 11(PC)" "b 44 <runtime.runqput+0x128>" ref=0x66578 call=false runtime2.go:252
 0x66550 4 "OR" "MOVV R0, R8" "move $a4, $zero" ref=0x0 call=false runtime2.go:252
@@ -994,14 +1051,15 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66558 4 "ANDI" "NOOP" "nop" ref=0x0 call=false runtime2.go:252
 0x6655c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false runtime2.go:252
 0x66560 4 "LL.D" "LLV 0(R10), R30" "ll.d $s7, $a6, 0" ref=0x0 call=false runtime2.go:252
-0x66564 4 "BNE" "BNE R9, R30, 4(PC)" "bne $a5, $s7, 16" ref=0x0 call=false runtime2.go:252
+0x66564 4 "BNE" "BNE R9, R30, 4(PC)" "bne $a5, $s7, 16 <runtime.runqput+0x124>" ref=0x66574 call=false runtime2.go:252
 0x66568 4 "OR" "MOVV R5, R8" "move $a4, $a1" ref=0x0 call=false runtime2.go:252
 0x6656c 4 "SC.D" "SCV R8, 0(R10)" "sc.d $a4, $a6, 0" ref=0x0 call=false runtime2.go:252
-0x66570 4 "BEQZ" "BEQ R8, -4(PC)" "beqz $a4, -16" ref=0x0 call=false runtime2.go:252
+0x66570 4 "BEQZ" "BEQ R8, -4(PC)" "beqz $a4, -16 <runtime.runqput+0x110>" ref=0x66560 call=false runtime2.go:252
 0x66574 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x66578 4 "ANDI" "MOVBU R8" "andi $a4, $a4, 0xff" ref=0x0 call=false proc.go:7548
-0x6657c 4 "BEQZ" "BEQ R8, -27(PC)" "beqz $a4, -108" ref=0x0 call=false proc.go:7548
-0x66580 4 "BEQZ" "BEQ R9, 3(PC)" "beqz $a5, 12" ref=0x0 call=false proc.go:7551
+0x6657c 4 "BEQZ" "BEQ R8, -27(PC)" "beqz $a4, -108 <runtime.runqput+0xc0>" ref=0x66510 call=false proc.go:7548
+0x66580 4 "BEQZ" "BEQ R9, 3(PC)" "beqz $a5, 12 <runtime.runqput+0x13c>" ref=0x6658c call=false proc.go:7551
 0x66584 4 "OR" "MOVV R9, R5" "move $a1, $a5" ref=0x0 call=false proc.go:7558
 0x66588 4 "B" "JMP -70(PC)" "b -280 <runtime.runqput+0x20>" ref=0x66470 call=false proc.go:7555
 0x6658c 4 "LD.D" "MOVV 0(R3), R1" "ld.d $ra, $sp, 0" ref=0x0 call=false proc.go:7552
@@ -1016,12 +1074,13 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x665b0 4 "LD.D" "MOVV 16(R3), R5" "ld.d $a1, $sp, 16" ref=0x0 call=false proc.go:7529
 0x665b4 4 "LD.BU" "MOVBU 24(R3), R6" "ld.bu $a2, $sp, 24" ref=0x0 call=false proc.go:7529
 0x665b8 4 "B" "JMP runtime.runqput(SB)" "b -360 <runtime.runqput>" ref=0x66450 call=false proc.go:7529
-0x665bc 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x665bc 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == runtime.runqputslow 0x665c0 640 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x665c0 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false proc.go:7575
 0x665c4 4 "ADDI.D" "ADDV $-952, R3, R24" "addi.d $s1, $sp, -952" ref=0x0 call=false proc.go:7575
 0x665c8 4 "SLTU" "SGTU R24, R20" "sltu $t8, $t8, $s1" ref=0x0 call=false proc.go:7575
-0x665cc 4 "BEQZ" "BEQ R20, 145(PC)" "beqz $t8, 580" ref=0x0 call=false proc.go:7575
+0x665cc 4 "BEQZ" "BEQ R20, 145(PC)" "beqz $t8, 580 <runtime.runqputslow+0x250>" ref=0x66810 call=false proc.go:7575
 0x665d0 4 "ST.D" "MOVV R1, -1080(R3)" "st.d $ra, $sp, -1080" ref=0x0 call=false proc.go:7575
 0x665d4 4 "ADDI.D" "ADDV $-1080, R3" "addi.d $sp, $sp, -1080" ref=0x0 call=false proc.go:7575
 0x665d8 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false proc.go:7575
@@ -1029,7 +1088,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x665e0 4 "ADDI.D" "ADDV $1024, R8, R9" "addi.d $a5, $a4, 1024" ref=0x0 call=false proc.go:7576
 0x665e4 4 "PCALAU12I" "PCALAU12I $257, R30" "pcalau12i $s7, 257" ref=0x0 call=false proc.go:7576
 0x665e8 4 "LD.BU" "MOVBU 1422(R30), R30" "ld.bu $s7, $s7, 1422" ref=0x0 call=false proc.go:7576
-0x665ec 4 "BNEZ" "BNE R30, 12(PC)" "bnez $s7, 48" ref=0x0 call=false proc.go:7576
+0x665ec 4 "BNEZ" "BNE R30, 12(PC)" "bnez $s7, 48 <runtime.runqputslow+0x5c>" ref=0x6661c call=false proc.go:7576
 0x665f0 4 "ST.D" "MOVV R0, 0(R8)" "st.d $zero, $a4, 0" ref=0x0 call=false proc.go:7576
 0x665f4 4 "ST.D" "MOVV R0, 8(R8)" "st.d $zero, $a4, 8" ref=0x0 call=false proc.go:7576
 0x665f8 4 "ST.D" "MOVV R0, 16(R8)" "st.d $zero, $a4, 16" ref=0x0 call=false proc.go:7576
@@ -1039,20 +1098,20 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66608 4 "ST.D" "MOVV R0, 48(R8)" "st.d $zero, $a4, 48" ref=0x0 call=false proc.go:7576
 0x6660c 4 "ST.D" "MOVV R0, 56(R8)" "st.d $zero, $a4, 56" ref=0x0 call=false proc.go:7576
 0x66610 4 "ADDI.D" "ADDV $64, R8" "addi.d $a4, $a4, 64" ref=0x0 call=false proc.go:7576
-0x66614 4 "BNE" "BNE R9, R8, -9(PC)" "bne $a5, $a4, -36" ref=0x0 call=false proc.go:7576
+0x66614 4 "BNE" "BNE R9, R8, -9(PC)" "bne $a5, $a4, -36 <runtime.runqputslow+0x30>" ref=0x665f0 call=false proc.go:7576
 0x66618 4 "B" "JMP 8(PC)" "b 32 <runtime.runqputslow+0x78>" ref=0x66638 call=false proc.go:7576
-0x6661c 4 "" "BYTE 0xff7f2771" ".byte 0xff7f2771" ref=0x0 call=false proc.go:7576
-0x66620 4 "" "BYTE 0x1f01402c" ".byte 0x1f01402c" ref=0x0 call=false proc.go:7576
-0x66624 4 "" "BYTE 0x1f41402c" ".byte 0x1f41402c" ref=0x0 call=false proc.go:7576
-0x66628 4 "" "BYTE 0x1f81402c" ".byte 0x1f81402c" ref=0x0 call=false proc.go:7576
-0x6662c 4 "" "BYTE 0x1fc1402c" ".byte 0x1fc1402c" ref=0x0 call=false proc.go:7576
+0x6661c 4 "" "BYTE 0xff, 0x7f, 0x27, 0x71" ".byte 0xff, 0x7f, 0x27, 0x71" ref=0x0 call=false proc.go:7576
+0x66620 4 "" "BYTE 0x1f, 0x01, 0x40, 0x2c" ".byte 0x1f, 0x01, 0x40, 0x2c" ref=0x0 call=false proc.go:7576
+0x66624 4 "" "BYTE 0x1f, 0x41, 0x40, 0x2c" ".byte 0x1f, 0x41, 0x40, 0x2c" ref=0x0 call=false proc.go:7576
+0x66628 4 "" "BYTE 0x1f, 0x81, 0x40, 0x2c" ".byte 0x1f, 0x81, 0x40, 0x2c" ref=0x0 call=false proc.go:7576
+0x6662c 4 "" "BYTE 0x1f, 0xc1, 0x40, 0x2c" ".byte 0x1f, 0xc1, 0x40, 0x2c" ref=0x0 call=false proc.go:7576
 0x66630 4 "ADDI.D" "ADDV $64, R8" "addi.d $a4, $a4, 64" ref=0x0 call=false proc.go:7576
-0x66634 4 "BNE" "BNE R9, R8, -5(PC)" "bne $a5, $a4, -20" ref=0x0 call=false proc.go:7576
+0x66634 4 "BNE" "BNE R9, R8, -5(PC)" "bne $a5, $a4, -20 <runtime.runqputslow+0x60>" ref=0x66620 call=false proc.go:7576
 0x66638 4 "ST.D" "MOVV R0, 0(R8)" "st.d $zero, $a4, 0" ref=0x0 call=false proc.go:7576
 0x6663c 4 "SUB.D" "SUBV R6, R7" "sub.d $a3, $a3, $a2" ref=0x0 call=false proc.go:7579
 0x66640 4 "SRLI.W" "SRL $1, R7" "srli.w $a3, $a3, 0x1" ref=0x0 call=false proc.go:7580
 0x66644 4 "XORI" "XOR $128, R7" "xori $a3, $a3, 0x80" ref=0x0 call=false proc.go:7581
-0x66648 4 "BNEZ" "BNE R7, 109(PC)" "bnez $a3, 436" ref=0x0 call=false proc.go:7581
+0x66648 4 "BNEZ" "BNE R7, 109(PC)" "bnez $a3, 436 <runtime.runqputslow+0x23c>" ref=0x667fc call=false proc.go:7581
 0x6664c 4 "OR" "MOVV R0, R7" "move $a3, $zero" ref=0x0 call=false proc.go:7581
 0x66650 4 "B" "JMP 15(PC)" "b 60 <runtime.runqputslow+0xcc>" ref=0x6668c call=false proc.go:7581
 0x66654 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7581
@@ -1071,18 +1130,18 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66688 4 "ADDI.D" "ADDV $1, R7" "addi.d $a3, $a3, 1" ref=0x0 call=false proc.go:7584
 0x6668c 4 "BSTRPICK.D" "BSTRPICKV $31, R7, $0, R8" "bstrpick.d $a4, $a3, 0x1f, 0x0" ref=0x0 call=false proc.go:7584
 0x66690 4 "ORI" "MOVW $128, R9" "ori $a5, $zero, 0x80" ref=0x0 call=false proc.go:7584
-0x66694 4 "BLTU" "BLTU R8, R9, -13(PC)" "bltu $a4, $a5, -52" ref=0x0 call=false proc.go:7584
+0x66694 4 "BLTU" "BLTU R8, R9, -13(PC)" "bltu $a4, $a5, -52 <runtime.runqputslow+0xa0>" ref=0x66660 call=false proc.go:7584
 0x66698 4 "LD.B" "MOVB 0(R4), R30" "ld.b $s7, $a0, 0" ref=0x0 call=false proc.go:7587
 0x6669c 4 "PCALAU12I" "PCALAU12I $257, R30" "pcalau12i $s7, 257" ref=0x0 call=false proc.go:7587
 0x666a0 4 "LD.BU" "MOVBU 1419(R30), R7" "ld.bu $a3, $s7, 1419" ref=0x0 call=false proc.go:7587
 0x666a4 4 "ADDI.D" "ADDV $400, R4, R8" "addi.d $a4, $a0, 400" ref=0x0 call=false proc.go:7587
 0x666a8 4 "ADDI.D" "ADDV $128, R6, R10" "addi.d $a6, $a2, 128" ref=0x0 call=false proc.go:7587
-0x666ac 4 "BEQZ" "BEQ R7, 8(PC)" "beqz $a3, 32" ref=0x0 call=false proc.go:7587
+0x666ac 4 "BEQZ" "BEQ R7, 8(PC)" "beqz $a3, 32 <runtime.runqputslow+0x10c>" ref=0x666cc call=false proc.go:7587
 0x666b0 4 "SLL.W" "MOVW R6" "sll.w $a2, $a2, $zero" ref=0x0 call=false proc.go:7587
 0x666b4 4 "OR" "MOVV R0, R7" "move $a3, $zero" ref=0x0 call=false proc.go:7587
 0x666b8 4 "OR" "MOVV R6, R30" "move $s7, $a2" ref=0x0 call=false proc.go:7587
 0x666bc 4 "AMCAS_DB.W" "AMCASDBW R10, (R8), R30" "amcas_db.w $s7, $a6, $a4" ref=0x0 call=false proc.go:7587
-0x666c0 4 "BNE" "BNE R6, R30, 2(PC)" "bne $a2, $s7, 8" ref=0x0 call=false proc.go:7587
+0x666c0 4 "BNE" "BNE R6, R30, 2(PC)" "bne $a2, $s7, 8 <runtime.runqputslow+0x108>" ref=0x666c8 call=false proc.go:7587
 0x666c4 4 "ORI" "MOVW $1, R7" "ori $a3, $zero, 0x1" ref=0x0 call=false proc.go:7587
 0x666c8 4 "B" "JMP 12(PC)" "b 48 <runtime.runqputslow+0x138>" ref=0x666f8 call=false proc.go:7587
 0x666cc 4 "SLL.W" "MOVW R6" "sll.w $a2, $a2, $zero" ref=0x0 call=false proc.go:7587
@@ -1091,13 +1150,13 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x666d8 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7587
 0x666dc 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7587
 0x666e0 4 "LL.W" "LL 0(R8), R30" "ll.w $s7, $a4, 0" ref=0x0 call=false proc.go:7587
-0x666e4 4 "BNE" "BNE R6, R30, 4(PC)" "bne $a2, $s7, 16" ref=0x0 call=false proc.go:7587
+0x666e4 4 "BNE" "BNE R6, R30, 4(PC)" "bne $a2, $s7, 16 <runtime.runqputslow+0x134>" ref=0x666f4 call=false proc.go:7587
 0x666e8 4 "OR" "MOVV R10, R7" "move $a3, $a6" ref=0x0 call=false proc.go:7587
 0x666ec 4 "SC.W" "SC R7, 0(R8)" "sc.w $a3, $a4, 0" ref=0x0 call=false proc.go:7587
-0x666f0 4 "BEQZ" "BEQ R7, -4(PC)" "beqz $a3, -16" ref=0x0 call=false proc.go:7587
+0x666f0 4 "BEQZ" "BEQ R7, -4(PC)" "beqz $a3, -16 <runtime.runqputslow+0x120>" ref=0x666e0 call=false proc.go:7587
 0x666f4 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false proc.go:7587
 0x666f8 4 "ANDI" "MOVBU R7, R6" "andi $a2, $a3, 0xff" ref=0x0 call=false proc.go:7587
-0x666fc 4 "BEQZ" "BEQ R6, 4(PC)" "beqz $a2, 16" ref=0x0 call=false proc.go:7587
+0x666fc 4 "BEQZ" "BEQ R6, 4(PC)" "beqz $a2, 16 <runtime.runqputslow+0x14c>" ref=0x6670c call=false proc.go:7587
 0x66700 4 "ST.D" "MOVV R5, 1072(R3)" "st.d $a1, $sp, 1072" ref=0x0 call=false proc.go:7590
 0x66704 4 "OR" "MOVV R0, R5" "move $a1, $zero" ref=0x0 call=false proc.go:7600
 0x66708 4 "B" "JMP 15(PC)" "b 60 <runtime.runqputslow+0x184>" ref=0x66744 call=false proc.go:7600
@@ -1116,7 +1175,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x6673c 4 "LDX.D" "MOVV (R7)(R8), R8" "ldx.d $a4, $a3, $a4" ref=0x0 call=false proc.go:7601
 0x66740 4 "ST.D" "MOVV R8, 160(R6)" "st.d $a4, $a2, 160" ref=0x0 call=false proc.go:7601
 0x66744 4 "BSTRPICK.D" "BSTRPICKV $31, R5, $0, R6" "bstrpick.d $a2, $a1, 0x1f, 0x0" ref=0x0 call=false proc.go:7600
-0x66748 4 "BLTU" "BLTU R6, R9, -10(PC)" "bltu $a2, $a5, -40" ref=0x0 call=false proc.go:7600
+0x66748 4 "BLTU" "BLTU R6, R9, -10(PC)" "bltu $a2, $a5, -40 <runtime.runqputslow+0x160>" ref=0x66720 call=false proc.go:7600
 0x6674c 4 "LD.D" "MOVV 48(R3), R5" "ld.d $a1, $sp, 48" ref=0x0 call=false proc.go:7604
 0x66750 4 "LD.D" "MOVV 1072(R3), R6" "ld.d $a2, $sp, 1072" ref=0x0 call=false proc.go:7604
 0x66754 4 "ST.D" "MOVV R5, 24(R3)" "st.d $a1, $sp, 24" ref=0x0 call=false proc.go:7604
@@ -1124,20 +1183,25 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x6675c 4 "ORI" "MOVW $129, R5" "ori $a1, $zero, 0x81" ref=0x0 call=false proc.go:7604
 0x66760 4 "ST.W" "MOVW R5, 40(R3)" "st.w $a1, $sp, 40" ref=0x0 call=false proc.go:7604
 0x66764 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7607
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x66768 4 "ANDI" "NOOP" "nop" ref=0x0 call=false lock_spinbit.go:161
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x6676c 4 "PCALAU12I" "PCALAU12I $227, R4" "pcalau12i $a0, 227" ref=0x0 call=false lockrank_off.go:24
 0x66770 4 "ADDI.D" "ADDV $-160, R4" "addi.d $a0, $a0, -160" ref=0x0 call=false lockrank_off.go:24
 0x66774 4 "BL" "CALL runtime.lock2(SB)" "bl -261444 <runtime.lock2>" ref=0x26a30 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/proc.go
 0x66778 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7608
 0x6677c 4 "LD.W" "MOVW 40(R3), R5" "ld.w $a1, $sp, 40" ref=0x0 call=false proc.go:7326
 0x66780 4 "LD.D" "MOVV 32(R3), R6" "ld.d $a2, $sp, 32" ref=0x0 call=false proc.go:7326
-0x66784 4 "BEQZ" "BEQ R6, 18(PC)" "beqz $a2, 72" ref=0x0 call=false proc.go:7838
+0x66784 4 "BEQZ" "BEQ R6, 18(PC)" "beqz $a2, 72 <runtime.runqputslow+0x20c>" ref=0x667cc call=false proc.go:7838
+@ /usr/local/go/src/runtime/runtime2.go
 0x66788 4 "OR" "MOVV R6, R7" "move $a3, $a2" ref=0x0 call=false runtime2.go:245
+@ /usr/local/go/src/runtime/proc.go
 0x6678c 4 "LD.D" "MOVV 24(R3), R8" "ld.d $a4, $sp, 24" ref=0x0 call=false proc.go:7326
 0x66790 4 "ST.D" "MOVV R0, 160(R6)" "st.d $zero, $a2, 160" ref=0x0 call=false proc.go:7841
 0x66794 4 "PCALAU12I" "PCALAU12I $227, R30" "pcalau12i $s7, 227" ref=0x0 call=false proc.go:7842
 0x66798 4 "LD.D" "MOVV -56(R30), R6" "ld.d $a2, $s7, -56" ref=0x0 call=false proc.go:7842
-0x6679c 4 "BEQZ" "BEQ R6, 3(PC)" "beqz $a2, 12" ref=0x0 call=false proc.go:7842
+0x6679c 4 "BEQZ" "BEQ R6, 3(PC)" "beqz $a2, 12 <runtime.runqputslow+0x1e8>" ref=0x667a8 call=false proc.go:7842
 0x667a0 4 "ST.D" "MOVV R8, 160(R6)" "st.d $a4, $a2, 160" ref=0x0 call=false proc.go:7843
 0x667a4 4 "B" "JMP 3(PC)" "b 12 <runtime.runqputslow+0x1f0>" ref=0x667b0 call=false proc.go:7843
 0x667a8 4 "PCALAU12I" "PCALAU12I $227, R30" "pcalau12i $s7, 227" ref=0x0 call=false proc.go:7845
@@ -1153,10 +1217,13 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x667d0 4 "ST.D" "MOVV R0, 32(R3)" "st.d $zero, $sp, 32" ref=0x0 call=false proc.go:7327
 0x667d4 4 "ST.W" "MOVW R0, 40(R3)" "st.w $zero, $sp, 40" ref=0x0 call=false proc.go:7327
 0x667d8 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7609
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x667dc 4 "ANDI" "NOOP" "nop" ref=0x0 call=false lock_spinbit.go:270
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x667e0 4 "PCALAU12I" "PCALAU12I $227, R4" "pcalau12i $a0, 227" ref=0x0 call=false lockrank_off.go:36
 0x667e4 4 "ADDI.D" "ADDV $-160, R4" "addi.d $a0, $a0, -160" ref=0x0 call=false lockrank_off.go:36
 0x667e8 4 "BL" "CALL runtime.unlock2(SB)" "bl -260216 <runtime.unlock2>" ref=0x26f70 call=true lockrank_off.go:36
+@ /usr/local/go/src/runtime/proc.go
 0x667ec 4 "ORI" "MOVW $1, R4" "ori $a0, $zero, 0x1" ref=0x0 call=false proc.go:7610
 0x667f0 4 "LD.D" "MOVV 0(R3), R1" "ld.d $ra, $sp, 0" ref=0x0 call=false proc.go:7610
 0x667f4 4 "ADDI.D" "ADDV $1080, R3" "addi.d $sp, $sp, 1080" ref=0x0 call=false proc.go:7610
@@ -1177,11 +1244,12 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66830 4 "LD.WU" "MOVWU 24(R3), R6" "ld.wu $a2, $sp, 24" ref=0x0 call=false proc.go:7575
 0x66834 4 "LD.WU" "MOVWU 28(R3), R7" "ld.wu $a3, $sp, 28" ref=0x0 call=false proc.go:7575
 0x66838 4 "B" "JMP runtime.runqputslow(SB)" "b -632 <runtime.runqputslow>" ref=0x665c0 call=false proc.go:7575
-0x6683c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x6683c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == runtime.runqputbatch 0x66840 176 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x66840 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7616
 0x66844 4 "LD.D" "MOVV 0(R5), R6" "ld.d $a2, $a1, 0" ref=0x0 call=false proc.go:7810
-0x66848 4 "BEQZ" "BEQ R6, 7(PC)" "beqz $a2, 28" ref=0x0 call=false proc.go:7617
+0x66848 4 "BEQZ" "BEQ R6, 7(PC)" "beqz $a2, 28 <runtime.runqputbatch+0x24>" ref=0x66864 call=false proc.go:7617
 0x6684c 4 "LD.B" "MOVB 0(R4), R30" "ld.b $s7, $a0, 0" ref=0x0 call=false proc.go:7620
 0x66850 4 "ADDI.D" "ADDV $400, R4, R6" "addi.d $a2, $a0, 400" ref=0x0 call=false proc.go:7620
 0x66854 4 "LD.W" "MOVW 0(R6), R6" "ld.w $a2, $a2, 0" ref=0x0 call=false proc.go:7620
@@ -1193,21 +1261,23 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x6686c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7618
 0x66870 4 "ADDI.D" "ADDV $408, R4, R9" "addi.d $a5, $a0, 408" ref=0x0 call=false proc.go:7625
 0x66874 4 "ANDI" "MOVBU R7, R11" "andi $a7, $a3, 0xff" ref=0x0 call=false proc.go:7625
+@ /usr/local/go/src/runtime/runtime2.go
 0x66878 4 "SLLI.D" "SLLV $3, R11" "slli.d $a7, $a7, 0x3" ref=0x0 call=false runtime2.go:248
 0x6687c 4 "STX.D" "MOVV R8, (R9)(R11)" "stx.d $a4, $a5, $a7" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x66880 4 "ADDI.D" "ADDV $1, R7" "addi.d $a3, $a3, 1" ref=0x0 call=false proc.go:7626
 0x66884 4 "LD.D" "MOVV 0(R5), R8" "ld.d $a4, $a1, 0" ref=0x0 call=false proc.go:7810
-0x66888 4 "BEQZ" "BEQ R8, 16(PC)" "beqz $a4, 64" ref=0x0 call=false proc.go:7623
+0x66888 4 "BEQZ" "BEQ R8, 16(PC)" "beqz $a4, 64 <runtime.runqputbatch+0x88>" ref=0x668c8 call=false proc.go:7623
 0x6688c 4 "SUB.D" "SUBV R6, R7, R9" "sub.d $a5, $a3, $a2" ref=0x0 call=false proc.go:7623
 0x66890 4 "BSTRPICK.D" "BSTRPICKV $31, R9, $0, R9" "bstrpick.d $a5, $a5, 0x1f, 0x0" ref=0x0 call=false proc.go:7623
 0x66894 4 "ORI" "MOVW $256, R10" "ori $a6, $zero, 0x100" ref=0x0 call=false proc.go:7623
-0x66898 4 "BGEU" "BGEU R9, R10, 12(PC)" "bgeu $a5, $a6, 48" ref=0x0 call=false proc.go:7623
+0x66898 4 "BGEU" "BGEU R9, R10, 12(PC)" "bgeu $a5, $a6, 48 <runtime.runqputbatch+0x88>" ref=0x668c8 call=false proc.go:7623
 0x6689c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7624
 0x668a0 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7854
-0x668a4 4 "BEQZ" "BEQ R8, -13(PC)" "beqz $a4, -52" ref=0x0 call=false proc.go:7855
+0x668a4 4 "BEQZ" "BEQ R8, -13(PC)" "beqz $a4, -52 <runtime.runqputbatch+0x30>" ref=0x66870 call=false proc.go:7855
 0x668a8 4 "LD.D" "MOVV 160(R8), R9" "ld.d $a5, $a4, 160" ref=0x0 call=false proc.go:7856
 0x668ac 4 "ST.D" "MOVV R9, 0(R5)" "st.d $a5, $a1, 0" ref=0x0 call=false proc.go:7856
-0x668b0 4 "BNEZ" "BNE R9, 2(PC)" "bnez $a5, 8" ref=0x0 call=false proc.go:7857
+0x668b0 4 "BNEZ" "BNE R9, 2(PC)" "bnez $a5, 8 <runtime.runqputbatch+0x78>" ref=0x668b8 call=false proc.go:7857
 0x668b4 4 "ST.D" "MOVV R0, 8(R5)" "st.d $zero, $a1, 8" ref=0x0 call=false proc.go:7858
 0x668b8 4 "LD.W" "MOVW 16(R5), R9" "ld.w $a5, $a1, 16" ref=0x0 call=false proc.go:7860
 0x668bc 4 "ADDI.D" "ADDV $-1, R9" "addi.d $a5, $a5, -1" ref=0x0 call=false proc.go:7860
@@ -1216,7 +1286,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x668c8 4 "PCALAU12I" "PCALAU12I $257, R30" "pcalau12i $s7, 257" ref=0x0 call=false proc.go:7640
 0x668cc 4 "LD.BU" "MOVBU 1421(R30), R5" "ld.bu $a1, $s7, 1421" ref=0x0 call=false proc.go:7640
 0x668d0 4 "ADDI.D" "ADDV $404, R4" "addi.d $a0, $a0, 404" ref=0x0 call=false proc.go:7640
-0x668d4 4 "BEQZ" "BEQ R5, 5(PC)" "beqz $a1, 20" ref=0x0 call=false proc.go:7640
+0x668d4 4 "BEQZ" "BEQ R5, 5(PC)" "beqz $a1, 20 <runtime.runqputbatch+0xa8>" ref=0x668e8 call=false proc.go:7640
 0x668d8 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false proc.go:7640
 0x668dc 4 "ST.W" "MOVW R7, 0(R4)" "st.w $a3, $a0, 0" ref=0x0 call=false proc.go:7640
 0x668e0 4 "DBAR" "DBAR" "dbar 0x18" ref=0x0 call=false proc.go:7640
@@ -1224,6 +1294,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x668e8 4 "AMSWAP_DB.W" "AMSWAPDBW R7, (R4), R0" "amswap_db.w $zero, $a3, $a0" ref=0x0 call=false proc.go:7640
 0x668ec 4 "JIRL" "RET" "ret" ref=0x0 call=false proc.go:7642
 == runtime.runqdrain 0x668f0 512 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x668f0 4 "ST.D" "MOVV R1, -32(R3)" "st.d $ra, $sp, -32" ref=0x0 call=false proc.go:7674
 0x668f4 4 "ADDI.D" "ADDV $-32, R3" "addi.d $sp, $sp, -32" ref=0x0 call=false proc.go:7674
 0x668f8 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false proc.go:7674
@@ -1233,17 +1304,20 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66908 4 "LU12I.W" "LU12IW $1, R30" "lu12i.w $s7, 1" ref=0x0 call=false proc.go:7675
 0x6690c 4 "ADD.D" "ADDV R4, R30" "add.d $s7, $s7, $a0" ref=0x0 call=false proc.go:7675
 0x66910 4 "LD.D" "MOVV -1640(R30), R7" "ld.d $a3, $s7, -1640" ref=0x0 call=false proc.go:7675
-0x66914 4 "BEQZ" "BEQ R7, 43(PC)" "beqz $a3, 172" ref=0x0 call=false proc.go:7676
+0x66914 4 "BEQZ" "BEQ R7, 43(PC)" "beqz $a3, 172 <runtime.runqdrain+0xd0>" ref=0x669c0 call=false proc.go:7676
+@ /usr/local/go/src/runtime/runtime2.go
 0x66918 4 "PCALAU12I" "PCALAU12I $257, R30" "pcalau12i $s7, 257" ref=0x0 call=false runtime2.go:252
 0x6691c 4 "LD.BU" "MOVBU 1419(R30), R8" "ld.bu $a4, $s7, 1419" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x66920 4 "ORI" "MOVW $2456, R30" "ori $s7, $zero, 0x998" ref=0x0 call=false proc.go:7675
 0x66924 4 "ADD.D" "ADDV R30, R4, R9" "add.d $a5, $a0, $s7" ref=0x0 call=false proc.go:7675
-0x66928 4 "BEQZ" "BEQ R8, 8(PC)" "beqz $a4, 32" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/runtime2.go
+0x66928 4 "BEQZ" "BEQ R8, 8(PC)" "beqz $a4, 32 <runtime.runqdrain+0x58>" ref=0x66948 call=false runtime2.go:252
 0x6692c 4 "OR" "MOVV R0, R8" "move $a4, $zero" ref=0x0 call=false runtime2.go:252
 0x66930 4 "OR" "MOVV R0, R10" "move $a6, $zero" ref=0x0 call=false runtime2.go:252
 0x66934 4 "OR" "MOVV R7, R30" "move $s7, $a3" ref=0x0 call=false runtime2.go:252
 0x66938 4 "AMCAS_DB.D" "AMCASDBV R8, (R9), R30" "amcas_db.d $s7, $a4, $a5" ref=0x0 call=false runtime2.go:252
-0x6693c 4 "BNE" "BNE R7, R30, 2(PC)" "bne $a3, $s7, 8" ref=0x0 call=false runtime2.go:252
+0x6693c 4 "BNE" "BNE R7, R30, 2(PC)" "bne $a3, $s7, 8 <runtime.runqdrain+0x54>" ref=0x66944 call=false runtime2.go:252
 0x66940 4 "ORI" "MOVW $1, R10" "ori $a6, $zero, 0x1" ref=0x0 call=false runtime2.go:252
 0x66944 4 "B" "JMP 13(PC)" "b 52 <runtime.runqdrain+0x88>" ref=0x66978 call=false runtime2.go:252
 0x66948 4 "OR" "MOVV R0, R8" "move $a4, $zero" ref=0x0 call=false runtime2.go:252
@@ -1253,25 +1327,34 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66958 4 "ANDI" "NOOP" "nop" ref=0x0 call=false runtime2.go:252
 0x6695c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false runtime2.go:252
 0x66960 4 "LL.D" "LLV 0(R9), R30" "ll.d $s7, $a5, 0" ref=0x0 call=false runtime2.go:252
-0x66964 4 "BNE" "BNE R7, R30, 4(PC)" "bne $a3, $s7, 16" ref=0x0 call=false runtime2.go:252
+0x66964 4 "BNE" "BNE R7, R30, 4(PC)" "bne $a3, $s7, 16 <runtime.runqdrain+0x84>" ref=0x66974 call=false runtime2.go:252
 0x66968 4 "OR" "MOVV R8, R10" "move $a6, $a4" ref=0x0 call=false runtime2.go:252
 0x6696c 4 "SC.D" "SCV R10, 0(R9)" "sc.d $a6, $a5, 0" ref=0x0 call=false runtime2.go:252
-0x66970 4 "BEQZ" "BEQ R10, -4(PC)" "beqz $a6, -16" ref=0x0 call=false runtime2.go:252
+0x66970 4 "BEQZ" "BEQ R10, -4(PC)" "beqz $a6, -16 <runtime.runqdrain+0x70>" ref=0x66960 call=false runtime2.go:252
 0x66974 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x66978 4 "ANDI" "MOVBU R10, R9" "andi $a5, $a6, 0xff" ref=0x0 call=false proc.go:7676
-0x6697c 4 "BEQZ" "BEQ R9, 21(PC)" "beqz $a5, 84" ref=0x0 call=false proc.go:7676
+0x6697c 4 "BEQZ" "BEQ R9, 21(PC)" "beqz $a5, 84 <runtime.runqdrain+0xe0>" ref=0x669d0 call=false proc.go:7676
 0x66980 4 "ST.D" "MOVV R0, 160(R7)" "st.d $zero, $a3, 160" ref=0x0 call=false proc.go:7825
 0x66984 4 "LD.D" "MOVV 16(R3), R9" "ld.d $a5, $sp, 16" ref=0x0 call=false proc.go:7826
-0x66988 4 "BEQZ" "BEQ R9, 4(PC)" "beqz $a5, 16" ref=0x0 call=false proc.go:7826
+0x66988 4 "BEQZ" "BEQ R9, 4(PC)" "beqz $a5, 16 <runtime.runqdrain+0xa8>" ref=0x66998 call=false proc.go:7826
+@ /usr/local/go/src/runtime/runtime2.go
 0x6698c 4 "OR" "MOVV R7, R10" "move $a6, $a3" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x66990 4 "ST.D" "MOVV R7, 160(R9)" "st.d $a3, $a5, 160" ref=0x0 call=false proc.go:7827
 0x66994 4 "B" "JMP 5(PC)" "b 20 <runtime.runqdrain+0xb8>" ref=0x669a8 call=false proc.go:7827
+@ /usr/local/go/src/runtime/runtime2.go
 0x66998 4 "OR" "MOVV R7, R9" "move $a5, $a3" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x6699c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7829
+@ /usr/local/go/src/runtime/runtime2.go
 0x669a0 4 "ST.D" "MOVV R7, 8(R3)" "st.d $a3, $sp, 8" ref=0x0 call=false runtime2.go:248
 0x669a4 4 "OR" "MOVV R9, R10" "move $a6, $a5" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x669a8 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7831
+@ /usr/local/go/src/runtime/runtime2.go
 0x669ac 4 "ST.D" "MOVV R10, 16(R3)" "st.d $a6, $sp, 16" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x669b0 4 "LD.W" "MOVW 24(R3), R7" "ld.w $a3, $sp, 24" ref=0x0 call=false proc.go:7832
 0x669b4 4 "ADDI.D" "ADDV $1, R7" "addi.d $a3, $a3, 1" ref=0x0 call=false proc.go:7832
 0x669b8 4 "ST.W" "MOVW R7, 24(R3)" "st.w $a3, $sp, 24" ref=0x0 call=false proc.go:7832
@@ -1286,17 +1369,17 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x669dc 4 "LD.WU" "MOVWU 404(R4), R10" "ld.wu $a6, $a0, 404" ref=0x0 call=false proc.go:7682
 0x669e0 4 "SUB.D" "SUBV R9, R10, R11" "sub.d $a7, $a6, $a5" ref=0x0 call=false proc.go:7683
 0x669e4 4 "BSTRPICK.D" "BSTRPICKV $31, R11, $0, R11" "bstrpick.d $a7, $a7, 0x1f, 0x0" ref=0x0 call=false proc.go:7684
-0x669e8 4 "BEQZ" "BEQ R11, 28(PC)" "beqz $a7, 112" ref=0x0 call=false proc.go:7684
+0x669e8 4 "BEQZ" "BEQ R11, 28(PC)" "beqz $a7, 112 <runtime.runqdrain+0x168>" ref=0x66a58 call=false proc.go:7684
 0x669ec 4 "ORI" "MOVW $256, R5" "ori $a1, $zero, 0x100" ref=0x0 call=false proc.go:7687
-0x669f0 4 "BLTU" "BLTU R5, R11, -8(PC)" "bltu $a1, $a7, -32" ref=0x0 call=false proc.go:7687
+0x669f0 4 "BLTU" "BLTU R5, R11, -8(PC)" "bltu $a1, $a7, -32 <runtime.runqdrain+0xe0>" ref=0x669d0 call=false proc.go:7687
 0x669f4 4 "PCALAU12I" "PCALAU12I $257, R30" "pcalau12i $s7, 257" ref=0x0 call=false proc.go:7691
 0x669f8 4 "LD.BU" "MOVBU 1419(R30), R12" "ld.bu $t0, $s7, 1419" ref=0x0 call=false proc.go:7691
-0x669fc 4 "BEQZ" "BEQ R12, 8(PC)" "beqz $t0, 32" ref=0x0 call=false proc.go:7691
+0x669fc 4 "BEQZ" "BEQ R12, 8(PC)" "beqz $t0, 32 <runtime.runqdrain+0x12c>" ref=0x66a1c call=false proc.go:7691
 0x66a00 4 "SLL.W" "MOVW R9, R12" "sll.w $t0, $a5, $zero" ref=0x0 call=false proc.go:7691
 0x66a04 4 "OR" "MOVV R0, R13" "move $t1, $zero" ref=0x0 call=false proc.go:7691
 0x66a08 4 "OR" "MOVV R12, R30" "move $s7, $t0" ref=0x0 call=false proc.go:7691
 0x66a0c 4 "AMCAS_DB.W" "AMCASDBW R10, (R7), R30" "amcas_db.w $s7, $a6, $a3" ref=0x0 call=false proc.go:7691
-0x66a10 4 "BNE" "BNE R12, R30, 2(PC)" "bne $t0, $s7, 8" ref=0x0 call=false proc.go:7691
+0x66a10 4 "BNE" "BNE R12, R30, 2(PC)" "bne $t0, $s7, 8 <runtime.runqdrain+0x128>" ref=0x66a18 call=false proc.go:7691
 0x66a14 4 "ORI" "MOVW $1, R13" "ori $t1, $zero, 0x1" ref=0x0 call=false proc.go:7691
 0x66a18 4 "B" "JMP 12(PC)" "b 48 <runtime.runqdrain+0x158>" ref=0x66a48 call=false proc.go:7691
 0x66a1c 4 "SLL.W" "MOVW R9, R12" "sll.w $t0, $a5, $zero" ref=0x0 call=false proc.go:7691
@@ -1305,13 +1388,13 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66a28 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7691
 0x66a2c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7691
 0x66a30 4 "LL.W" "LL 0(R7), R30" "ll.w $s7, $a3, 0" ref=0x0 call=false proc.go:7691
-0x66a34 4 "BNE" "BNE R12, R30, 4(PC)" "bne $t0, $s7, 16" ref=0x0 call=false proc.go:7691
+0x66a34 4 "BNE" "BNE R12, R30, 4(PC)" "bne $t0, $s7, 16 <runtime.runqdrain+0x154>" ref=0x66a44 call=false proc.go:7691
 0x66a38 4 "OR" "MOVV R10, R13" "move $t1, $a6" ref=0x0 call=false proc.go:7691
 0x66a3c 4 "SC.W" "SC R13, 0(R7)" "sc.w $t1, $a3, 0" ref=0x0 call=false proc.go:7691
-0x66a40 4 "BEQZ" "BEQ R13, -4(PC)" "beqz $t1, -16" ref=0x0 call=false proc.go:7691
+0x66a40 4 "BEQZ" "BEQ R13, -4(PC)" "beqz $t1, -16 <runtime.runqdrain+0x140>" ref=0x66a30 call=false proc.go:7691
 0x66a44 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false proc.go:7691
 0x66a48 4 "ANDI" "MOVBU R13, R7" "andi $a3, $t1, 0xff" ref=0x0 call=false proc.go:7691
-0x66a4c 4 "BEQZ" "BEQ R7, -31(PC)" "beqz $a3, -124" ref=0x0 call=false proc.go:7691
+0x66a4c 4 "BEQZ" "BEQ R7, -31(PC)" "beqz $a3, -124 <runtime.runqdrain+0xe0>" ref=0x669d0 call=false proc.go:7691
 0x66a50 4 "OR" "MOVV R0, R7" "move $a3, $zero" ref=0x0 call=false proc.go:7691
 0x66a54 4 "B" "JMP 13(PC)" "b 52 <runtime.runqdrain+0x198>" ref=0x66a88 call=false proc.go:7691
 0x66a58 4 "LD.D" "MOVV 8(R3), R4" "ld.d $a0, $sp, 8" ref=0x0 call=false proc.go:7685
@@ -1321,13 +1404,15 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66a68 4 "JIRL" "RET" "ret" ref=0x0 call=false proc.go:7685
 0x66a6c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7685
 0x66a70 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7831
+@ /usr/local/go/src/runtime/runtime2.go
 0x66a74 4 "ST.D" "MOVV R13, 16(R3)" "st.d $t1, $sp, 16" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x66a78 4 "LD.W" "MOVW 24(R3), R10" "ld.w $a6, $sp, 24" ref=0x0 call=false proc.go:7832
 0x66a7c 4 "ADDI.D" "ADDV $1, R10" "addi.d $a6, $a6, 1" ref=0x0 call=false proc.go:7832
 0x66a80 4 "ST.W" "MOVW R10, 24(R3)" "st.w $a6, $sp, 24" ref=0x0 call=false proc.go:7832
 0x66a84 4 "ADDI.D" "ADDV $1, R7" "addi.d $a3, $a3, 1" ref=0x0 call=false proc.go:7702
 0x66a88 4 "BSTRPICK.D" "BSTRPICKV $31, R7, $0, R10" "bstrpick.d $a6, $a3, 0x1f, 0x0" ref=0x0 call=false proc.go:7702
-0x66a8c 4 "BGEU" "BGEU R10, R11, 17(PC)" "bgeu $a6, $a7, 68" ref=0x0 call=false proc.go:7702
+0x66a8c 4 "BGEU" "BGEU R10, R11, 17(PC)" "bgeu $a6, $a7, 68 <runtime.runqdrain+0x1e0>" ref=0x66ad0 call=false proc.go:7702
 0x66a90 4 "ADDI.D" "ADDV $408, R4, R10" "addi.d $a6, $a0, 408" ref=0x0 call=false proc.go:7703
 0x66a94 4 "ADD.D" "ADDV R9, R7, R12" "add.d $t0, $a3, $a5" ref=0x0 call=false proc.go:7703
 0x66a98 4 "ANDI" "MOVBU R12" "andi $t0, $t0, 0xff" ref=0x0 call=false proc.go:7703
@@ -1336,26 +1421,31 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66aa4 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7704
 0x66aa8 4 "ST.D" "MOVV R0, 160(R10)" "st.d $zero, $a6, 160" ref=0x0 call=false proc.go:7825
 0x66aac 4 "LD.D" "MOVV 16(R3), R12" "ld.d $t0, $sp, 16" ref=0x0 call=false proc.go:7826
-0x66ab0 4 "BEQZ" "BEQ R12, 4(PC)" "beqz $t0, 16" ref=0x0 call=false proc.go:7826
+0x66ab0 4 "BEQZ" "BEQ R12, 4(PC)" "beqz $t0, 16 <runtime.runqdrain+0x1d0>" ref=0x66ac0 call=false proc.go:7826
+@ /usr/local/go/src/runtime/runtime2.go
 0x66ab4 4 "OR" "MOVV R10, R13" "move $t1, $a6" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x66ab8 4 "ST.D" "MOVV R10, 160(R12)" "st.d $a6, $t0, 160" ref=0x0 call=false proc.go:7827
 0x66abc 4 "B" "JMP -19(PC)" "b -76 <runtime.runqdrain+0x180>" ref=0x66a70 call=false proc.go:7827
+@ /usr/local/go/src/runtime/runtime2.go
 0x66ac0 4 "OR" "MOVV R10, R12" "move $t0, $a6" ref=0x0 call=false runtime2.go:248
 0x66ac4 4 "ST.D" "MOVV R10, 8(R3)" "st.d $a6, $sp, 8" ref=0x0 call=false runtime2.go:248
 0x66ac8 4 "OR" "MOVV R12, R13" "move $t1, $t0" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x66acc 4 "B" "JMP -23(PC)" "b -92 <runtime.runqdrain+0x180>" ref=0x66a70 call=false proc.go:7829
 0x66ad0 4 "LD.D" "MOVV 8(R3), R4" "ld.d $a0, $sp, 8" ref=0x0 call=false proc.go:7706
 0x66ad4 4 "LD.D" "MOVV 16(R3), R5" "ld.d $a1, $sp, 16" ref=0x0 call=false proc.go:7706
 0x66ad8 4 "LD.W" "MOVW 24(R3), R6" "ld.w $a2, $sp, 24" ref=0x0 call=false proc.go:7706
 0x66adc 4 "ADDI.D" "ADDV $32, R3" "addi.d $sp, $sp, 32" ref=0x0 call=false proc.go:7706
 0x66ae0 4 "JIRL" "RET" "ret" ref=0x0 call=false proc.go:7706
-0x66ae4 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x66ae8 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x66aec 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x66ae4 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x66ae8 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x66aec 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == runtime.runqgrab 0x66af0 624 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x66af0 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false proc.go:7713
 0x66af4 4 "SLTU" "SGTU R3, R20" "sltu $t8, $t8, $sp" ref=0x0 call=false proc.go:7713
-0x66af8 4 "BEQZ" "BEQ R20, 140(PC)" "beqz $t8, 560" ref=0x0 call=false proc.go:7713
+0x66af8 4 "BEQZ" "BEQ R20, 140(PC)" "beqz $t8, 560 <runtime.runqgrab+0x238>" ref=0x66d28 call=false proc.go:7713
 0x66afc 4 "ST.D" "MOVV R1, -24(R3)" "st.d $ra, $sp, -24" ref=0x0 call=false proc.go:7713
 0x66b00 4 "ADDI.D" "ADDV $-24, R3" "addi.d $sp, $sp, -24" ref=0x0 call=false proc.go:7713
 0x66b04 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false proc.go:7713
@@ -1376,48 +1466,55 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66b40 4 "SRLI.W" "SRL $1, R10, R11" "srli.w $a7, $a6, 0x1" ref=0x0 call=false proc.go:7718
 0x66b44 4 "SUB.D" "SUBV R11, R10" "sub.d $a6, $a6, $a7" ref=0x0 call=false proc.go:7718
 0x66b48 4 "BSTRPICK.D" "BSTRPICKV $31, R10, $0, R11" "bstrpick.d $a7, $a6, 0x1f, 0x0" ref=0x0 call=false proc.go:7719
-0x66b4c 4 "BNEZ" "BNE R11, 58(PC)" "bnez $a7, 232" ref=0x0 call=false proc.go:7719
+0x66b4c 4 "BNEZ" "BNE R11, 58(PC)" "bnez $a7, 232 <runtime.runqgrab+0x144>" ref=0x66c34 call=false proc.go:7719
 0x66b50 4 "ANDI" "MOVBU R7, R8" "andi $a4, $a3, 0xff" ref=0x0 call=false proc.go:7714
-0x66b54 4 "BEQZ" "BEQ R8, 109(PC)" "beqz $a4, 436" ref=0x0 call=false proc.go:7720
+0x66b54 4 "BEQZ" "BEQ R8, 109(PC)" "beqz $a4, 436 <runtime.runqgrab+0x218>" ref=0x66d08 call=false proc.go:7720
 0x66b58 4 "LU12I.W" "LU12IW $1, R30" "lu12i.w $s7, 1" ref=0x0 call=false proc.go:7722
 0x66b5c 4 "ADD.D" "ADDV R4, R30" "add.d $s7, $s7, $a0" ref=0x0 call=false proc.go:7722
 0x66b60 4 "LD.D" "MOVV -1640(R30), R8" "ld.d $a4, $s7, -1640" ref=0x0 call=false proc.go:7722
-0x66b64 4 "BEQZ" "BEQ R8, 105(PC)" "beqz $a4, 420" ref=0x0 call=false proc.go:7722
+0x66b64 4 "BEQZ" "BEQ R8, 105(PC)" "beqz $a4, 420 <runtime.runqgrab+0x218>" ref=0x66d08 call=false proc.go:7722
 0x66b68 4 "LD.WU" "MOVWU 4(R4), R9" "ld.wu $a5, $a0, 4" ref=0x0 call=false proc.go:7723
 0x66b6c 4 "XORI" "XOR $1, R9" "xori $a5, $a5, 0x1" ref=0x0 call=false proc.go:7723
-0x66b70 4 "BNEZ" "BNE R9, 23(PC)" "bnez $a5, 92" ref=0x0 call=false proc.go:7723
+0x66b70 4 "BNEZ" "BNE R9, 23(PC)" "bnez $a5, 92 <runtime.runqgrab+0xdc>" ref=0x66bcc call=false proc.go:7723
 0x66b74 4 "LD.D" "MOVV 48(R4), R9" "ld.d $a5, $a0, 48" ref=0x0 call=false proc.go:7724
-0x66b78 4 "BEQZ" "BEQ R9, 21(PC)" "beqz $a5, 84" ref=0x0 call=false proc.go:7724
+0x66b78 4 "BEQZ" "BEQ R9, 21(PC)" "beqz $a5, 84 <runtime.runqgrab+0xdc>" ref=0x66bcc call=false proc.go:7724
 0x66b7c 4 "ST.D" "MOVV R8, 16(R3)" "st.d $a4, $sp, 16" ref=0x0 call=false proc.go:7722
 0x66b80 4 "LD.D" "MOVV 184(R9), R9" "ld.d $a5, $a5, 184" ref=0x0 call=false proc.go:7725
-0x66b84 4 "BEQZ" "BEQ R9, 11(PC)" "beqz $a5, 44" ref=0x0 call=false proc.go:7725
+0x66b84 4 "BEQZ" "BEQ R9, 11(PC)" "beqz $a5, 44 <runtime.runqgrab+0xc0>" ref=0x66bb0 call=false proc.go:7725
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x66b88 4 "ADDI.D" "ADDV $144, R9" "addi.d $a5, $a5, 144" ref=0x0 call=false types.go:194
+@ /usr/local/go/src/runtime/proc.go
 0x66b8c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:1221
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x66b90 4 "LD.W" "MOVW 0(R9), R9" "ld.w $a5, $a5, 0" ref=0x0 call=false types.go:194
 0x66b94 4 "DBAR" "DBAR" "dbar 0x14" ref=0x0 call=false types.go:194
+@ /usr/local/go/src/runtime/proc.go
 0x66b98 4 "LU12I.W" "LU12IW $-2, R30" "lu12i.w $s7, -2" ref=0x0 call=false proc.go:7725
 0x66b9c 4 "ORI" "OR $4095, R30" "ori $s7, $s7, 0xfff" ref=0x0 call=false proc.go:7725
 0x66ba0 4 "AND" "AND R30, R9" "and $a5, $a5, $s7" ref=0x0 call=false proc.go:7725
 0x66ba4 4 "BSTRPICK.D" "BSTRPICKV $31, R9, $0, R9" "bstrpick.d $a5, $a5, 0x1f, 0x0" ref=0x0 call=false proc.go:7725
 0x66ba8 4 "XORI" "XOR $3, R9" "xori $a5, $a5, 0x3" ref=0x0 call=false proc.go:7725
-0x66bac 4 "BEQZ" "BEQ R9, 8(PC)" "beqz $a5, 32" ref=0x0 call=false proc.go:7725
+0x66bac 4 "BEQZ" "BEQ R9, 8(PC)" "beqz $a5, 32 <runtime.runqgrab+0xdc>" ref=0x66bcc call=false proc.go:7725
 0x66bb0 4 "ORI" "MOVW $3, R4" "ori $a0, $zero, 0x3" ref=0x0 call=false proc.go:7746
 0x66bb4 4 "BL" "CALL runtime.usleep(SB)" "bl 174364 <runtime.usleep>" ref=0x914d0 call=true proc.go:7746
 0x66bb8 4 "LD.D" "MOVV 32(R3), R4" "ld.d $a0, $sp, 32" ref=0x0 call=false proc.go:7756
 0x66bbc 4 "LD.D" "MOVV 40(R3), R5" "ld.d $a1, $sp, 40" ref=0x0 call=false proc.go:7770
 0x66bc0 4 "LD.WU" "MOVWU 48(R3), R6" "ld.wu $a2, $sp, 48" ref=0x0 call=false proc.go:7770
 0x66bc4 4 "LD.BU" "MOVBU 52(R3), R7" "ld.bu $a3, $sp, 52" ref=0x0 call=false proc.go:7714
+@ /usr/local/go/src/runtime/runtime2.go
 0x66bc8 4 "LD.D" "MOVV 16(R3), R8" "ld.d $a4, $sp, 16" ref=0x0 call=false runtime2.go:252
 0x66bcc 4 "PCALAU12I" "PCALAU12I $257, R30" "pcalau12i $s7, 257" ref=0x0 call=false runtime2.go:252
 0x66bd0 4 "LD.BU" "MOVBU 1419(R30), R9" "ld.bu $a5, $s7, 1419" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x66bd4 4 "ORI" "MOVW $2456, R30" "ori $s7, $zero, 0x998" ref=0x0 call=false proc.go:7756
 0x66bd8 4 "ADD.D" "ADDV R30, R4, R10" "add.d $a6, $a0, $s7" ref=0x0 call=false proc.go:7756
-0x66bdc 4 "BEQZ" "BEQ R9, 8(PC)" "beqz $a5, 32" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/runtime2.go
+0x66bdc 4 "BEQZ" "BEQ R9, 8(PC)" "beqz $a5, 32 <runtime.runqgrab+0x10c>" ref=0x66bfc call=false runtime2.go:252
 0x66be0 4 "OR" "MOVV R0, R9" "move $a5, $zero" ref=0x0 call=false runtime2.go:252
 0x66be4 4 "OR" "MOVV R0, R11" "move $a7, $zero" ref=0x0 call=false runtime2.go:252
 0x66be8 4 "OR" "MOVV R8, R30" "move $s7, $a4" ref=0x0 call=false runtime2.go:252
 0x66bec 4 "AMCAS_DB.D" "AMCASDBV R9, (R10), R30" "amcas_db.d $s7, $a5, $a6" ref=0x0 call=false runtime2.go:252
-0x66bf0 4 "BNE" "BNE R8, R30, 2(PC)" "bne $a4, $s7, 8" ref=0x0 call=false runtime2.go:252
+0x66bf0 4 "BNE" "BNE R8, R30, 2(PC)" "bne $a4, $s7, 8 <runtime.runqgrab+0x108>" ref=0x66bf8 call=false runtime2.go:252
 0x66bf4 4 "ORI" "MOVW $1, R11" "ori $a7, $zero, 0x1" ref=0x0 call=false runtime2.go:252
 0x66bf8 4 "B" "JMP 12(PC)" "b 48 <runtime.runqgrab+0x138>" ref=0x66c28 call=false runtime2.go:252
 0x66bfc 4 "OR" "MOVV R0, R9" "move $a5, $zero" ref=0x0 call=false runtime2.go:252
@@ -1426,17 +1523,20 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66c08 4 "ANDI" "NOOP" "nop" ref=0x0 call=false runtime2.go:252
 0x66c0c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false runtime2.go:252
 0x66c10 4 "LL.D" "LLV 0(R10), R30" "ll.d $s7, $a6, 0" ref=0x0 call=false runtime2.go:252
-0x66c14 4 "BNE" "BNE R8, R30, 4(PC)" "bne $a4, $s7, 16" ref=0x0 call=false runtime2.go:252
+0x66c14 4 "BNE" "BNE R8, R30, 4(PC)" "bne $a4, $s7, 16 <runtime.runqgrab+0x134>" ref=0x66c24 call=false runtime2.go:252
 0x66c18 4 "OR" "MOVV R9, R11" "move $a7, $a5" ref=0x0 call=false runtime2.go:252
 0x66c1c 4 "SC.D" "SCV R11, 0(R10)" "sc.d $a7, $a6, 0" ref=0x0 call=false runtime2.go:252
-0x66c20 4 "BEQZ" "BEQ R11, -4(PC)" "beqz $a7, -16" ref=0x0 call=false runtime2.go:252
+0x66c20 4 "BEQZ" "BEQ R11, -4(PC)" "beqz $a7, -16 <runtime.runqgrab+0x120>" ref=0x66c10 call=false runtime2.go:252
 0x66c24 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x66c28 4 "ANDI" "MOVBU R11, R10" "andi $a6, $a7, 0xff" ref=0x0 call=false proc.go:7756
-0x66c2c 4 "BEQZ" "BEQ R10, -67(PC)" "beqz $a6, -268" ref=0x0 call=false proc.go:7756
+0x66c2c 4 "BEQZ" "BEQ R10, -67(PC)" "beqz $a6, -268 <runtime.runqgrab+0x30>" ref=0x66b20 call=false proc.go:7756
 0x66c30 4 "B" "JMP 46(PC)" "b 184 <runtime.runqgrab+0x1f8>" ref=0x66ce8 call=false proc.go:7756
 0x66c34 4 "ORI" "MOVW $128, R12" "ori $t0, $zero, 0x80" ref=0x0 call=false proc.go:7765
-0x66c38 4 "BGEU" "BGEU R12, R11, 3(PC)" "bgeu $t0, $a7, 12" ref=0x0 call=false proc.go:7765
+0x66c38 4 "BGEU" "BGEU R12, R11, 3(PC)" "bgeu $t0, $a7, 12 <runtime.runqgrab+0x154>" ref=0x66c44 call=false proc.go:7765
+@ /usr/local/go/src/runtime/runtime2.go
 0x66c3c 4 "OR" "MOVV R0, R9" "move $a5, $zero" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x66c40 4 "B" "JMP -72(PC)" "b -288 <runtime.runqgrab+0x30>" ref=0x66b20 call=false proc.go:7766
 0x66c44 4 "OR" "MOVV R0, R12" "move $t0, $zero" ref=0x0 call=false proc.go:7765
 0x66c48 4 "B" "JMP 13(PC)" "b 52 <runtime.runqgrab+0x18c>" ref=0x66c7c call=false proc.go:7765
@@ -1453,16 +1553,16 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66c74 4 "STX.D" "MOVV R13, (R5)(R14)" "stx.d $t1, $a1, $t2" ref=0x0 call=false proc.go:7770
 0x66c78 4 "ADDI.D" "ADDV $1, R12" "addi.d $t0, $t0, 1" ref=0x0 call=false proc.go:7768
 0x66c7c 4 "BSTRPICK.D" "BSTRPICKV $31, R12, $0, R13" "bstrpick.d $t1, $t0, 0x1f, 0x0" ref=0x0 call=false proc.go:7768
-0x66c80 4 "BLTU" "BLTU R13, R11, -12(PC)" "bltu $t1, $a7, -48" ref=0x0 call=false proc.go:7768
+0x66c80 4 "BLTU" "BLTU R13, R11, -12(PC)" "bltu $t1, $a7, -48 <runtime.runqgrab+0x160>" ref=0x66c50 call=false proc.go:7768
 0x66c84 4 "PCALAU12I" "PCALAU12I $257, R30" "pcalau12i $s7, 257" ref=0x0 call=false proc.go:7772
 0x66c88 4 "LD.BU" "MOVBU 1419(R30), R11" "ld.bu $a7, $s7, 1419" ref=0x0 call=false proc.go:7772
 0x66c8c 4 "ADD.D" "ADDV R9, R10, R12" "add.d $t0, $a6, $a5" ref=0x0 call=false proc.go:7772
-0x66c90 4 "BEQZ" "BEQ R11, 8(PC)" "beqz $a7, 32" ref=0x0 call=false proc.go:7772
+0x66c90 4 "BEQZ" "BEQ R11, 8(PC)" "beqz $a7, 32 <runtime.runqgrab+0x1c0>" ref=0x66cb0 call=false proc.go:7772
 0x66c94 4 "SLL.W" "MOVW R9" "sll.w $a5, $a5, $zero" ref=0x0 call=false proc.go:7772
 0x66c98 4 "OR" "MOVV R0, R11" "move $a7, $zero" ref=0x0 call=false proc.go:7772
 0x66c9c 4 "OR" "MOVV R9, R30" "move $s7, $a5" ref=0x0 call=false proc.go:7772
 0x66ca0 4 "AMCAS_DB.W" "AMCASDBW R12, (R8), R30" "amcas_db.w $s7, $t0, $a4" ref=0x0 call=false proc.go:7772
-0x66ca4 4 "BNE" "BNE R9, R30, 2(PC)" "bne $a5, $s7, 8" ref=0x0 call=false proc.go:7772
+0x66ca4 4 "BNE" "BNE R9, R30, 2(PC)" "bne $a5, $s7, 8 <runtime.runqgrab+0x1bc>" ref=0x66cac call=false proc.go:7772
 0x66ca8 4 "ORI" "MOVW $1, R11" "ori $a7, $zero, 0x1" ref=0x0 call=false proc.go:7772
 0x66cac 4 "B" "JMP 11(PC)" "b 44 <runtime.runqgrab+0x1e8>" ref=0x66cd8 call=false proc.go:7772
 0x66cb0 4 "SLL.W" "MOVW R9" "sll.w $a5, $a5, $zero" ref=0x0 call=false proc.go:7772
@@ -1470,14 +1570,16 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66cb8 4 "DBAR" "DBAR" "dbar 0x14" ref=0x0 call=false proc.go:7772
 0x66cbc 4 "ANDI" "NOOP" "nop" ref=0x0 call=false proc.go:7772
 0x66cc0 4 "LL.W" "LL 0(R8), R30" "ll.w $s7, $a4, 0" ref=0x0 call=false proc.go:7772
-0x66cc4 4 "BNE" "BNE R9, R30, 4(PC)" "bne $a5, $s7, 16" ref=0x0 call=false proc.go:7772
+0x66cc4 4 "BNE" "BNE R9, R30, 4(PC)" "bne $a5, $s7, 16 <runtime.runqgrab+0x1e4>" ref=0x66cd4 call=false proc.go:7772
 0x66cc8 4 "OR" "MOVV R12, R11" "move $a7, $t0" ref=0x0 call=false proc.go:7772
 0x66ccc 4 "SC.W" "SC R11, 0(R8)" "sc.w $a7, $a4, 0" ref=0x0 call=false proc.go:7772
-0x66cd0 4 "BEQZ" "BEQ R11, -4(PC)" "beqz $a7, -16" ref=0x0 call=false proc.go:7772
+0x66cd0 4 "BEQZ" "BEQ R11, -4(PC)" "beqz $a7, -16 <runtime.runqgrab+0x1d0>" ref=0x66cc0 call=false proc.go:7772
 0x66cd4 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false proc.go:7772
 0x66cd8 4 "ANDI" "MOVBU R11, R8" "andi $a4, $a7, 0xff" ref=0x0 call=false proc.go:7772
-0x66cdc 4 "BNEZ" "BNE R8, 15(PC)" "bnez $a4, 60" ref=0x0 call=false proc.go:7772
+0x66cdc 4 "BNEZ" "BNE R8, 15(PC)" "bnez $a4, 60 <runtime.runqgrab+0x228>" ref=0x66d18 call=false proc.go:7772
+@ /usr/local/go/src/runtime/runtime2.go
 0x66ce0 4 "OR" "MOVV R0, R9" "move $a5, $zero" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x66ce4 4 "B" "JMP -113(PC)" "b -452 <runtime.runqgrab+0x30>" ref=0x66b20 call=false proc.go:7772
 0x66ce8 4 "LD.B" "MOVB 0(R5), R30" "ld.b $s7, $a1, 0" ref=0x0 call=false proc.go:7759
 0x66cec 4 "ANDI" "MOVBU R6" "andi $a2, $a2, 0xff" ref=0x0 call=false proc.go:7759
@@ -1506,13 +1608,14 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66d48 4 "LD.WU" "MOVWU 24(R3), R6" "ld.wu $a2, $sp, 24" ref=0x0 call=false proc.go:7713
 0x66d4c 4 "LD.BU" "MOVBU 28(R3), R7" "ld.bu $a3, $sp, 28" ref=0x0 call=false proc.go:7713
 0x66d50 4 "B" "JMP runtime.runqgrab(SB)" "b -608 <runtime.runqgrab>" ref=0x66af0 call=false proc.go:7713
-0x66d54 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x66d58 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x66d5c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x66d54 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x66d58 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x66d5c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == runtime.runqsteal 0x66d60 288 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x66d60 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false proc.go:7781
 0x66d64 4 "SLTU" "SGTU R3, R20" "sltu $t8, $t8, $sp" ref=0x0 call=false proc.go:7781
-0x66d68 4 "BEQZ" "BEQ R20, 61(PC)" "beqz $t8, 244" ref=0x0 call=false proc.go:7781
+0x66d68 4 "BEQZ" "BEQ R20, 61(PC)" "beqz $t8, 244 <runtime.runqsteal+0xfc>" ref=0x66e5c call=false proc.go:7781
 0x66d6c 4 "ST.D" "MOVV R1, -48(R3)" "st.d $ra, $sp, -48" ref=0x0 call=false proc.go:7781
 0x66d70 4 "ADDI.D" "ADDV $-48, R3" "addi.d $sp, $sp, -48" ref=0x0 call=false proc.go:7781
 0x66d74 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false proc.go:7781
@@ -1527,7 +1630,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66d98 4 "OR" "MOVV R8, R6" "move $a2, $a4" ref=0x0 call=false proc.go:7783
 0x66d9c 4 "BL" "CALL runtime.runqgrab(SB)" "bl -684 <runtime.runqgrab>" ref=0x66af0 call=true proc.go:7783
 0x66da0 4 "BSTRPICK.D" "BSTRPICKV $31, R4, $0, R8" "bstrpick.d $a4, $a0, 0x1f, 0x0" ref=0x0 call=false proc.go:7784
-0x66da4 4 "BEQZ" "BEQ R8, 37(PC)" "beqz $a4, 148" ref=0x0 call=false proc.go:7784
+0x66da4 4 "BEQZ" "BEQ R8, 37(PC)" "beqz $a4, 148 <runtime.runqsteal+0xd8>" ref=0x66e38 call=false proc.go:7784
 0x66da8 4 "LD.WU" "MOVWU 36(R3), R6" "ld.wu $a2, $sp, 36" ref=0x0 call=false proc.go:7788
 0x66dac 4 "ADD.D" "ADDV R6, R4, R7" "add.d $a3, $a0, $a2" ref=0x0 call=false proc.go:7788
 0x66db0 4 "ADDI.D" "ADDV $-1, R7" "addi.d $a3, $a3, -1" ref=0x0 call=false proc.go:7788
@@ -1536,7 +1639,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66dbc 4 "LD.D" "MOVV 40(R3), R10" "ld.d $a6, $sp, 40" ref=0x0 call=false proc.go:7788
 0x66dc0 4 "LDX.D" "MOVV (R10)(R9), R9" "ldx.d $a5, $a6, $a5" ref=0x0 call=false proc.go:7788
 0x66dc4 4 "XORI" "XOR $1, R8" "xori $a4, $a4, 0x1" ref=0x0 call=false proc.go:7789
-0x66dc8 4 "BEQZ" "BEQ R8, 24(PC)" "beqz $a4, 96" ref=0x0 call=false proc.go:7789
+0x66dc8 4 "BEQZ" "BEQ R8, 24(PC)" "beqz $a4, 96 <runtime.runqsteal+0xc8>" ref=0x66e28 call=false proc.go:7789
 0x66dcc 4 "LD.D" "MOVV 56(R3), R8" "ld.d $a4, $sp, 56" ref=0x0 call=false proc.go:7792
 0x66dd0 4 "ADDI.D" "ADDV $400, R8, R10" "addi.d $a6, $a4, 400" ref=0x0 call=false proc.go:7792
 0x66dd4 4 "LD.W" "MOVW 0(R10), R10" "ld.w $a6, $a6, 0" ref=0x0 call=false proc.go:7792
@@ -1546,11 +1649,11 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66de4 4 "ADDI.D" "ADDV $-1, R6" "addi.d $a2, $a2, -1" ref=0x0 call=false proc.go:7793
 0x66de8 4 "BSTRPICK.D" "BSTRPICKV $31, R6, $0, R6" "bstrpick.d $a2, $a2, 0x1f, 0x0" ref=0x0 call=false proc.go:7793
 0x66dec 4 "ORI" "MOVW $256, R4" "ori $a0, $zero, 0x100" ref=0x0 call=false proc.go:7793
-0x66df0 4 "BGEU" "BGEU R6, R4, 22(PC)" "bgeu $a2, $a0, 88" ref=0x0 call=false proc.go:7793
+0x66df0 4 "BGEU" "BGEU R6, R4, 22(PC)" "bgeu $a2, $a0, 88 <runtime.runqsteal+0xe8>" ref=0x66e48 call=false proc.go:7793
 0x66df4 4 "PCALAU12I" "PCALAU12I $257, R30" "pcalau12i $s7, 257" ref=0x0 call=false proc.go:7796
 0x66df8 4 "LD.BU" "MOVBU 1421(R30), R5" "ld.bu $a1, $s7, 1421" ref=0x0 call=false proc.go:7796
 0x66dfc 4 "ADDI.D" "ADDV $404, R8, R6" "addi.d $a2, $a4, 404" ref=0x0 call=false proc.go:7796
-0x66e00 4 "BEQZ" "BEQ R5, 5(PC)" "beqz $a1, 20" ref=0x0 call=false proc.go:7796
+0x66e00 4 "BEQZ" "BEQ R5, 5(PC)" "beqz $a1, 20 <runtime.runqsteal+0xb4>" ref=0x66e14 call=false proc.go:7796
 0x66e04 4 "DBAR" "DBAR" "dbar 0x12" ref=0x0 call=false proc.go:7796
 0x66e08 4 "ST.W" "MOVW R7, 0(R6)" "st.w $a3, $a2, 0" ref=0x0 call=false proc.go:7796
 0x66e0c 4 "DBAR" "DBAR" "dbar 0x18" ref=0x0 call=false proc.go:7796
@@ -1583,30 +1686,31 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x66e78 4 "LD.BU" "MOVBU 24(R3), R6" "ld.bu $a2, $sp, 24" ref=0x0 call=false proc.go:7781
 0x66e7c 4 "B" "JMP runtime.runqsteal(SB)" "b -284 <runtime.runqsteal>" ref=0x66d60 call=false proc.go:7781
 == runtime.memmove 0x90850 1568 /usr/local/go/src/runtime/memmove_loong64.s
-0x90850 4 "BEQ" "BEQ R4, R5, 25(PC)" "beq $a0, $a1, 100" ref=0x0 call=false memmove_loong64.s:66
-0x90854 4 "BEQZ" "BEQ R6, 24(PC)" "beqz $a2, 96" ref=0x0 call=false memmove_loong64.s:67
+@ /usr/local/go/src/runtime/memmove_loong64.s
+0x90850 4 "BEQ" "BEQ R4, R5, 25(PC)" "beq $a0, $a1, 100 <runtime.memmove+0x64>" ref=0x908b4 call=false memmove_loong64.s:66
+0x90854 4 "BEQZ" "BEQ R6, 24(PC)" "beqz $a2, 96 <runtime.memmove+0x64>" ref=0x908b4 call=false memmove_loong64.s:67
 0x90858 4 "ADD.D" "ADDV R4, R6, R7" "add.d $a3, $a2, $a0" ref=0x0 call=false memmove_loong64.s:69
 0x9085c 4 "ADD.D" "ADDV R5, R6, R8" "add.d $a4, $a2, $a1" ref=0x0 call=false memmove_loong64.s:70
 0x90860 4 "SLTUI" "SGTU $2, R6, R9" "sltui $a5, $a2, 2" ref=0x0 call=false memmove_loong64.s:75
-0x90864 4 "BNEZ" "BNE R9, 21(PC)" "bnez $a5, 84" ref=0x0 call=false memmove_loong64.s:76
+0x90864 4 "BNEZ" "BNE R9, 21(PC)" "bnez $a5, 84 <runtime.memmove+0x68>" ref=0x908b8 call=false memmove_loong64.s:76
 0x90868 4 "SLTUI" "SGTU $3, R6, R9" "sltui $a5, $a2, 3" ref=0x0 call=false memmove_loong64.s:79
-0x9086c 4 "BNEZ" "BNE R9, 22(PC)" "bnez $a5, 88" ref=0x0 call=false memmove_loong64.s:80
+0x9086c 4 "BNEZ" "BNE R9, 22(PC)" "bnez $a5, 88 <runtime.memmove+0x74>" ref=0x908c4 call=false memmove_loong64.s:80
 0x90870 4 "SLTUI" "SGTU $4, R6, R9" "sltui $a5, $a2, 4" ref=0x0 call=false memmove_loong64.s:83
-0x90874 4 "BNEZ" "BNE R9, 23(PC)" "bnez $a5, 92" ref=0x0 call=false memmove_loong64.s:84
+0x90874 4 "BNEZ" "BNE R9, 23(PC)" "bnez $a5, 92 <runtime.memmove+0x80>" ref=0x908d0 call=false memmove_loong64.s:84
 0x90878 4 "SLTUI" "SGTU $5, R6, R9" "sltui $a5, $a2, 5" ref=0x0 call=false memmove_loong64.s:87
-0x9087c 4 "BNEZ" "BNE R9, 26(PC)" "bnez $a5, 104" ref=0x0 call=false memmove_loong64.s:88
+0x9087c 4 "BNEZ" "BNE R9, 26(PC)" "bnez $a5, 104 <runtime.memmove+0x94>" ref=0x908e4 call=false memmove_loong64.s:88
 0x90880 4 "SLTUI" "SGTU $8, R6, R9" "sltui $a5, $a2, 8" ref=0x0 call=false memmove_loong64.s:91
-0x90884 4 "BNEZ" "BNE R9, 27(PC)" "bnez $a5, 108" ref=0x0 call=false memmove_loong64.s:92
+0x90884 4 "BNEZ" "BNE R9, 27(PC)" "bnez $a5, 108 <runtime.memmove+0xa0>" ref=0x908f0 call=false memmove_loong64.s:92
 0x90888 4 "SLTUI" "SGTU $9, R6, R9" "sltui $a5, $a2, 9" ref=0x0 call=false memmove_loong64.s:95
-0x9088c 4 "BNEZ" "BNE R9, 30(PC)" "bnez $a5, 120" ref=0x0 call=false memmove_loong64.s:96
+0x9088c 4 "BNEZ" "BNE R9, 30(PC)" "bnez $a5, 120 <runtime.memmove+0xb4>" ref=0x90904 call=false memmove_loong64.s:96
 0x90890 4 "SLTUI" "SGTU $17, R6, R9" "sltui $a5, $a2, 17" ref=0x0 call=false memmove_loong64.s:99
-0x90894 4 "BNEZ" "BNE R9, 31(PC)" "bnez $a5, 124" ref=0x0 call=false memmove_loong64.s:100
+0x90894 4 "BNEZ" "BNE R9, 31(PC)" "bnez $a5, 124 <runtime.memmove+0xc0>" ref=0x90910 call=false memmove_loong64.s:100
 0x90898 4 "SLTUI" "SGTU $33, R6, R9" "sltui $a5, $a2, 33" ref=0x0 call=false memmove_loong64.s:103
-0x9089c 4 "BNEZ" "BNE R9, 34(PC)" "bnez $a5, 136" ref=0x0 call=false memmove_loong64.s:104
+0x9089c 4 "BNEZ" "BNE R9, 34(PC)" "bnez $a5, 136 <runtime.memmove+0xd4>" ref=0x90924 call=false memmove_loong64.s:104
 0x908a0 4 "SLTUI" "SGTU $65, R6, R9" "sltui $a5, $a2, 65" ref=0x0 call=false memmove_loong64.s:107
-0x908a4 4 "BNEZ" "BNE R9, 43(PC)" "bnez $a5, 172" ref=0x0 call=false memmove_loong64.s:108
+0x908a4 4 "BNEZ" "BNE R9, 43(PC)" "bnez $a5, 172 <runtime.memmove+0x100>" ref=0x90950 call=false memmove_loong64.s:108
 0x908a8 4 "SLTUI" "SGTU $256, R6, R9" "sltui $a5, $a2, 256" ref=0x0 call=false memmove_loong64.s:111
-0x908ac 4 "BNEZ" "BNE R9, 61(PC)" "bnez $a5, 244" ref=0x0 call=false memmove_loong64.s:112
+0x908ac 4 "BNEZ" "BNE R9, 61(PC)" "bnez $a5, 244 <runtime.memmove+0x150>" ref=0x909a0 call=false memmove_loong64.s:112
 0x908b0 4 "B" "JMP 255(PC)" "b 1020 <runtime.memmove+0x45c>" ref=0x90cac call=false memmove_loong64.s:115
 0x908b4 4 "JIRL" "RET" "ret" ref=0x0 call=false memmove_loong64.s:118
 0x908b8 4 "LD.B" "MOVB 0(R5), R11" "ld.b $a7, $a1, 0" ref=0x0 call=false memmove_loong64.s:121
@@ -1667,11 +1771,11 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x90994 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:181
 0x90998 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:181
 0x9099c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:181
-0x909a0 4 "BGEU" "BGEU R5, R4, 3(PC)" "bgeu $a1, $a0, 12" ref=0x0 call=false memmove_loong64.s:189
+0x909a0 4 "BGEU" "BGEU R5, R4, 3(PC)" "bgeu $a1, $a0, 12 <runtime.memmove+0x15c>" ref=0x909ac call=false memmove_loong64.s:189
 0x909a4 4 "ADD.D" "ADDV R5, R6, R10" "add.d $a6, $a2, $a1" ref=0x0 call=false memmove_loong64.s:190
-0x909a8 4 "BLTU" "BLTU R4, R10, 41(PC)" "bltu $a0, $a6, 164" ref=0x0 call=false memmove_loong64.s:191
+0x909a8 4 "BLTU" "BLTU R4, R10, 41(PC)" "bltu $a0, $a6, 164 <runtime.memmove+0x1fc>" ref=0x90a4c call=false memmove_loong64.s:191
 0x909ac 4 "ANDI" "AND $7, R4, R9" "andi $a5, $a0, 0x7" ref=0x0 call=false memmove_loong64.s:193
-0x909b0 4 "BEQZ" "BEQ R9, 16(PC)" "beqz $a5, 64" ref=0x0 call=false memmove_loong64.s:194
+0x909b0 4 "BEQZ" "BEQ R9, 16(PC)" "beqz $a5, 64 <runtime.memmove+0x1a0>" ref=0x909f0 call=false memmove_loong64.s:194
 0x909b4 4 "ORI" "MOVW $8, R10" "ori $a6, $zero, 0x8" ref=0x0 call=false memmove_loong64.s:196
 0x909b8 4 "SUB.D" "SUBV R9, R10" "sub.d $a6, $a6, $a5" ref=0x0 call=false memmove_loong64.s:197
 0x909bc 4 "LD.D" "MOVV 0(R5), R11" "ld.d $a7, $a1, 0" ref=0x0 call=false memmove_loong64.s:198
@@ -1685,7 +1789,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x909dc 4 "ADDI.D" "ADDV $8, R4" "addi.d $a0, $a0, 8" ref=0x0 call=false memmove_loong64.s:206
 0x909e0 4 "ADDI.D" "ADDV $8, R5" "addi.d $a1, $a1, 8" ref=0x0 call=false memmove_loong64.s:207
 0x909e4 4 "SLTUI" "SGTU $65, R6, R9" "sltui $a5, $a2, 65" ref=0x0 call=false memmove_loong64.s:208
-0x909e8 4 "BNEZ" "BNE R9, -38(PC)" "bnez $a5, -152" ref=0x0 call=false memmove_loong64.s:209
+0x909e8 4 "BNEZ" "BNE R9, -38(PC)" "bnez $a5, -152 <runtime.memmove+0x100>" ref=0x90950 call=false memmove_loong64.s:209
 0x909ec 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:209
 0x909f0 4 "ADDI.D" "ADDV $-64, R6" "addi.d $a2, $a2, -64" ref=0x0 call=false memmove_loong64.s:211
 0x909f4 4 "SLTUI" "SGTU $64, R6, R9" "sltui $a5, $a2, 64" ref=0x0 call=false memmove_loong64.s:212
@@ -1707,11 +1811,11 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x90a34 4 "ST.D" "MOVV R18, 56(R4)" "st.d $t6, $a0, 56" ref=0x0 call=false memmove_loong64.s:228
 0x90a38 4 "ADDI.D" "ADDV $64, R5" "addi.d $a1, $a1, 64" ref=0x0 call=false memmove_loong64.s:229
 0x90a3c 4 "ADDI.D" "ADDV $64, R4" "addi.d $a0, $a0, 64" ref=0x0 call=false memmove_loong64.s:230
-0x90a40 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80" ref=0x0 call=false memmove_loong64.s:231
-0x90a44 4 "BNEZ" "BNE R6, -121(PC)" "bnez $a2, -484" ref=0x0 call=false memmove_loong64.s:233
+0x90a40 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80 <runtime.memmove+0x1a0>" ref=0x909f0 call=false memmove_loong64.s:231
+0x90a44 4 "BNEZ" "BNE R6, -121(PC)" "bnez $a2, -484 <runtime.memmove+0x10>" ref=0x90860 call=false memmove_loong64.s:233
 0x90a48 4 "JIRL" "RET" "ret" ref=0x0 call=false memmove_loong64.s:234
 0x90a4c 4 "ANDI" "AND $7, R7, R9" "andi $a5, $a3, 0x7" ref=0x0 call=false memmove_loong64.s:239
-0x90a50 4 "BEQZ" "BEQ R9, 16(PC)" "beqz $a5, 64" ref=0x0 call=false memmove_loong64.s:240
+0x90a50 4 "BEQZ" "BEQ R9, 16(PC)" "beqz $a5, 64 <runtime.memmove+0x240>" ref=0x90a90 call=false memmove_loong64.s:240
 0x90a54 4 "LD.D" "MOVV -8(R8), R11" "ld.d $a7, $a4, -8" ref=0x0 call=false memmove_loong64.s:242
 0x90a58 4 "SUB.D" "SUBV R9, R6" "sub.d $a2, $a2, $a5" ref=0x0 call=false memmove_loong64.s:243
 0x90a5c 4 "SUB.D" "SUBV R9, R8" "sub.d $a4, $a4, $a5" ref=0x0 call=false memmove_loong64.s:244
@@ -1723,7 +1827,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x90a74 4 "ADDI.D" "ADDV $-8, R7" "addi.d $a3, $a3, -8" ref=0x0 call=false memmove_loong64.s:250
 0x90a78 4 "ADDI.D" "ADDV $-8, R8" "addi.d $a4, $a4, -8" ref=0x0 call=false memmove_loong64.s:251
 0x90a7c 4 "SLTUI" "SGTU $65, R6, R9" "sltui $a5, $a2, 65" ref=0x0 call=false memmove_loong64.s:252
-0x90a80 4 "BNEZ" "BNE R9, -76(PC)" "bnez $a5, -304" ref=0x0 call=false memmove_loong64.s:253
+0x90a80 4 "BNEZ" "BNE R9, -76(PC)" "bnez $a5, -304 <runtime.memmove+0x100>" ref=0x90950 call=false memmove_loong64.s:253
 0x90a84 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:253
 0x90a88 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:253
 0x90a8c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:253
@@ -1747,240 +1851,242 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x90ad4 4 "ST.D" "MOVV R18, -64(R7)" "st.d $t6, $a3, -64" ref=0x0 call=false memmove_loong64.s:272
 0x90ad8 4 "ADDI.D" "ADDV $-64, R7" "addi.d $a3, $a3, -64" ref=0x0 call=false memmove_loong64.s:273
 0x90adc 4 "ADDI.D" "ADDV $-64, R8" "addi.d $a4, $a4, -64" ref=0x0 call=false memmove_loong64.s:274
-0x90ae0 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80" ref=0x0 call=false memmove_loong64.s:275
-0x90ae4 4 "BNEZ" "BNE R6, -161(PC)" "bnez $a2, -644" ref=0x0 call=false memmove_loong64.s:277
+0x90ae0 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80 <runtime.memmove+0x240>" ref=0x90a90 call=false memmove_loong64.s:275
+0x90ae4 4 "BNEZ" "BNE R6, -161(PC)" "bnez $a2, -644 <runtime.memmove+0x10>" ref=0x90860 call=false memmove_loong64.s:277
 0x90ae8 4 "JIRL" "RET" "ret" ref=0x0 call=false memmove_loong64.s:278
 0x90aec 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:278
 0x90af0 4 "PCALAU12I" "PCALAU12I $216, R30" "pcalau12i $s7, 216" ref=0x0 call=false memmove_loong64.s:283
 0x90af4 4 "LD.BU" "MOVBU -896(R30), R9" "ld.bu $a5, $s7, -896" ref=0x0 call=false memmove_loong64.s:283
-0x90af8 4 "BEQZ" "BEQ R9, -86(PC)" "beqz $a5, -344" ref=0x0 call=false memmove_loong64.s:284
-0x90afc 4 "BGEU" "BGEU R5, R4, 3(PC)" "bgeu $a1, $a0, 12" ref=0x0 call=false memmove_loong64.s:291
+0x90af8 4 "BEQZ" "BEQ R9, -86(PC)" "beqz $a5, -344 <runtime.memmove+0x150>" ref=0x909a0 call=false memmove_loong64.s:284
+0x90afc 4 "BGEU" "BGEU R5, R4, 3(PC)" "bgeu $a1, $a0, 12 <runtime.memmove+0x2b8>" ref=0x90b08 call=false memmove_loong64.s:291
 0x90b00 4 "ADD.D" "ADDV R5, R6, R10" "add.d $a6, $a2, $a1" ref=0x0 call=false memmove_loong64.s:292
-0x90b04 4 "BLTU" "BLTU R4, R10, 54(PC)" "bltu $a0, $a6, 216" ref=0x0 call=false memmove_loong64.s:293
+0x90b04 4 "BLTU" "BLTU R4, R10, 54(PC)" "bltu $a0, $a6, 216 <runtime.memmove+0x38c>" ref=0x90bdc call=false memmove_loong64.s:293
 0x90b08 4 "ANDI" "AND $15, R4, R9" "andi $a5, $a0, 0xf" ref=0x0 call=false memmove_loong64.s:295
-0x90b0c 4 "BEQZ" "BEQ R9, 13(PC)" "beqz $a5, 52" ref=0x0 call=false memmove_loong64.s:296
+0x90b0c 4 "BEQZ" "BEQ R9, 13(PC)" "beqz $a5, 52 <runtime.memmove+0x2f0>" ref=0x90b40 call=false memmove_loong64.s:296
 0x90b10 4 "ORI" "MOVW $16, R10" "ori $a6, $zero, 0x10" ref=0x0 call=false memmove_loong64.s:298
 0x90b14 4 "SUB.D" "SUBV R9, R10" "sub.d $a6, $a6, $a5" ref=0x0 call=false memmove_loong64.s:299
-0x90b18 4 "" "BYTE 0xa000002c" ".byte 0xa000002c" ref=0x0 call=false memmove_loong64.s:300
+0x90b18 4 "" "BYTE 0xa0, 0x00, 0x00, 0x2c" ".byte 0xa0, 0x00, 0x00, 0x2c" ref=0x0 call=false memmove_loong64.s:300
 0x90b1c 4 "SUB.D" "SUBV R10, R6" "sub.d $a2, $a2, $a6" ref=0x0 call=false memmove_loong64.s:301
 0x90b20 4 "ADD.D" "ADDV R10, R5" "add.d $a1, $a1, $a6" ref=0x0 call=false memmove_loong64.s:302
-0x90b24 4 "" "BYTE 0xa100002c" ".byte 0xa100002c" ref=0x0 call=false memmove_loong64.s:303
-0x90b28 4 "" "BYTE 0x8000402c" ".byte 0x8000402c" ref=0x0 call=false memmove_loong64.s:304
+0x90b24 4 "" "BYTE 0xa1, 0x00, 0x00, 0x2c" ".byte 0xa1, 0x00, 0x00, 0x2c" ref=0x0 call=false memmove_loong64.s:303
+0x90b28 4 "" "BYTE 0x80, 0x00, 0x40, 0x2c" ".byte 0x80, 0x00, 0x40, 0x2c" ref=0x0 call=false memmove_loong64.s:304
 0x90b2c 4 "ADD.D" "ADDV R10, R4" "add.d $a0, $a0, $a6" ref=0x0 call=false memmove_loong64.s:305
-0x90b30 4 "" "BYTE 0x8100402c" ".byte 0x8100402c" ref=0x0 call=false memmove_loong64.s:306
+0x90b30 4 "" "BYTE 0x81, 0x00, 0x40, 0x2c" ".byte 0x81, 0x00, 0x40, 0x2c" ref=0x0 call=false memmove_loong64.s:306
 0x90b34 4 "ADDI.D" "ADDV $-16, R6" "addi.d $a2, $a2, -16" ref=0x0 call=false memmove_loong64.s:307
 0x90b38 4 "ADDI.D" "ADDV $16, R4" "addi.d $a0, $a0, 16" ref=0x0 call=false memmove_loong64.s:308
 0x90b3c 4 "ADDI.D" "ADDV $16, R5" "addi.d $a1, $a1, 16" ref=0x0 call=false memmove_loong64.s:309
 0x90b40 4 "SLTUI" "SGTU $128, R6, R9" "sltui $a5, $a2, 128" ref=0x0 call=false memmove_loong64.s:311
-0x90b44 4 "BNEZ" "BNE R9, 24(PC)" "bnez $a5, 96" ref=0x0 call=false memmove_loong64.s:312
+0x90b44 4 "BNEZ" "BNE R9, 24(PC)" "bnez $a5, 96 <runtime.memmove+0x354>" ref=0x90ba4 call=false memmove_loong64.s:312
 0x90b48 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:312
 0x90b4c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:312
 0x90b50 4 "ADDI.D" "ADDV $-128, R6" "addi.d $a2, $a2, -128" ref=0x0 call=false memmove_loong64.s:314
 0x90b54 4 "SLTUI" "SGTU $128, R6, R9" "sltui $a5, $a2, 128" ref=0x0 call=false memmove_loong64.s:315
-0x90b58 4 "" "BYTE 0xa000002c" ".byte 0xa000002c" ref=0x0 call=false memmove_loong64.s:316
-0x90b5c 4 "" "BYTE 0xa140002c" ".byte 0xa140002c" ref=0x0 call=false memmove_loong64.s:317
-0x90b60 4 "" "BYTE 0xa280002c" ".byte 0xa280002c" ref=0x0 call=false memmove_loong64.s:318
-0x90b64 4 "" "BYTE 0xa3c0002c" ".byte 0xa3c0002c" ref=0x0 call=false memmove_loong64.s:319
-0x90b68 4 "" "BYTE 0xa400012c" ".byte 0xa400012c" ref=0x0 call=false memmove_loong64.s:320
-0x90b6c 4 "" "BYTE 0xa540012c" ".byte 0xa540012c" ref=0x0 call=false memmove_loong64.s:321
-0x90b70 4 "" "BYTE 0xa680012c" ".byte 0xa680012c" ref=0x0 call=false memmove_loong64.s:322
-0x90b74 4 "" "BYTE 0xa7c0012c" ".byte 0xa7c0012c" ref=0x0 call=false memmove_loong64.s:323
-0x90b78 4 "" "BYTE 0x8000402c" ".byte 0x8000402c" ref=0x0 call=false memmove_loong64.s:324
-0x90b7c 4 "" "BYTE 0x8140402c" ".byte 0x8140402c" ref=0x0 call=false memmove_loong64.s:325
-0x90b80 4 "" "BYTE 0x8280402c" ".byte 0x8280402c" ref=0x0 call=false memmove_loong64.s:326
-0x90b84 4 "" "BYTE 0x83c0402c" ".byte 0x83c0402c" ref=0x0 call=false memmove_loong64.s:327
-0x90b88 4 "" "BYTE 0x8400412c" ".byte 0x8400412c" ref=0x0 call=false memmove_loong64.s:328
-0x90b8c 4 "" "BYTE 0x8540412c" ".byte 0x8540412c" ref=0x0 call=false memmove_loong64.s:329
-0x90b90 4 "" "BYTE 0x8680412c" ".byte 0x8680412c" ref=0x0 call=false memmove_loong64.s:330
-0x90b94 4 "" "BYTE 0x87c0412c" ".byte 0x87c0412c" ref=0x0 call=false memmove_loong64.s:331
+0x90b58 4 "" "BYTE 0xa0, 0x00, 0x00, 0x2c" ".byte 0xa0, 0x00, 0x00, 0x2c" ref=0x0 call=false memmove_loong64.s:316
+0x90b5c 4 "" "BYTE 0xa1, 0x40, 0x00, 0x2c" ".byte 0xa1, 0x40, 0x00, 0x2c" ref=0x0 call=false memmove_loong64.s:317
+0x90b60 4 "" "BYTE 0xa2, 0x80, 0x00, 0x2c" ".byte 0xa2, 0x80, 0x00, 0x2c" ref=0x0 call=false memmove_loong64.s:318
+0x90b64 4 "" "BYTE 0xa3, 0xc0, 0x00, 0x2c" ".byte 0xa3, 0xc0, 0x00, 0x2c" ref=0x0 call=false memmove_loong64.s:319
+0x90b68 4 "" "BYTE 0xa4, 0x00, 0x01, 0x2c" ".byte 0xa4, 0x00, 0x01, 0x2c" ref=0x0 call=false memmove_loong64.s:320
+0x90b6c 4 "" "BYTE 0xa5, 0x40, 0x01, 0x2c" ".byte 0xa5, 0x40, 0x01, 0x2c" ref=0x0 call=false memmove_loong64.s:321
+0x90b70 4 "" "BYTE 0xa6, 0x80, 0x01, 0x2c" ".byte 0xa6, 0x80, 0x01, 0x2c" ref=0x0 call=false memmove_loong64.s:322
+0x90b74 4 "" "BYTE 0xa7, 0xc0, 0x01, 0x2c" ".byte 0xa7, 0xc0, 0x01, 0x2c" ref=0x0 call=false memmove_loong64.s:323
+0x90b78 4 "" "BYTE 0x80, 0x00, 0x40, 0x2c" ".byte 0x80, 0x00, 0x40, 0x2c" ref=0x0 call=false memmove_loong64.s:324
+0x90b7c 4 "" "BYTE 0x81, 0x40, 0x40, 0x2c" ".byte 0x81, 0x40, 0x40, 0x2c" ref=0x0 call=false memmove_loong64.s:325
+0x90b80 4 "" "BYTE 0x82, 0x80, 0x40, 0x2c" ".byte 0x82, 0x80, 0x40, 0x2c" ref=0x0 call=false memmove_loong64.s:326
+0x90b84 4 "" "BYTE 0x83, 0xc0, 0x40, 0x2c" ".byte 0x83, 0xc0, 0x40, 0x2c" ref=0x0 call=false memmove_loong64.s:327
+0x90b88 4 "" "BYTE 0x84, 0x00, 0x41, 0x2c" ".byte 0x84, 0x00, 0x41, 0x2c" ref=0x0 call=false memmove_loong64.s:328
+0x90b8c 4 "" "BYTE 0x85, 0x40, 0x41, 0x2c" ".byte 0x85, 0x40, 0x41, 0x2c" ref=0x0 call=false memmove_loong64.s:329
+0x90b90 4 "" "BYTE 0x86, 0x80, 0x41, 0x2c" ".byte 0x86, 0x80, 0x41, 0x2c" ref=0x0 call=false memmove_loong64.s:330
+0x90b94 4 "" "BYTE 0x87, 0xc0, 0x41, 0x2c" ".byte 0x87, 0xc0, 0x41, 0x2c" ref=0x0 call=false memmove_loong64.s:331
 0x90b98 4 "ADDI.D" "ADDV $128, R5" "addi.d $a1, $a1, 128" ref=0x0 call=false memmove_loong64.s:332
 0x90b9c 4 "ADDI.D" "ADDV $128, R4" "addi.d $a0, $a0, 128" ref=0x0 call=false memmove_loong64.s:333
-0x90ba0 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80" ref=0x0 call=false memmove_loong64.s:334
+0x90ba0 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80 <runtime.memmove+0x300>" ref=0x90b50 call=false memmove_loong64.s:334
 0x90ba4 4 "SLTUI" "SGTU $32, R6, R9" "sltui $a5, $a2, 32" ref=0x0 call=false memmove_loong64.s:336
-0x90ba8 4 "BNEZ" "BNE R9, 11(PC)" "bnez $a5, 44" ref=0x0 call=false memmove_loong64.s:337
+0x90ba8 4 "BNEZ" "BNE R9, 11(PC)" "bnez $a5, 44 <runtime.memmove+0x384>" ref=0x90bd4 call=false memmove_loong64.s:337
 0x90bac 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:337
 0x90bb0 4 "ADDI.D" "ADDV $-32, R6" "addi.d $a2, $a2, -32" ref=0x0 call=false memmove_loong64.s:339
 0x90bb4 4 "SLTUI" "SGTU $32, R6, R9" "sltui $a5, $a2, 32" ref=0x0 call=false memmove_loong64.s:340
-0x90bb8 4 "" "BYTE 0xa000002c" ".byte 0xa000002c" ref=0x0 call=false memmove_loong64.s:341
-0x90bbc 4 "" "BYTE 0xa140002c" ".byte 0xa140002c" ref=0x0 call=false memmove_loong64.s:342
-0x90bc0 4 "" "BYTE 0x8000402c" ".byte 0x8000402c" ref=0x0 call=false memmove_loong64.s:343
-0x90bc4 4 "" "BYTE 0x8140402c" ".byte 0x8140402c" ref=0x0 call=false memmove_loong64.s:344
+0x90bb8 4 "" "BYTE 0xa0, 0x00, 0x00, 0x2c" ".byte 0xa0, 0x00, 0x00, 0x2c" ref=0x0 call=false memmove_loong64.s:341
+0x90bbc 4 "" "BYTE 0xa1, 0x40, 0x00, 0x2c" ".byte 0xa1, 0x40, 0x00, 0x2c" ref=0x0 call=false memmove_loong64.s:342
+0x90bc0 4 "" "BYTE 0x80, 0x00, 0x40, 0x2c" ".byte 0x80, 0x00, 0x40, 0x2c" ref=0x0 call=false memmove_loong64.s:343
+0x90bc4 4 "" "BYTE 0x81, 0x40, 0x40, 0x2c" ".byte 0x81, 0x40, 0x40, 0x2c" ref=0x0 call=false memmove_loong64.s:344
 0x90bc8 4 "ADDI.D" "ADDV $32, R5" "addi.d $a1, $a1, 32" ref=0x0 call=false memmove_loong64.s:345
 0x90bcc 4 "ADDI.D" "ADDV $32, R4" "addi.d $a0, $a0, 32" ref=0x0 call=false memmove_loong64.s:346
-0x90bd0 4 "BEQZ" "BEQ R9, -8(PC)" "beqz $a5, -32" ref=0x0 call=false memmove_loong64.s:347
-0x90bd4 4 "BNEZ" "BNE R6, -221(PC)" "bnez $a2, -884" ref=0x0 call=false memmove_loong64.s:350
+0x90bd0 4 "BEQZ" "BEQ R9, -8(PC)" "beqz $a5, -32 <runtime.memmove+0x360>" ref=0x90bb0 call=false memmove_loong64.s:347
+0x90bd4 4 "BNEZ" "BNE R6, -221(PC)" "bnez $a2, -884 <runtime.memmove+0x10>" ref=0x90860 call=false memmove_loong64.s:350
 0x90bd8 4 "JIRL" "RET" "ret" ref=0x0 call=false memmove_loong64.s:351
 0x90bdc 4 "ANDI" "AND $15, R7, R9" "andi $a5, $a3, 0xf" ref=0x0 call=false memmove_loong64.s:354
-0x90be0 4 "BEQZ" "BEQ R9, 11(PC)" "beqz $a5, 44" ref=0x0 call=false memmove_loong64.s:355
-0x90be4 4 "" "BYTE 0x00c13f2c" ".byte 0x00c13f2c" ref=0x0 call=false memmove_loong64.s:357
+0x90be0 4 "BEQZ" "BEQ R9, 11(PC)" "beqz $a5, 44 <runtime.memmove+0x3bc>" ref=0x90c0c call=false memmove_loong64.s:355
+0x90be4 4 "" "BYTE 0x00, 0xc1, 0x3f, 0x2c" ".byte 0x00, 0xc1, 0x3f, 0x2c" ref=0x0 call=false memmove_loong64.s:357
 0x90be8 4 "SUB.D" "SUBV R9, R6" "sub.d $a2, $a2, $a5" ref=0x0 call=false memmove_loong64.s:358
 0x90bec 4 "SUB.D" "SUBV R9, R8" "sub.d $a4, $a4, $a5" ref=0x0 call=false memmove_loong64.s:359
-0x90bf0 4 "" "BYTE 0x01c13f2c" ".byte 0x01c13f2c" ref=0x0 call=false memmove_loong64.s:360
-0x90bf4 4 "" "BYTE 0xe0c07f2c" ".byte 0xe0c07f2c" ref=0x0 call=false memmove_loong64.s:361
+0x90bf0 4 "" "BYTE 0x01, 0xc1, 0x3f, 0x2c" ".byte 0x01, 0xc1, 0x3f, 0x2c" ref=0x0 call=false memmove_loong64.s:360
+0x90bf4 4 "" "BYTE 0xe0, 0xc0, 0x7f, 0x2c" ".byte 0xe0, 0xc0, 0x7f, 0x2c" ref=0x0 call=false memmove_loong64.s:361
 0x90bf8 4 "SUB.D" "SUBV R9, R7" "sub.d $a3, $a3, $a5" ref=0x0 call=false memmove_loong64.s:362
-0x90bfc 4 "" "BYTE 0xe1c07f2c" ".byte 0xe1c07f2c" ref=0x0 call=false memmove_loong64.s:363
+0x90bfc 4 "" "BYTE 0xe1, 0xc0, 0x7f, 0x2c" ".byte 0xe1, 0xc0, 0x7f, 0x2c" ref=0x0 call=false memmove_loong64.s:363
 0x90c00 4 "ADDI.D" "ADDV $-16, R6" "addi.d $a2, $a2, -16" ref=0x0 call=false memmove_loong64.s:364
 0x90c04 4 "ADDI.D" "ADDV $-16, R7" "addi.d $a3, $a3, -16" ref=0x0 call=false memmove_loong64.s:365
 0x90c08 4 "ADDI.D" "ADDV $-16, R8" "addi.d $a4, $a4, -16" ref=0x0 call=false memmove_loong64.s:366
 0x90c0c 4 "SLTUI" "SGTU $128, R6, R9" "sltui $a5, $a2, 128" ref=0x0 call=false memmove_loong64.s:368
-0x90c10 4 "BNEZ" "BNE R9, 25(PC)" "bnez $a5, 100" ref=0x0 call=false memmove_loong64.s:369
+0x90c10 4 "BNEZ" "BNE R9, 25(PC)" "bnez $a5, 100 <runtime.memmove+0x424>" ref=0x90c74 call=false memmove_loong64.s:369
 0x90c14 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:369
 0x90c18 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:369
 0x90c1c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:369
 0x90c20 4 "ADDI.D" "ADDV $-128, R6" "addi.d $a2, $a2, -128" ref=0x0 call=false memmove_loong64.s:371
 0x90c24 4 "SLTUI" "SGTU $128, R6, R9" "sltui $a5, $a2, 128" ref=0x0 call=false memmove_loong64.s:372
-0x90c28 4 "" "BYTE 0x00c13f2c" ".byte 0x00c13f2c" ref=0x0 call=false memmove_loong64.s:373
-0x90c2c 4 "" "BYTE 0x01813f2c" ".byte 0x01813f2c" ref=0x0 call=false memmove_loong64.s:374
-0x90c30 4 "" "BYTE 0x02413f2c" ".byte 0x02413f2c" ref=0x0 call=false memmove_loong64.s:375
-0x90c34 4 "" "BYTE 0x03013f2c" ".byte 0x03013f2c" ref=0x0 call=false memmove_loong64.s:376
-0x90c38 4 "" "BYTE 0x04c13e2c" ".byte 0x04c13e2c" ref=0x0 call=false memmove_loong64.s:377
-0x90c3c 4 "" "BYTE 0x05813e2c" ".byte 0x05813e2c" ref=0x0 call=false memmove_loong64.s:378
-0x90c40 4 "" "BYTE 0x06413e2c" ".byte 0x06413e2c" ref=0x0 call=false memmove_loong64.s:379
-0x90c44 4 "" "BYTE 0x07013e2c" ".byte 0x07013e2c" ref=0x0 call=false memmove_loong64.s:380
-0x90c48 4 "" "BYTE 0xe0c07f2c" ".byte 0xe0c07f2c" ref=0x0 call=false memmove_loong64.s:381
-0x90c4c 4 "" "BYTE 0xe1807f2c" ".byte 0xe1807f2c" ref=0x0 call=false memmove_loong64.s:382
-0x90c50 4 "" "BYTE 0xe2407f2c" ".byte 0xe2407f2c" ref=0x0 call=false memmove_loong64.s:383
-0x90c54 4 "" "BYTE 0xe3007f2c" ".byte 0xe3007f2c" ref=0x0 call=false memmove_loong64.s:384
-0x90c58 4 "" "BYTE 0xe4c07e2c" ".byte 0xe4c07e2c" ref=0x0 call=false memmove_loong64.s:385
-0x90c5c 4 "" "BYTE 0xe5807e2c" ".byte 0xe5807e2c" ref=0x0 call=false memmove_loong64.s:386
-0x90c60 4 "" "BYTE 0xe6407e2c" ".byte 0xe6407e2c" ref=0x0 call=false memmove_loong64.s:387
-0x90c64 4 "" "BYTE 0xe7007e2c" ".byte 0xe7007e2c" ref=0x0 call=false memmove_loong64.s:388
+0x90c28 4 "" "BYTE 0x00, 0xc1, 0x3f, 0x2c" ".byte 0x00, 0xc1, 0x3f, 0x2c" ref=0x0 call=false memmove_loong64.s:373
+0x90c2c 4 "" "BYTE 0x01, 0x81, 0x3f, 0x2c" ".byte 0x01, 0x81, 0x3f, 0x2c" ref=0x0 call=false memmove_loong64.s:374
+0x90c30 4 "" "BYTE 0x02, 0x41, 0x3f, 0x2c" ".byte 0x02, 0x41, 0x3f, 0x2c" ref=0x0 call=false memmove_loong64.s:375
+0x90c34 4 "" "BYTE 0x03, 0x01, 0x3f, 0x2c" ".byte 0x03, 0x01, 0x3f, 0x2c" ref=0x0 call=false memmove_loong64.s:376
+0x90c38 4 "" "BYTE 0x04, 0xc1, 0x3e, 0x2c" ".byte 0x04, 0xc1, 0x3e, 0x2c" ref=0x0 call=false memmove_loong64.s:377
+0x90c3c 4 "" "BYTE 0x05, 0x81, 0x3e, 0x2c" ".byte 0x05, 0x81, 0x3e, 0x2c" ref=0x0 call=false memmove_loong64.s:378
+0x90c40 4 "" "BYTE 0x06, 0x41, 0x3e, 0x2c" ".byte 0x06, 0x41, 0x3e, 0x2c" ref=0x0 call=false memmove_loong64.s:379
+0x90c44 4 "" "BYTE 0x07, 0x01, 0x3e, 0x2c" ".byte 0x07, 0x01, 0x3e, 0x2c" ref=0x0 call=false memmove_loong64.s:380
+0x90c48 4 "" "BYTE 0xe0, 0xc0, 0x7f, 0x2c" ".byte 0xe0, 0xc0, 0x7f, 0x2c" ref=0x0 call=false memmove_loong64.s:381
+0x90c4c 4 "" "BYTE 0xe1, 0x80, 0x7f, 0x2c" ".byte 0xe1, 0x80, 0x7f, 0x2c" ref=0x0 call=false memmove_loong64.s:382
+0x90c50 4 "" "BYTE 0xe2, 0x40, 0x7f, 0x2c" ".byte 0xe2, 0x40, 0x7f, 0x2c" ref=0x0 call=false memmove_loong64.s:383
+0x90c54 4 "" "BYTE 0xe3, 0x00, 0x7f, 0x2c" ".byte 0xe3, 0x00, 0x7f, 0x2c" ref=0x0 call=false memmove_loong64.s:384
+0x90c58 4 "" "BYTE 0xe4, 0xc0, 0x7e, 0x2c" ".byte 0xe4, 0xc0, 0x7e, 0x2c" ref=0x0 call=false memmove_loong64.s:385
+0x90c5c 4 "" "BYTE 0xe5, 0x80, 0x7e, 0x2c" ".byte 0xe5, 0x80, 0x7e, 0x2c" ref=0x0 call=false memmove_loong64.s:386
+0x90c60 4 "" "BYTE 0xe6, 0x40, 0x7e, 0x2c" ".byte 0xe6, 0x40, 0x7e, 0x2c" ref=0x0 call=false memmove_loong64.s:387
+0x90c64 4 "" "BYTE 0xe7, 0x00, 0x7e, 0x2c" ".byte 0xe7, 0x00, 0x7e, 0x2c" ref=0x0 call=false memmove_loong64.s:388
 0x90c68 4 "ADDI.D" "ADDV $-128, R8" "addi.d $a4, $a4, -128" ref=0x0 call=false memmove_loong64.s:389
 0x90c6c 4 "ADDI.D" "ADDV $-128, R7" "addi.d $a3, $a3, -128" ref=0x0 call=false memmove_loong64.s:390
-0x90c70 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80" ref=0x0 call=false memmove_loong64.s:391
+0x90c70 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80 <runtime.memmove+0x3d0>" ref=0x90c20 call=false memmove_loong64.s:391
 0x90c74 4 "SLTUI" "SGTU $32, R6, R9" "sltui $a5, $a2, 32" ref=0x0 call=false memmove_loong64.s:393
-0x90c78 4 "BNEZ" "BNE R9, 11(PC)" "bnez $a5, 44" ref=0x0 call=false memmove_loong64.s:394
+0x90c78 4 "BNEZ" "BNE R9, 11(PC)" "bnez $a5, 44 <runtime.memmove+0x454>" ref=0x90ca4 call=false memmove_loong64.s:394
 0x90c7c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:394
 0x90c80 4 "ADDI.D" "ADDV $-32, R6" "addi.d $a2, $a2, -32" ref=0x0 call=false memmove_loong64.s:396
 0x90c84 4 "SLTUI" "SGTU $32, R6, R9" "sltui $a5, $a2, 32" ref=0x0 call=false memmove_loong64.s:397
-0x90c88 4 "" "BYTE 0x00c13f2c" ".byte 0x00c13f2c" ref=0x0 call=false memmove_loong64.s:398
-0x90c8c 4 "" "BYTE 0x01813f2c" ".byte 0x01813f2c" ref=0x0 call=false memmove_loong64.s:399
-0x90c90 4 "" "BYTE 0xe0c07f2c" ".byte 0xe0c07f2c" ref=0x0 call=false memmove_loong64.s:400
-0x90c94 4 "" "BYTE 0xe1807f2c" ".byte 0xe1807f2c" ref=0x0 call=false memmove_loong64.s:401
+0x90c88 4 "" "BYTE 0x00, 0xc1, 0x3f, 0x2c" ".byte 0x00, 0xc1, 0x3f, 0x2c" ref=0x0 call=false memmove_loong64.s:398
+0x90c8c 4 "" "BYTE 0x01, 0x81, 0x3f, 0x2c" ".byte 0x01, 0x81, 0x3f, 0x2c" ref=0x0 call=false memmove_loong64.s:399
+0x90c90 4 "" "BYTE 0xe0, 0xc0, 0x7f, 0x2c" ".byte 0xe0, 0xc0, 0x7f, 0x2c" ref=0x0 call=false memmove_loong64.s:400
+0x90c94 4 "" "BYTE 0xe1, 0x80, 0x7f, 0x2c" ".byte 0xe1, 0x80, 0x7f, 0x2c" ref=0x0 call=false memmove_loong64.s:401
 0x90c98 4 "ADDI.D" "ADDV $-32, R8" "addi.d $a4, $a4, -32" ref=0x0 call=false memmove_loong64.s:402
 0x90c9c 4 "ADDI.D" "ADDV $-32, R7" "addi.d $a3, $a3, -32" ref=0x0 call=false memmove_loong64.s:403
-0x90ca0 4 "BEQZ" "BEQ R9, -8(PC)" "beqz $a5, -32" ref=0x0 call=false memmove_loong64.s:404
-0x90ca4 4 "BNEZ" "BNE R6, -273(PC)" "bnez $a2, -1092" ref=0x0 call=false memmove_loong64.s:407
+0x90ca0 4 "BEQZ" "BEQ R9, -8(PC)" "beqz $a5, -32 <runtime.memmove+0x430>" ref=0x90c80 call=false memmove_loong64.s:404
+0x90ca4 4 "BNEZ" "BNE R6, -273(PC)" "bnez $a2, -1092 <runtime.memmove+0x10>" ref=0x90860 call=false memmove_loong64.s:407
 0x90ca8 4 "JIRL" "RET" "ret" ref=0x0 call=false memmove_loong64.s:408
 0x90cac 4 "PCALAU12I" "PCALAU12I $216, R30" "pcalau12i $s7, 216" ref=0x0 call=false memmove_loong64.s:413
 0x90cb0 4 "LD.BU" "MOVBU -895(R30), R9" "ld.bu $a5, $s7, -895" ref=0x0 call=false memmove_loong64.s:413
-0x90cb4 4 "BEQZ" "BEQ R9, -113(PC)" "beqz $a5, -452" ref=0x0 call=false memmove_loong64.s:414
-0x90cb8 4 "BGEU" "BGEU R5, R4, 3(PC)" "bgeu $a1, $a0, 12" ref=0x0 call=false memmove_loong64.s:421
+0x90cb4 4 "BEQZ" "BEQ R9, -113(PC)" "beqz $a5, -452 <runtime.memmove+0x2a0>" ref=0x90af0 call=false memmove_loong64.s:414
+0x90cb8 4 "BGEU" "BGEU R5, R4, 3(PC)" "bgeu $a1, $a0, 12 <runtime.memmove+0x474>" ref=0x90cc4 call=false memmove_loong64.s:421
 0x90cbc 4 "ADD.D" "ADDV R5, R6, R10" "add.d $a6, $a2, $a1" ref=0x0 call=false memmove_loong64.s:422
-0x90cc0 4 "BLTU" "BLTU R4, R10, 55(PC)" "bltu $a0, $a6, 220" ref=0x0 call=false memmove_loong64.s:423
+0x90cc0 4 "BLTU" "BLTU R4, R10, 55(PC)" "bltu $a0, $a6, 220 <runtime.memmove+0x54c>" ref=0x90d9c call=false memmove_loong64.s:423
 0x90cc4 4 "ANDI" "AND $31, R4, R9" "andi $a5, $a0, 0x1f" ref=0x0 call=false memmove_loong64.s:425
-0x90cc8 4 "BEQZ" "BEQ R9, 13(PC)" "beqz $a5, 52" ref=0x0 call=false memmove_loong64.s:426
+0x90cc8 4 "BEQZ" "BEQ R9, 13(PC)" "beqz $a5, 52 <runtime.memmove+0x4ac>" ref=0x90cfc call=false memmove_loong64.s:426
 0x90ccc 4 "ORI" "MOVW $32, R10" "ori $a6, $zero, 0x20" ref=0x0 call=false memmove_loong64.s:428
 0x90cd0 4 "SUB.D" "SUBV R9, R10" "sub.d $a6, $a6, $a5" ref=0x0 call=false memmove_loong64.s:429
-0x90cd4 4 "" "BYTE 0xa000802c" ".byte 0xa000802c" ref=0x0 call=false memmove_loong64.s:430
+0x90cd4 4 "" "BYTE 0xa0, 0x00, 0x80, 0x2c" ".byte 0xa0, 0x00, 0x80, 0x2c" ref=0x0 call=false memmove_loong64.s:430
 0x90cd8 4 "SUB.D" "SUBV R10, R6" "sub.d $a2, $a2, $a6" ref=0x0 call=false memmove_loong64.s:431
 0x90cdc 4 "ADD.D" "ADDV R10, R5" "add.d $a1, $a1, $a6" ref=0x0 call=false memmove_loong64.s:432
-0x90ce0 4 "" "BYTE 0xa100802c" ".byte 0xa100802c" ref=0x0 call=false memmove_loong64.s:433
-0x90ce4 4 "" "BYTE 0x8000c02c" ".byte 0x8000c02c" ref=0x0 call=false memmove_loong64.s:434
+0x90ce0 4 "" "BYTE 0xa1, 0x00, 0x80, 0x2c" ".byte 0xa1, 0x00, 0x80, 0x2c" ref=0x0 call=false memmove_loong64.s:433
+0x90ce4 4 "" "BYTE 0x80, 0x00, 0xc0, 0x2c" ".byte 0x80, 0x00, 0xc0, 0x2c" ref=0x0 call=false memmove_loong64.s:434
 0x90ce8 4 "ADD.D" "ADDV R10, R4" "add.d $a0, $a0, $a6" ref=0x0 call=false memmove_loong64.s:435
-0x90cec 4 "" "BYTE 0x8100c02c" ".byte 0x8100c02c" ref=0x0 call=false memmove_loong64.s:436
+0x90cec 4 "" "BYTE 0x81, 0x00, 0xc0, 0x2c" ".byte 0x81, 0x00, 0xc0, 0x2c" ref=0x0 call=false memmove_loong64.s:436
 0x90cf0 4 "ADDI.D" "ADDV $-32, R6" "addi.d $a2, $a2, -32" ref=0x0 call=false memmove_loong64.s:437
 0x90cf4 4 "ADDI.D" "ADDV $32, R4" "addi.d $a0, $a0, 32" ref=0x0 call=false memmove_loong64.s:438
 0x90cf8 4 "ADDI.D" "ADDV $32, R5" "addi.d $a1, $a1, 32" ref=0x0 call=false memmove_loong64.s:439
 0x90cfc 4 "SLTUI" "SGTU $256, R6, R9" "sltui $a5, $a2, 256" ref=0x0 call=false memmove_loong64.s:441
-0x90d00 4 "BNEZ" "BNE R9, 25(PC)" "bnez $a5, 100" ref=0x0 call=false memmove_loong64.s:442
+0x90d00 4 "BNEZ" "BNE R9, 25(PC)" "bnez $a5, 100 <runtime.memmove+0x514>" ref=0x90d64 call=false memmove_loong64.s:442
 0x90d04 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:442
 0x90d08 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:442
 0x90d0c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:442
 0x90d10 4 "ADDI.D" "ADDV $-256, R6" "addi.d $a2, $a2, -256" ref=0x0 call=false memmove_loong64.s:444
 0x90d14 4 "SLTUI" "SGTU $256, R6, R9" "sltui $a5, $a2, 256" ref=0x0 call=false memmove_loong64.s:445
-0x90d18 4 "" "BYTE 0xa000802c" ".byte 0xa000802c" ref=0x0 call=false memmove_loong64.s:446
-0x90d1c 4 "" "BYTE 0xa180802c" ".byte 0xa180802c" ref=0x0 call=false memmove_loong64.s:447
-0x90d20 4 "" "BYTE 0xa200812c" ".byte 0xa200812c" ref=0x0 call=false memmove_loong64.s:448
-0x90d24 4 "" "BYTE 0xa380812c" ".byte 0xa380812c" ref=0x0 call=false memmove_loong64.s:449
-0x90d28 4 "" "BYTE 0xa400822c" ".byte 0xa400822c" ref=0x0 call=false memmove_loong64.s:450
-0x90d2c 4 "" "BYTE 0xa580822c" ".byte 0xa580822c" ref=0x0 call=false memmove_loong64.s:451
-0x90d30 4 "" "BYTE 0xa600832c" ".byte 0xa600832c" ref=0x0 call=false memmove_loong64.s:452
-0x90d34 4 "" "BYTE 0xa780832c" ".byte 0xa780832c" ref=0x0 call=false memmove_loong64.s:453
-0x90d38 4 "" "BYTE 0x8000c02c" ".byte 0x8000c02c" ref=0x0 call=false memmove_loong64.s:454
-0x90d3c 4 "" "BYTE 0x8180c02c" ".byte 0x8180c02c" ref=0x0 call=false memmove_loong64.s:455
-0x90d40 4 "" "BYTE 0x8200c12c" ".byte 0x8200c12c" ref=0x0 call=false memmove_loong64.s:456
-0x90d44 4 "" "BYTE 0x8380c12c" ".byte 0x8380c12c" ref=0x0 call=false memmove_loong64.s:457
-0x90d48 4 "" "BYTE 0x8400c22c" ".byte 0x8400c22c" ref=0x0 call=false memmove_loong64.s:458
-0x90d4c 4 "" "BYTE 0x8580c22c" ".byte 0x8580c22c" ref=0x0 call=false memmove_loong64.s:459
-0x90d50 4 "" "BYTE 0x8600c32c" ".byte 0x8600c32c" ref=0x0 call=false memmove_loong64.s:460
-0x90d54 4 "" "BYTE 0x8780c32c" ".byte 0x8780c32c" ref=0x0 call=false memmove_loong64.s:461
+0x90d18 4 "" "BYTE 0xa0, 0x00, 0x80, 0x2c" ".byte 0xa0, 0x00, 0x80, 0x2c" ref=0x0 call=false memmove_loong64.s:446
+0x90d1c 4 "" "BYTE 0xa1, 0x80, 0x80, 0x2c" ".byte 0xa1, 0x80, 0x80, 0x2c" ref=0x0 call=false memmove_loong64.s:447
+0x90d20 4 "" "BYTE 0xa2, 0x00, 0x81, 0x2c" ".byte 0xa2, 0x00, 0x81, 0x2c" ref=0x0 call=false memmove_loong64.s:448
+0x90d24 4 "" "BYTE 0xa3, 0x80, 0x81, 0x2c" ".byte 0xa3, 0x80, 0x81, 0x2c" ref=0x0 call=false memmove_loong64.s:449
+0x90d28 4 "" "BYTE 0xa4, 0x00, 0x82, 0x2c" ".byte 0xa4, 0x00, 0x82, 0x2c" ref=0x0 call=false memmove_loong64.s:450
+0x90d2c 4 "" "BYTE 0xa5, 0x80, 0x82, 0x2c" ".byte 0xa5, 0x80, 0x82, 0x2c" ref=0x0 call=false memmove_loong64.s:451
+0x90d30 4 "" "BYTE 0xa6, 0x00, 0x83, 0x2c" ".byte 0xa6, 0x00, 0x83, 0x2c" ref=0x0 call=false memmove_loong64.s:452
+0x90d34 4 "" "BYTE 0xa7, 0x80, 0x83, 0x2c" ".byte 0xa7, 0x80, 0x83, 0x2c" ref=0x0 call=false memmove_loong64.s:453
+0x90d38 4 "" "BYTE 0x80, 0x00, 0xc0, 0x2c" ".byte 0x80, 0x00, 0xc0, 0x2c" ref=0x0 call=false memmove_loong64.s:454
+0x90d3c 4 "" "BYTE 0x81, 0x80, 0xc0, 0x2c" ".byte 0x81, 0x80, 0xc0, 0x2c" ref=0x0 call=false memmove_loong64.s:455
+0x90d40 4 "" "BYTE 0x82, 0x00, 0xc1, 0x2c" ".byte 0x82, 0x00, 0xc1, 0x2c" ref=0x0 call=false memmove_loong64.s:456
+0x90d44 4 "" "BYTE 0x83, 0x80, 0xc1, 0x2c" ".byte 0x83, 0x80, 0xc1, 0x2c" ref=0x0 call=false memmove_loong64.s:457
+0x90d48 4 "" "BYTE 0x84, 0x00, 0xc2, 0x2c" ".byte 0x84, 0x00, 0xc2, 0x2c" ref=0x0 call=false memmove_loong64.s:458
+0x90d4c 4 "" "BYTE 0x85, 0x80, 0xc2, 0x2c" ".byte 0x85, 0x80, 0xc2, 0x2c" ref=0x0 call=false memmove_loong64.s:459
+0x90d50 4 "" "BYTE 0x86, 0x00, 0xc3, 0x2c" ".byte 0x86, 0x00, 0xc3, 0x2c" ref=0x0 call=false memmove_loong64.s:460
+0x90d54 4 "" "BYTE 0x87, 0x80, 0xc3, 0x2c" ".byte 0x87, 0x80, 0xc3, 0x2c" ref=0x0 call=false memmove_loong64.s:461
 0x90d58 4 "ADDI.D" "ADDV $256, R5" "addi.d $a1, $a1, 256" ref=0x0 call=false memmove_loong64.s:462
 0x90d5c 4 "ADDI.D" "ADDV $256, R4" "addi.d $a0, $a0, 256" ref=0x0 call=false memmove_loong64.s:463
-0x90d60 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80" ref=0x0 call=false memmove_loong64.s:464
+0x90d60 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80 <runtime.memmove+0x4c0>" ref=0x90d10 call=false memmove_loong64.s:464
 0x90d64 4 "SLTUI" "SGTU $64, R6, R9" "sltui $a5, $a2, 64" ref=0x0 call=false memmove_loong64.s:466
-0x90d68 4 "BNEZ" "BNE R9, 11(PC)" "bnez $a5, 44" ref=0x0 call=false memmove_loong64.s:467
+0x90d68 4 "BNEZ" "BNE R9, 11(PC)" "bnez $a5, 44 <runtime.memmove+0x544>" ref=0x90d94 call=false memmove_loong64.s:467
 0x90d6c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:467
 0x90d70 4 "ADDI.D" "ADDV $-64, R6" "addi.d $a2, $a2, -64" ref=0x0 call=false memmove_loong64.s:469
 0x90d74 4 "SLTUI" "SGTU $64, R6, R9" "sltui $a5, $a2, 64" ref=0x0 call=false memmove_loong64.s:470
-0x90d78 4 "" "BYTE 0xa000802c" ".byte 0xa000802c" ref=0x0 call=false memmove_loong64.s:471
-0x90d7c 4 "" "BYTE 0xa180802c" ".byte 0xa180802c" ref=0x0 call=false memmove_loong64.s:472
-0x90d80 4 "" "BYTE 0x8000c02c" ".byte 0x8000c02c" ref=0x0 call=false memmove_loong64.s:473
-0x90d84 4 "" "BYTE 0x8180c02c" ".byte 0x8180c02c" ref=0x0 call=false memmove_loong64.s:474
+0x90d78 4 "" "BYTE 0xa0, 0x00, 0x80, 0x2c" ".byte 0xa0, 0x00, 0x80, 0x2c" ref=0x0 call=false memmove_loong64.s:471
+0x90d7c 4 "" "BYTE 0xa1, 0x80, 0x80, 0x2c" ".byte 0xa1, 0x80, 0x80, 0x2c" ref=0x0 call=false memmove_loong64.s:472
+0x90d80 4 "" "BYTE 0x80, 0x00, 0xc0, 0x2c" ".byte 0x80, 0x00, 0xc0, 0x2c" ref=0x0 call=false memmove_loong64.s:473
+0x90d84 4 "" "BYTE 0x81, 0x80, 0xc0, 0x2c" ".byte 0x81, 0x80, 0xc0, 0x2c" ref=0x0 call=false memmove_loong64.s:474
 0x90d88 4 "ADDI.D" "ADDV $64, R5" "addi.d $a1, $a1, 64" ref=0x0 call=false memmove_loong64.s:475
 0x90d8c 4 "ADDI.D" "ADDV $64, R4" "addi.d $a0, $a0, 64" ref=0x0 call=false memmove_loong64.s:476
-0x90d90 4 "BEQZ" "BEQ R9, -8(PC)" "beqz $a5, -32" ref=0x0 call=false memmove_loong64.s:477
-0x90d94 4 "BNEZ" "BNE R6, -333(PC)" "bnez $a2, -1332" ref=0x0 call=false memmove_loong64.s:480
+0x90d90 4 "BEQZ" "BEQ R9, -8(PC)" "beqz $a5, -32 <runtime.memmove+0x520>" ref=0x90d70 call=false memmove_loong64.s:477
+0x90d94 4 "BNEZ" "BNE R6, -333(PC)" "bnez $a2, -1332 <runtime.memmove+0x10>" ref=0x90860 call=false memmove_loong64.s:480
 0x90d98 4 "JIRL" "RET" "ret" ref=0x0 call=false memmove_loong64.s:481
 0x90d9c 4 "ANDI" "AND $31, R7, R9" "andi $a5, $a3, 0x1f" ref=0x0 call=false memmove_loong64.s:484
-0x90da0 4 "BEQZ" "BEQ R9, 11(PC)" "beqz $a5, 44" ref=0x0 call=false memmove_loong64.s:485
-0x90da4 4 "" "BYTE 0x0081bf2c" ".byte 0x0081bf2c" ref=0x0 call=false memmove_loong64.s:487
+0x90da0 4 "BEQZ" "BEQ R9, 11(PC)" "beqz $a5, 44 <runtime.memmove+0x57c>" ref=0x90dcc call=false memmove_loong64.s:485
+0x90da4 4 "" "BYTE 0x00, 0x81, 0xbf, 0x2c" ".byte 0x00, 0x81, 0xbf, 0x2c" ref=0x0 call=false memmove_loong64.s:487
 0x90da8 4 "SUB.D" "SUBV R9, R6" "sub.d $a2, $a2, $a5" ref=0x0 call=false memmove_loong64.s:488
 0x90dac 4 "SUB.D" "SUBV R9, R8" "sub.d $a4, $a4, $a5" ref=0x0 call=false memmove_loong64.s:489
-0x90db0 4 "" "BYTE 0x0181bf2c" ".byte 0x0181bf2c" ref=0x0 call=false memmove_loong64.s:490
-0x90db4 4 "" "BYTE 0xe080ff2c" ".byte 0xe080ff2c" ref=0x0 call=false memmove_loong64.s:491
+0x90db0 4 "" "BYTE 0x01, 0x81, 0xbf, 0x2c" ".byte 0x01, 0x81, 0xbf, 0x2c" ref=0x0 call=false memmove_loong64.s:490
+0x90db4 4 "" "BYTE 0xe0, 0x80, 0xff, 0x2c" ".byte 0xe0, 0x80, 0xff, 0x2c" ref=0x0 call=false memmove_loong64.s:491
 0x90db8 4 "SUB.D" "SUBV R9, R7" "sub.d $a3, $a3, $a5" ref=0x0 call=false memmove_loong64.s:492
-0x90dbc 4 "" "BYTE 0xe180ff2c" ".byte 0xe180ff2c" ref=0x0 call=false memmove_loong64.s:493
+0x90dbc 4 "" "BYTE 0xe1, 0x80, 0xff, 0x2c" ".byte 0xe1, 0x80, 0xff, 0x2c" ref=0x0 call=false memmove_loong64.s:493
 0x90dc0 4 "ADDI.D" "ADDV $-32, R6" "addi.d $a2, $a2, -32" ref=0x0 call=false memmove_loong64.s:494
 0x90dc4 4 "ADDI.D" "ADDV $-32, R7" "addi.d $a3, $a3, -32" ref=0x0 call=false memmove_loong64.s:495
 0x90dc8 4 "ADDI.D" "ADDV $-32, R8" "addi.d $a4, $a4, -32" ref=0x0 call=false memmove_loong64.s:496
 0x90dcc 4 "SLTUI" "SGTU $256, R6, R9" "sltui $a5, $a2, 256" ref=0x0 call=false memmove_loong64.s:498
-0x90dd0 4 "BNEZ" "BNE R9, 25(PC)" "bnez $a5, 100" ref=0x0 call=false memmove_loong64.s:499
+0x90dd0 4 "BNEZ" "BNE R9, 25(PC)" "bnez $a5, 100 <runtime.memmove+0x5e4>" ref=0x90e34 call=false memmove_loong64.s:499
 0x90dd4 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:499
 0x90dd8 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:499
 0x90ddc 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:499
 0x90de0 4 "ADDI.D" "ADDV $-256, R6" "addi.d $a2, $a2, -256" ref=0x0 call=false memmove_loong64.s:501
 0x90de4 4 "SLTUI" "SGTU $256, R6, R9" "sltui $a5, $a2, 256" ref=0x0 call=false memmove_loong64.s:502
-0x90de8 4 "" "BYTE 0x0081bf2c" ".byte 0x0081bf2c" ref=0x0 call=false memmove_loong64.s:503
-0x90dec 4 "" "BYTE 0x0101bf2c" ".byte 0x0101bf2c" ref=0x0 call=false memmove_loong64.s:504
-0x90df0 4 "" "BYTE 0x0281be2c" ".byte 0x0281be2c" ref=0x0 call=false memmove_loong64.s:505
-0x90df4 4 "" "BYTE 0x0301be2c" ".byte 0x0301be2c" ref=0x0 call=false memmove_loong64.s:506
-0x90df8 4 "" "BYTE 0x0481bd2c" ".byte 0x0481bd2c" ref=0x0 call=false memmove_loong64.s:507
-0x90dfc 4 "" "BYTE 0x0501bd2c" ".byte 0x0501bd2c" ref=0x0 call=false memmove_loong64.s:508
-0x90e00 4 "" "BYTE 0x0681bc2c" ".byte 0x0681bc2c" ref=0x0 call=false memmove_loong64.s:509
-0x90e04 4 "" "BYTE 0x0701bc2c" ".byte 0x0701bc2c" ref=0x0 call=false memmove_loong64.s:510
-0x90e08 4 "" "BYTE 0xe080ff2c" ".byte 0xe080ff2c" ref=0x0 call=false memmove_loong64.s:511
-0x90e0c 4 "" "BYTE 0xe100ff2c" ".byte 0xe100ff2c" ref=0x0 call=false memmove_loong64.s:512
-0x90e10 4 "" "BYTE 0xe280fe2c" ".byte 0xe280fe2c" ref=0x0 call=false memmove_loong64.s:513
-0x90e14 4 "" "BYTE 0xe300fe2c" ".byte 0xe300fe2c" ref=0x0 call=false memmove_loong64.s:514
-0x90e18 4 "" "BYTE 0xe480fd2c" ".byte 0xe480fd2c" ref=0x0 call=false memmove_loong64.s:515
-0x90e1c 4 "" "BYTE 0xe500fd2c" ".byte 0xe500fd2c" ref=0x0 call=false memmove_loong64.s:516
-0x90e20 4 "" "BYTE 0xe680fc2c" ".byte 0xe680fc2c" ref=0x0 call=false memmove_loong64.s:517
-0x90e24 4 "" "BYTE 0xe700fc2c" ".byte 0xe700fc2c" ref=0x0 call=false memmove_loong64.s:518
+0x90de8 4 "" "BYTE 0x00, 0x81, 0xbf, 0x2c" ".byte 0x00, 0x81, 0xbf, 0x2c" ref=0x0 call=false memmove_loong64.s:503
+0x90dec 4 "" "BYTE 0x01, 0x01, 0xbf, 0x2c" ".byte 0x01, 0x01, 0xbf, 0x2c" ref=0x0 call=false memmove_loong64.s:504
+0x90df0 4 "" "BYTE 0x02, 0x81, 0xbe, 0x2c" ".byte 0x02, 0x81, 0xbe, 0x2c" ref=0x0 call=false memmove_loong64.s:505
+0x90df4 4 "" "BYTE 0x03, 0x01, 0xbe, 0x2c" ".byte 0x03, 0x01, 0xbe, 0x2c" ref=0x0 call=false memmove_loong64.s:506
+0x90df8 4 "" "BYTE 0x04, 0x81, 0xbd, 0x2c" ".byte 0x04, 0x81, 0xbd, 0x2c" ref=0x0 call=false memmove_loong64.s:507
+0x90dfc 4 "" "BYTE 0x05, 0x01, 0xbd, 0x2c" ".byte 0x05, 0x01, 0xbd, 0x2c" ref=0x0 call=false memmove_loong64.s:508
+0x90e00 4 "" "BYTE 0x06, 0x81, 0xbc, 0x2c" ".byte 0x06, 0x81, 0xbc, 0x2c" ref=0x0 call=false memmove_loong64.s:509
+0x90e04 4 "" "BYTE 0x07, 0x01, 0xbc, 0x2c" ".byte 0x07, 0x01, 0xbc, 0x2c" ref=0x0 call=false memmove_loong64.s:510
+0x90e08 4 "" "BYTE 0xe0, 0x80, 0xff, 0x2c" ".byte 0xe0, 0x80, 0xff, 0x2c" ref=0x0 call=false memmove_loong64.s:511
+0x90e0c 4 "" "BYTE 0xe1, 0x00, 0xff, 0x2c" ".byte 0xe1, 0x00, 0xff, 0x2c" ref=0x0 call=false memmove_loong64.s:512
+0x90e10 4 "" "BYTE 0xe2, 0x80, 0xfe, 0x2c" ".byte 0xe2, 0x80, 0xfe, 0x2c" ref=0x0 call=false memmove_loong64.s:513
+0x90e14 4 "" "BYTE 0xe3, 0x00, 0xfe, 0x2c" ".byte 0xe3, 0x00, 0xfe, 0x2c" ref=0x0 call=false memmove_loong64.s:514
+0x90e18 4 "" "BYTE 0xe4, 0x80, 0xfd, 0x2c" ".byte 0xe4, 0x80, 0xfd, 0x2c" ref=0x0 call=false memmove_loong64.s:515
+0x90e1c 4 "" "BYTE 0xe5, 0x00, 0xfd, 0x2c" ".byte 0xe5, 0x00, 0xfd, 0x2c" ref=0x0 call=false memmove_loong64.s:516
+0x90e20 4 "" "BYTE 0xe6, 0x80, 0xfc, 0x2c" ".byte 0xe6, 0x80, 0xfc, 0x2c" ref=0x0 call=false memmove_loong64.s:517
+0x90e24 4 "" "BYTE 0xe7, 0x00, 0xfc, 0x2c" ".byte 0xe7, 0x00, 0xfc, 0x2c" ref=0x0 call=false memmove_loong64.s:518
 0x90e28 4 "ADDI.D" "ADDV $-256, R8" "addi.d $a4, $a4, -256" ref=0x0 call=false memmove_loong64.s:519
 0x90e2c 4 "ADDI.D" "ADDV $-256, R7" "addi.d $a3, $a3, -256" ref=0x0 call=false memmove_loong64.s:520
-0x90e30 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80" ref=0x0 call=false memmove_loong64.s:521
+0x90e30 4 "BEQZ" "BEQ R9, -20(PC)" "beqz $a5, -80 <runtime.memmove+0x590>" ref=0x90de0 call=false memmove_loong64.s:521
 0x90e34 4 "SLTUI" "SGTU $64, R6, R9" "sltui $a5, $a2, 64" ref=0x0 call=false memmove_loong64.s:523
-0x90e38 4 "BNEZ" "BNE R9, 11(PC)" "bnez $a5, 44" ref=0x0 call=false memmove_loong64.s:524
+0x90e38 4 "BNEZ" "BNE R9, 11(PC)" "bnez $a5, 44 <runtime.memmove+0x614>" ref=0x90e64 call=false memmove_loong64.s:524
 0x90e3c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false memmove_loong64.s:524
 0x90e40 4 "ADDI.D" "ADDV $-64, R6" "addi.d $a2, $a2, -64" ref=0x0 call=false memmove_loong64.s:526
 0x90e44 4 "SLTUI" "SGTU $64, R6, R9" "sltui $a5, $a2, 64" ref=0x0 call=false memmove_loong64.s:527
-0x90e48 4 "" "BYTE 0x0081bf2c" ".byte 0x0081bf2c" ref=0x0 call=false memmove_loong64.s:528
-0x90e4c 4 "" "BYTE 0x0101bf2c" ".byte 0x0101bf2c" ref=0x0 call=false memmove_loong64.s:529
-0x90e50 4 "" "BYTE 0xe080ff2c" ".byte 0xe080ff2c" ref=0x0 call=false memmove_loong64.s:530
-0x90e54 4 "" "BYTE 0xe100ff2c" ".byte 0xe100ff2c" ref=0x0 call=false memmove_loong64.s:531
+0x90e48 4 "" "BYTE 0x00, 0x81, 0xbf, 0x2c" ".byte 0x00, 0x81, 0xbf, 0x2c" ref=0x0 call=false memmove_loong64.s:528
+0x90e4c 4 "" "BYTE 0x01, 0x01, 0xbf, 0x2c" ".byte 0x01, 0x01, 0xbf, 0x2c" ref=0x0 call=false memmove_loong64.s:529
+0x90e50 4 "" "BYTE 0xe0, 0x80, 0xff, 0x2c" ".byte 0xe0, 0x80, 0xff, 0x2c" ref=0x0 call=false memmove_loong64.s:530
+0x90e54 4 "" "BYTE 0xe1, 0x00, 0xff, 0x2c" ".byte 0xe1, 0x00, 0xff, 0x2c" ref=0x0 call=false memmove_loong64.s:531
 0x90e58 4 "ADDI.D" "ADDV $-64, R8" "addi.d $a4, $a4, -64" ref=0x0 call=false memmove_loong64.s:532
 0x90e5c 4 "ADDI.D" "ADDV $-64, R7" "addi.d $a3, $a3, -64" ref=0x0 call=false memmove_loong64.s:533
-0x90e60 4 "BEQZ" "BEQ R9, -8(PC)" "beqz $a5, -32" ref=0x0 call=false memmove_loong64.s:534
-0x90e64 4 "BNEZ" "BNE R6, -385(PC)" "bnez $a2, -1540" ref=0x0 call=false memmove_loong64.s:537
+0x90e60 4 "BEQZ" "BEQ R9, -8(PC)" "beqz $a5, -32 <runtime.memmove+0x5f0>" ref=0x90e40 call=false memmove_loong64.s:534
+0x90e64 4 "BNEZ" "BNE R6, -385(PC)" "bnez $a2, -1540 <runtime.memmove+0x10>" ref=0x90860 call=false memmove_loong64.s:537
 0x90e68 4 "JIRL" "RET" "ret" ref=0x0 call=false memmove_loong64.s:538
-0x90e6c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x90e6c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == main 0x91370 16 /usr/local/go/src/runtime/rt0_linux_loong64.s
+@ /usr/local/go/src/runtime/rt0_linux_loong64.s
 0x91370 4 "PCALAU12I" "PCALAU12I $-4, R19" "pcalau12i $t7, -4" ref=0x0 call=false rt0_linux_loong64.s:25
 0x91374 4 "ADDI.D" "ADDV $688, R19" "addi.d $t7, $t7, 688" ref=0x0 call=false rt0_linux_loong64.s:25
 0x91378 4 "JIRL" "JMP (R19)" "jr $t7" ref=0x0 call=false rt0_linux_loong64.s:26
-0x9137c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x9137c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == main.sumInts 0x92b60 48 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x92b60 4 "ST.D" "MOVV R4, 8(R3)" "st.d $a0, $sp, 8" ref=0x0 call=false main.go:19
 0x92b64 4 "OR" "MOVV R0, R6" "move $a2, $zero" ref=0x0 call=false main.go:21
 0x92b68 4 "B" "JMP 7(PC)" "b 28 <main.sumInts+0x24>" ref=0x92b84 call=false main.go:21
@@ -1990,13 +2096,14 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x92b78 4 "ADD.D" "ADDV R6, R8, R6" "add.d $a2, $a4, $a2" ref=0x0 call=false main.go:22
 0x92b7c 4 "ADDI.D" "ADDV $8, R7, R4" "addi.d $a0, $a3, 8" ref=0x0 call=false main.go:21
 0x92b80 4 "ADDI.D" "ADDV $-1, R5" "addi.d $a1, $a1, -1" ref=0x0 call=false main.go:21
-0x92b84 4 "BLT" "BGTZ R5, -5(PC)" "bgtz $a1, -20" ref=0x0 call=false main.go:21
+0x92b84 4 "BLT" "BGTZ R5, -5(PC)" "bgtz $a1, -20 <main.sumInts+0x10>" ref=0x92b70 call=false main.go:21
 0x92b88 4 "OR" "MOVV R6, R4" "move $a0, $a2" ref=0x0 call=false main.go:24
 0x92b8c 4 "JIRL" "RET" "ret" ref=0x0 call=false main.go:24
 == main.dot 0x92b90 176 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x92b90 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false main.go:28
 0x92b94 4 "SLTU" "SGTU R3, R20" "sltu $t8, $t8, $sp" ref=0x0 call=false main.go:28
-0x92b98 4 "BEQZ" "BEQ R20, 24(PC)" "beqz $t8, 96" ref=0x0 call=false main.go:28
+0x92b98 4 "BEQZ" "BEQ R20, 24(PC)" "beqz $t8, 96 <main.dot+0x68>" ref=0x92bf8 call=false main.go:28
 0x92b9c 4 "ST.D" "MOVV R1, -8(R3)" "st.d $ra, $sp, -8" ref=0x0 call=false main.go:28
 0x92ba0 4 "ADDI.D" "ADDV $-8, R3" "addi.d $sp, $sp, -8" ref=0x0 call=false main.go:28
 0x92ba4 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false main.go:28
@@ -2009,10 +2116,10 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x92bc0 4 "FLDX.D" "MOVD (R7)(R9), F2" "fldx.d $fa2, $a3, $a5" ref=0x0 call=false main.go:31
 0x92bc4 4 "FMADD.D" "FMADDD F1, F2, F0, F1" "fmadd.d $fa1, $fa0, $fa2, $fa1" ref=0x0 call=false main.go:31
 0x92bc8 4 "ADDI.D" "ADDV $1, R6" "addi.d $a2, $a2, 1" ref=0x0 call=false main.go:30
-0x92bcc 4 "BGE" "BGE R6, R5, 5(PC)" "bge $a2, $a1, 20" ref=0x0 call=false main.go:30
+0x92bcc 4 "BGE" "BGE R6, R5, 5(PC)" "bge $a2, $a1, 20 <main.dot+0x50>" ref=0x92be0 call=false main.go:30
 0x92bd0 4 "SLLI.D" "SLLV $3, R6, R9" "slli.d $a5, $a2, 0x3" ref=0x0 call=false main.go:31
 0x92bd4 4 "FLDX.D" "MOVD (R4)(R9), F0" "fldx.d $fa0, $a0, $a5" ref=0x0 call=false main.go:31
-0x92bd8 4 "BLTU" "BLTU R6, R8, -6(PC)" "bltu $a2, $a4, -24" ref=0x0 call=false main.go:31
+0x92bd8 4 "BLTU" "BLTU R6, R8, -6(PC)" "bltu $a2, $a4, -24 <main.dot+0x30>" ref=0x92bc0 call=false main.go:31
 0x92bdc 4 "B" "JMP 5(PC)" "b 20 <main.dot+0x60>" ref=0x92bf0 call=false main.go:31
 0x92be0 4 "FMOV.D" "MOVD F1, F0" "fmov.d $fa0, $fa1" ref=0x0 call=false main.go:33
 0x92be4 4 "LD.D" "MOVV 0(R3), R1" "ld.d $ra, $sp, 0" ref=0x0 call=false main.go:33
@@ -2035,13 +2142,14 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x92c28 4 "LD.D" "MOVV 40(R3), R8" "ld.d $a4, $sp, 40" ref=0x0 call=false main.go:28
 0x92c2c 4 "LD.D" "MOVV 48(R3), R9" "ld.d $a5, $sp, 48" ref=0x0 call=false main.go:28
 0x92c30 4 "B" "JMP main.dot(SB)" "b -160 <main.dot>" ref=0x92b90 call=false main.go:28
-0x92c34 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x92c38 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x92c3c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x92c34 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x92c38 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x92c3c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == main.popcountAll 0x92c40 192 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x92c40 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false main.go:37
 0x92c44 4 "SLTU" "SGTU R3, R20" "sltu $t8, $t8, $sp" ref=0x0 call=false main.go:37
-0x92c48 4 "BEQZ" "BEQ R20, 36(PC)" "beqz $t8, 144" ref=0x0 call=false main.go:37
+0x92c48 4 "BEQZ" "BEQ R20, 36(PC)" "beqz $t8, 144 <main.popcountAll+0x98>" ref=0x92cd8 call=false main.go:37
 0x92c4c 4 "ST.D" "MOVV R1, -40(R3)" "st.d $ra, $sp, -40" ref=0x0 call=false main.go:37
 0x92c50 4 "ADDI.D" "ADDV $-40, R3" "addi.d $sp, $sp, -40" ref=0x0 call=false main.go:37
 0x92c54 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false main.go:37
@@ -2054,13 +2162,13 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x92c70 4 "ADDI.D" "ADDV $8, R4" "addi.d $a0, $a0, 8" ref=0x0 call=false main.go:39
 0x92c74 4 "ADD.D" "ADDV R6, R7, R6" "add.d $a2, $a3, $a2" ref=0x0 call=false main.go:40
 0x92c78 4 "ADDI.D" "ADDV $-1, R5" "addi.d $a1, $a1, -1" ref=0x0 call=false main.go:39
-0x92c7c 4 "BGE" "BLEZ R5, 19(PC)" "blez $a1, 76" ref=0x0 call=false main.go:39
+0x92c7c 4 "BGE" "BLEZ R5, 19(PC)" "blez $a1, 76 <main.popcountAll+0x88>" ref=0x92cc8 call=false main.go:39
 0x92c80 4 "PCALAU12I" "PCALAU12I $213, R30" "pcalau12i $s7, 213" ref=0x0 call=false main.go:40
 0x92c84 4 "LD.BU" "MOVBU 1422(R30), R7" "ld.bu $a3, $s7, 1422" ref=0x0 call=false main.go:40
 0x92c88 4 "LD.D" "MOVV 0(R4), R8" "ld.d $a4, $a0, 0" ref=0x0 call=false main.go:39
-0x92c8c 4 "BEQZ" "BEQ R7, 5(PC)" "beqz $a3, 20" ref=0x0 call=false main.go:40
+0x92c8c 4 "BEQZ" "BEQ R7, 5(PC)" "beqz $a3, 20 <main.popcountAll+0x60>" ref=0x92ca0 call=false main.go:40
 0x92c90 4 "MOVGR2FR.D" "MOVV R8, F0" "movgr2fr.d $fa0, $a4" ref=0x0 call=false main.go:40
-0x92c94 4 "" "BYTE 0x002c9c72" ".byte 0x002c9c72" ref=0x0 call=false main.go:40
+0x92c94 4 "" "BYTE 0x00, 0x2c, 0x9c, 0x72" ".byte 0x00, 0x2c, 0x9c, 0x72" ref=0x0 call=false main.go:40
 0x92c98 4 "MOVFR2GR.D" "MOVV F0, R7" "movfr2gr.d $a3, $fa0" ref=0x0 call=false main.go:40
 0x92c9c 4 "B" "JMP -11(PC)" "b -44 <main.popcountAll+0x30>" ref=0x92c70 call=false main.go:40
 0x92ca0 4 "ST.D" "MOVV R5, 24(R3)" "st.d $a1, $sp, 24" ref=0x0 call=false main.go:39
@@ -2086,19 +2194,20 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x92cf0 4 "LD.D" "MOVV 16(R3), R5" "ld.d $a1, $sp, 16" ref=0x0 call=false main.go:37
 0x92cf4 4 "LD.D" "MOVV 24(R3), R6" "ld.d $a2, $sp, 24" ref=0x0 call=false main.go:37
 0x92cf8 4 "B" "JMP main.popcountAll(SB)" "b -184 <main.popcountAll>" ref=0x92c40 call=false main.go:37
-0x92cfc 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x92cfc 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == main.collatzSteps 0x92d00 80 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x92d00 4 "OR" "MOVV R0, R5" "move $a1, $zero" ref=0x0 call=false main.go:48
 0x92d04 4 "B" "JMP 4(PC)" "b 16 <main.collatzSteps+0x14>" ref=0x92d14 call=false main.go:48
 0x92d08 4 "ANDI" "NOOP" "nop" ref=0x0 call=false main.go:48
 0x92d0c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false main.go:48
 0x92d10 4 "ADDI.D" "ADDV $1, R5" "addi.d $a1, $a1, 1" ref=0x0 call=false main.go:54
 0x92d14 4 "XORI" "XOR $1, R4, R6" "xori $a2, $a0, 0x1" ref=0x0 call=false main.go:48
-0x92d18 4 "BEQZ" "BEQ R6, 10(PC)" "beqz $a2, 40" ref=0x0 call=false main.go:48
+0x92d18 4 "BEQZ" "BEQ R6, 10(PC)" "beqz $a2, 40 <main.collatzSteps+0x40>" ref=0x92d40 call=false main.go:48
 0x92d1c 4 "SRLI.D" "SRLV $63, R4, R6" "srli.d $a2, $a0, 0x3f" ref=0x0 call=false main.go:49
 0x92d20 4 "ADD.D" "ADDV R6, R4, R6" "add.d $a2, $a0, $a2" ref=0x0 call=false main.go:49
 0x92d24 4 "ANDI" "AND $1, R4, R7" "andi $a3, $a0, 0x1" ref=0x0 call=false main.go:49
-0x92d28 4 "BNEZ" "BNE R7, 3(PC)" "bnez $a3, 12" ref=0x0 call=false main.go:49
+0x92d28 4 "BNEZ" "BNE R7, 3(PC)" "bnez $a3, 12 <main.collatzSteps+0x34>" ref=0x92d34 call=false main.go:49
 0x92d2c 4 "SRAI.D" "SRAV $1, R6, R4" "srai.d $a0, $a2, 0x1" ref=0x0 call=false main.go:49
 0x92d30 4 "B" "JMP -8(PC)" "b -32 <main.collatzSteps+0x10>" ref=0x92d10 call=false main.go:50
 0x92d34 4 "ALSL.D" "Unknown ALSL.D $1, R4, R4, R6" "alsl.d $a2, $a0, $a0, 0x1" ref=0x0 call=false main.go:52
@@ -2106,13 +2215,14 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x92d3c 4 "B" "JMP -11(PC)" "b -44 <main.collatzSteps+0x10>" ref=0x92d10 call=false main.go:52
 0x92d40 4 "OR" "MOVV R5, R4" "move $a0, $a1" ref=0x0 call=false main.go:56
 0x92d44 4 "JIRL" "RET" "ret" ref=0x0 call=false main.go:56
-0x92d48 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x92d4c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x92d48 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x92d4c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == main.mat4Mul 0x92d50 464 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x92d50 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false main.go:60
 0x92d54 4 "ADDI.D" "ADDV $-8, R3, R24" "addi.d $s1, $sp, -8" ref=0x0 call=false main.go:60
 0x92d58 4 "SLTU" "SGTU R24, R20" "sltu $t8, $t8, $s1" ref=0x0 call=false main.go:60
-0x92d5c 4 "BEQZ" "BEQ R20, 105(PC)" "beqz $t8, 420" ref=0x0 call=false main.go:60
+0x92d5c 4 "BEQZ" "BEQ R20, 105(PC)" "beqz $t8, 420 <main.mat4Mul+0x1b0>" ref=0x92f00 call=false main.go:60
 0x92d60 4 "ST.D" "MOVV R1, -136(R3)" "st.d $ra, $sp, -136" ref=0x0 call=false main.go:60
 0x92d64 4 "ADDI.D" "ADDV $-136, R3" "addi.d $sp, $sp, -136" ref=0x0 call=false main.go:60
 0x92d68 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false main.go:60
@@ -2155,14 +2265,14 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x92dfc 4 "ANDI" "NOOP" "nop" ref=0x0 call=false main.go:62
 0x92e00 4 "ADDI.D" "ADDV $1, R8" "addi.d $a4, $a4, 1" ref=0x0 call=false main.go:62
 0x92e04 4 "ORI" "MOVW $4, R9" "ori $a5, $zero, 0x4" ref=0x0 call=false main.go:62
-0x92e08 4 "BGE" "BGE R8, R9, 28(PC)" "bge $a4, $a5, 112" ref=0x0 call=false main.go:62
+0x92e08 4 "BGE" "BGE R8, R9, 28(PC)" "bge $a4, $a5, 112 <main.mat4Mul+0x128>" ref=0x92e78 call=false main.go:62
 0x92e0c 4 "OR" "MOVV R0, R10" "move $a6, $zero" ref=0x0 call=false main.go:63
 0x92e10 4 "B" "JMP 5(PC)" "b 20 <main.mat4Mul+0xd4>" ref=0x92e24 call=false main.go:63
 0x92e14 4 "ANDI" "NOOP" "nop" ref=0x0 call=false main.go:63
 0x92e18 4 "ANDI" "NOOP" "nop" ref=0x0 call=false main.go:63
 0x92e1c 4 "ANDI" "NOOP" "nop" ref=0x0 call=false main.go:63
 0x92e20 4 "ADDI.D" "ADDV $1, R10" "addi.d $a6, $a6, 1" ref=0x0 call=false main.go:63
-0x92e24 4 "BGE" "BGE R10, R9, -9(PC)" "bge $a6, $a5, -36" ref=0x0 call=false main.go:63
+0x92e24 4 "BGE" "BGE R10, R9, -9(PC)" "bge $a6, $a5, -36 <main.mat4Mul+0xb0>" ref=0x92e00 call=false main.go:63
 0x92e28 4 "SLLI.D" "SLLV $2, R8, R11" "slli.d $a7, $a4, 0x2" ref=0x0 call=false main.go:65
 0x92e2c 4 "ADD.D" "ADDV R10, R11, R12" "add.d $t0, $a7, $a6" ref=0x0 call=false main.go:65
 0x92e30 4 "SLLI.D" "SLLV $3, R12" "slli.d $t0, $t0, 0x3" ref=0x0 call=false main.go:65
@@ -2181,7 +2291,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x92e64 4 "FMADD.D" "FMADDD F0, F2, F1, F0" "fmadd.d $fa0, $fa1, $fa2, $fa0" ref=0x0 call=false main.go:65
 0x92e68 4 "FSTX.D" "MOVD F0, (R7)(R12)" "fstx.d $fa0, $a3, $t0" ref=0x0 call=false main.go:65
 0x92e6c 4 "ADDI.D" "ADDV $1, R13" "addi.d $t1, $t1, 1" ref=0x0 call=false main.go:64
-0x92e70 4 "BLT" "BLT R13, R9, -12(PC)" "blt $t1, $a5, -48" ref=0x0 call=false main.go:64
+0x92e70 4 "BLT" "BLT R13, R9, -12(PC)" "blt $t1, $a5, -48 <main.mat4Mul+0xf0>" ref=0x92e40 call=false main.go:64
 0x92e74 4 "B" "JMP -21(PC)" "b -84 <main.mat4Mul+0xd0>" ref=0x92e20 call=false main.go:64
 0x92e78 4 "LD.D" "MOVV 0(R7), R23" "ld.d $s0, $a3, 0" ref=0x0 call=false main.go:69
 0x92e7c 4 "ST.D" "MOVV R23, 0(R6)" "st.d $s0, $a2, 0" ref=0x0 call=false main.go:69
@@ -2224,8 +2334,9 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x92f10 4 "LD.D" "MOVV 136(R3), R4" "ld.d $a0, $sp, 136" ref=0x0 call=false main.go:60
 0x92f14 4 "LD.D" "MOVV 144(R3), R5" "ld.d $a1, $sp, 144" ref=0x0 call=false main.go:60
 0x92f18 4 "B" "JMP main.mat4Mul(SB)" "b -456 <main.mat4Mul>" ref=0x92d50 call=false main.go:60
-0x92f1c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x92f1c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == main.normalize 0x92f20 112 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x92f20 4 "ST.D" "MOVV R4, 8(R3)" "st.d $a0, $sp, 8" ref=0x0 call=false main.go:73
 0x92f24 4 "OR" "MOVV R4, R6" "move $a2, $a0" ref=0x0 call=false main.go:75
 0x92f28 4 "MOVGR2FR.D" "MOVV R0, F0" "movgr2fr.d $fa0, $zero" ref=0x0 call=false main.go:75
@@ -2239,9 +2350,11 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x92f48 4 "FMADD.D" "FMADDD F0, F1, F1, F0" "fmadd.d $fa0, $fa1, $fa1, $fa0" ref=0x0 call=false main.go:76
 0x92f4c 4 "ADDI.D" "ADDV $8, R8, R4" "addi.d $a0, $a4, 8" ref=0x0 call=false main.go:75
 0x92f50 4 "ADDI.D" "ADDV $-1, R5" "addi.d $a1, $a1, -1" ref=0x0 call=false main.go:75
-0x92f54 4 "BLT" "BGTZ R5, -5(PC)" "bgtz $a1, -20" ref=0x0 call=false main.go:75
+0x92f54 4 "BLT" "BGTZ R5, -5(PC)" "bgtz $a1, -20 <main.normalize+0x20>" ref=0x92f40 call=false main.go:75
 0x92f58 4 "ANDI" "NOOP" "nop" ref=0x0 call=false main.go:78
+@ /usr/local/go/src/math/sqrt.go
 0x92f5c 4 "FSQRT.D" "SQRTD F0, F0" "fsqrt.d $fa0, $fa0" ref=0x0 call=false sqrt.go:94
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x92f60 4 "OR" "MOVV R0, R4" "move $a0, $zero" ref=0x0 call=false main.go:79
 0x92f64 4 "B" "JMP 8(PC)" "b 32 <main.normalize+0x64>" ref=0x92f84 call=false main.go:79
 0x92f68 4 "ANDI" "NOOP" "nop" ref=0x0 call=false main.go:79
@@ -2251,14 +2364,15 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x92f78 4 "FDIV.D" "DIVD F0, F1" "fdiv.d $fa1, $fa1, $fa0" ref=0x0 call=false main.go:80
 0x92f7c 4 "FSTX.D" "MOVD F1, (R6)(R5)" "fstx.d $fa1, $a2, $a1" ref=0x0 call=false main.go:80
 0x92f80 4 "ADDI.D" "ADDV $1, R4" "addi.d $a0, $a0, 1" ref=0x0 call=false main.go:79
-0x92f84 4 "BLT" "BLT R4, R7, -5(PC)" "blt $a0, $a3, -20" ref=0x0 call=false main.go:79
+0x92f84 4 "BLT" "BLT R4, R7, -5(PC)" "blt $a0, $a3, -20 <main.normalize+0x50>" ref=0x92f70 call=false main.go:79
 0x92f88 4 "JIRL" "RET" "ret" ref=0x0 call=false main.go:82
-0x92f8c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x92f8c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
 == main.main 0x92f90 720 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x92f90 4 "LD.D" "MOVV 16(R22), R20" "ld.d $t8, $fp, 16" ref=0x0 call=false main.go:84
 0x92f94 4 "ADDI.D" "ADDV $-568, R3, R24" "addi.d $s1, $sp, -568" ref=0x0 call=false main.go:84
 0x92f98 4 "SLTU" "SGTU R24, R20" "sltu $t8, $t8, $s1" ref=0x0 call=false main.go:84
-0x92f9c 4 "BEQZ" "BEQ R20, 171(PC)" "beqz $t8, 684" ref=0x0 call=false main.go:84
+0x92f9c 4 "BEQZ" "BEQ R20, 171(PC)" "beqz $t8, 684 <main.main+0x2b8>" ref=0x93248 call=false main.go:84
 0x92fa0 4 "ST.D" "MOVV R1, -696(R3)" "st.d $ra, $sp, -696" ref=0x0 call=false main.go:84
 0x92fa4 4 "ADDI.D" "ADDV $-696, R3" "addi.d $sp, $sp, -696" ref=0x0 call=false main.go:84
 0x92fa8 4 "ST.D" "MOVV R1, 0(R3)" "st.d $ra, $sp, 0" ref=0x0 call=false main.go:84
@@ -2346,7 +2460,7 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x930f0 4 "FSTX.D" "MOVD F1, (R5)(R8)" "fstx.d $fa1, $a1, $a4" ref=0x0 call=false main.go:92
 0x930f4 4 "ADDI.D" "ADDV $1, R6" "addi.d $a2, $a2, 1" ref=0x0 call=false main.go:90
 0x930f8 4 "ORI" "MOVW $16, R7" "ori $a3, $zero, 0x10" ref=0x0 call=false main.go:90
-0x930fc 4 "BLT" "BLT R6, R7, -11(PC)" "blt $a2, $a3, -44" ref=0x0 call=false main.go:90
+0x930fc 4 "BLT" "BLT R6, R7, -11(PC)" "blt $a2, $a3, -44 <main.main+0x140>" ref=0x930d0 call=false main.go:90
 0x93100 4 "BL" "CALL main.mat4Mul(SB)" "bl -944 <main.mat4Mul>" ref=0x92d50 call=true main.go:94
 0x93104 4 "ADDI.D" "ADDV $152, R3, R6" "addi.d $a2, $sp, 152" ref=0x0 call=false main.go:94
 0x93108 4 "ADDI.D" "ADDV $8, R3, R7" "addi.d $a3, $sp, 8" ref=0x0 call=false main.go:94
@@ -2432,6 +2546,6 @@ arch=loong64 funcs=1508 sha256=9d71af00d82dbdb2884526524e481c6e9ddec32476642916b
 0x93248 4 "OR" "MOVV R1, R31" "move $s8, $ra" ref=0x0 call=false main.go:84
 0x9324c 4 "BL" "CALL runtime.morestack_noctxt.abi0(SB)" "bl -23772 <runtime.morestack_noctxt.abi0>" ref=0x8d570 call=true main.go:84
 0x93250 4 "B" "JMP main.main(SB)" "b -704 <main.main>" ref=0x92f90 call=false main.go:84
-0x93254 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x93258 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
-0x9325c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:-1
+0x93254 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x93258 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0
+0x9325c 4 "BREAK" "BREAK" "break 0x0" ref=0x0 call=false .:0

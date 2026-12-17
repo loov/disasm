@@ -1,5 +1,6 @@
-arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba2836bf99ee3b3a13d
+arch=ppc64le funcs=1545 sha256=cc03d028e127dd05043158228df425f68a80f1c24109fbe4f17e02922879b308
 == runtime.runGCProg 0x2f4d0 1056 /usr/local/go/src/runtime/mbitmap.go
+@ /usr/local/go/src/runtime/mbitmap.go
 0x2f4d0 4 "MOVD" "MOVD 16(R30),R22" "ld r22,16(r30)" ref=0x0 call=false mbitmap.go:1565
 0x2f4d4 4 "CMPU" "CMPU R22,R1" "cmpld r22,r1" ref=0x0 call=false mbitmap.go:1565
 0x2f4d8 4 "BLT" "BLT 0x2f4f8" "blt 0x2f4f8 <runtime.runGCProg+0x28>" ref=0x2f4f8 call=false mbitmap.go:1565
@@ -261,10 +262,11 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x2f8d8 4 "OR" "OR R7,R7,R8" "or r8,r7,r7" ref=0x0 call=false mbitmap.go:1577
 0x2f8dc 4 "OR" "OR R4,R4,R12" "or r12,r4,r4" ref=0x0 call=false mbitmap.go:1577
 0x2f8e0 4 "BR" "BR 0x2f510" "b 0x2f510 <runtime.runGCProg+0x40>" ref=0x2f510 call=false mbitmap.go:1606
-0x2f8e4 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x2f8e8 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x2f8ec 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
+0x2f8e4 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x2f8e8 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x2f8ec 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
 == runtime.runCheckmark 0x30d50 208 /usr/local/go/src/runtime/mcheckmark.go
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x30d50 4 "MOVD" "MOVD 16(R30),R22" "ld r22,16(r30)" ref=0x0 call=false mcheckmark.go:126
 0x30d54 4 "CMPU" "CMPU R22,R1" "cmpld r22,r1" ref=0x0 call=false mcheckmark.go:126
 0x30d58 4 "BLT" "BLT 0x30d70" "blt 0x30d70 <runtime.runCheckmark+0x20>" ref=0x30d70 call=false mcheckmark.go:126
@@ -277,12 +279,14 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x30d74 4 "MOVDU" "MOVDU R31,-56(R1)" "stdu r31,-56(r1)" ref=0x0 call=false mcheckmark.go:126
 0x30d78 4 "MOVD" "MOVD R3,88(R1)" "std r3,88(r1)" ref=0x0 call=false mcheckmark.go:144
 0x30d7c 4 "NOP" "NOP" "nop" ref=0x0 call=false mcheckmark.go:134
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x30d80 4 "NOP" "NOP" "nop" ref=0x0 call=false types.go:179
 0x30d84 4 "ADDIS" "ADDIS $0,$21,R3" "lis r3,21" ref=0x0 call=false types.go:131
 0x30d88 4 "ADD" "ADD R3,$-27512,R3" "addi r3,r3,-27512" ref=0x0 call=false types.go:131
 0x30d8c 4 "MOVD" "MOVD $0,R4" "li r4,0" ref=0x0 call=false types.go:131
 0x30d90 4 "HWSYNC" "HWSYNC" "hwsync" ref=0x0 call=false types.go:131
 0x30d94 4 "MOVB" "MOVB R4,0(R3)" "stb r4,0(r3)" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x30d98 4 "CALL" "CALL runtime.startCheckmarks(SB)" "bl 0x308e0 <runtime.startCheckmarks>" ref=0x308e0 call=true mcheckmark.go:135
 0x30d9c 4 "CALL" "CALL runtime.gcResetMarkState(SB)" "bl 0x370b0 <runtime.gcResetMarkState>" ref=0x370b0 call=true mcheckmark.go:136
 0x30da0 4 "OR" "OR g,g,R3" "or r3,r30,r30" ref=0x0 call=false mcheckmark.go:137
@@ -294,7 +298,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x30db8 4 "ADD" "ADD R3,$4696,R3" "addi r3,r3,4696" ref=0x0 call=false mcheckmark.go:137
 0x30dbc 4 "MOVD" "MOVD R3,48(R1)" "std r3,48(r1)" ref=0x0 call=false mcheckmark.go:137
 0x30dc0 4 "MOVD" "MOVD R12,LR" "mtlr r12" ref=0x0 call=false mcheckmark.go:138
-0x30dc4 4 "BCLRL" "BCLRL $20,LT,$1" "bclrl 20,lt,1" ref=0x0 call=false mcheckmark.go:138
+0x30dc4 4 "BCLRL" "BCLRL $20,LT,$1" "bclrl 20,lt,1" ref=0x0 call=true mcheckmark.go:138
 0x30dc8 4 "MOVD" "MOVD 48(R1),R3" "ld r3,48(r1)" ref=0x0 call=false mcheckmark.go:139
 0x30dcc 4 "MOVD" "MOVD $0,R4" "li r4,0" ref=0x0 call=false mcheckmark.go:139
 0x30dd0 4 "CALL" "CALL runtime.gcDrain(SB)" "bl 0x3a920 <runtime.gcDrain>" ref=0x3a920 call=true mcheckmark.go:139
@@ -306,18 +310,21 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x30de8 4 "CALL" "CALL runtime.(*gcWork).dispose(SB)" "bl 0x45a50 <runtime.(*gcWork).dispose>" ref=0x45a50 call=true mcheckmark.go:141
 0x30dec 4 "CALL" "CALL runtime.endCheckmarks(SB)" "bl 0x309e0 <runtime.endCheckmarks>" ref=0x309e0 call=true mcheckmark.go:142
 0x30df0 4 "NOP" "NOP" "nop" ref=0x0 call=false mcheckmark.go:143
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x30df4 4 "NOP" "NOP" "nop" ref=0x0 call=false types.go:179
 0x30df8 4 "ADDIS" "ADDIS $0,$21,R3" "lis r3,21" ref=0x0 call=false types.go:131
 0x30dfc 4 "ADD" "ADD R3,$-27512,R3" "addi r3,r3,-27512" ref=0x0 call=false types.go:131
 0x30e00 4 "MOVD" "MOVD $1,R4" "li r4,1" ref=0x0 call=false types.go:131
 0x30e04 4 "HWSYNC" "HWSYNC" "hwsync" ref=0x0 call=false types.go:131
 0x30e08 4 "MOVB" "MOVB R4,0(R3)" "stb r4,0(r3)" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/mcheckmark.go
 0x30e0c 4 "MOVD" "MOVD 0(R1),R31" "ld r31,0(r1)" ref=0x0 call=false mcheckmark.go:144
 0x30e10 4 "MOVD" "MOVD R31,LR" "mtlr r31" ref=0x0 call=false mcheckmark.go:144
 0x30e14 4 "ADD" "ADD R1,$56,R1" "addi r1,r1,56" ref=0x0 call=false mcheckmark.go:144
 0x30e18 4 "RET" "RET" "blr" ref=0x0 call=false mcheckmark.go:144
-0x30e1c 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
+0x30e1c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
 == runtime.runFinalizers 0x32ce0 1344 /usr/local/go/src/runtime/mfinal.go
+@ /usr/local/go/src/runtime/mfinal.go
 0x32ce0 4 "MOVD" "MOVD 16(R30),R22" "ld r22,16(r30)" ref=0x0 call=false mfinal.go:193
 0x32ce4 4 "ADD" "ADD R1,$-360,R23" "addi r23,r1,-360" ref=0x0 call=false mfinal.go:193
 0x32ce8 4 "CMPU" "CMPU R22,R23" "cmpld r22,r23" ref=0x0 call=false mfinal.go:193
@@ -329,10 +336,13 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x32d00 4 "MOVDU" "MOVDU R31,-488(R1)" "stdu r31,-488(r1)" ref=0x0 call=false mfinal.go:193
 0x32d04 4 "MOVD" "MOVD g,448(R1)" "std r30,448(r1)" ref=0x0 call=false mfinal.go:200
 0x32d08 4 "NOP" "NOP" "nop" ref=0x0 call=false mfinal.go:201
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x32d0c 4 "NOP" "NOP" "nop" ref=0x0 call=false lock_spinbit.go:161
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x32d10 4 "ADDIS" "ADDIS $0,$23,R3" "lis r3,23" ref=0x0 call=false lockrank_off.go:24
 0x32d14 4 "ADD" "ADD R3,$-9256,R3" "addi r3,r3,-9256" ref=0x0 call=false lockrank_off.go:24
 0x32d18 4 "CALL" "CALL runtime.lock2(SB)" "bl 0x26c30 <runtime.lock2>" ref=0x26c30 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/mfinal.go
 0x32d1c 4 "ADDIS" "ADDIS $0,$23,R4" "lis r4,23" ref=0x0 call=false mfinal.go:202
 0x32d20 4 "ADD" "ADD R4,$-8832,R4" "addi r4,r4,-8832" ref=0x0 call=false mfinal.go:202
 0x32d24 4 "MOVWZ" "MOVWZ 0(R4),R4" "lwz r4,0(r4)" ref=0x0 call=false mfinal.go:202
@@ -351,7 +361,9 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x32d58 4 "MOVD" "MOVD R5,8(R29)" "std r5,8(r29)" ref=0x0 call=false mfinal.go:202
 0x32d5c 4 "MOVD" "MOVD R6,0(R4)" "std r6,0(r4)" ref=0x0 call=false mfinal.go:202
 0x32d60 4 "NOP" "NOP" "nop" ref=0x0 call=false mfinal.go:203
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x32d64 4 "NOP" "NOP" "nop" ref=0x0 call=false lock_spinbit.go:270
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x32d68 4 "ADDIS" "ADDIS $0,$23,R3" "lis r3,23" ref=0x0 call=false lockrank_off.go:36
 0x32d6c 4 "ADD" "ADD R3,$-9256,R3" "addi r3,r3,-9256" ref=0x0 call=false lockrank_off.go:36
 0x32d70 4 "CALL" "CALL runtime.unlock2(SB)" "bl 0x27150 <runtime.unlock2>" ref=0x27150 call=true lockrank_off.go:36
@@ -359,10 +371,13 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x32d78 4 "MOVD" "MOVD $0,R4" "li r4,0" ref=0x0 call=false lockrank_off.go:36
 0x32d7c 4 "MOVD" "MOVD R4,456(R1)" "std r4,456(r1)" ref=0x0 call=false lockrank_off.go:36
 0x32d80 4 "MOVD" "MOVD R3,88(R1)" "std r3,88(r1)" ref=0x0 call=false lockrank_off.go:36
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x32d84 4 "NOP" "NOP" "nop" ref=0x0 call=false lock_spinbit.go:161
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x32d88 4 "ADDIS" "ADDIS $0,$23,R3" "lis r3,23" ref=0x0 call=false lockrank_off.go:24
 0x32d8c 4 "ADD" "ADD R3,$-9256,R3" "addi r3,r3,-9256" ref=0x0 call=false lockrank_off.go:24
 0x32d90 4 "CALL" "CALL runtime.lock2(SB)" "bl 0x26c30 <runtime.lock2>" ref=0x26c30 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/mfinal.go
 0x32d94 4 "ADDIS" "ADDIS $0,$23,R4" "lis r4,23" ref=0x0 call=false mfinal.go:207
 0x32d98 4 "ADD" "ADD R4,$-9248,R4" "addi r4,r4,-9248" ref=0x0 call=false mfinal.go:207
 0x32d9c 4 "MOVD" "MOVD 0(R4),R5" "ld r5,0(r4)" ref=0x0 call=false mfinal.go:207
@@ -374,13 +389,17 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x32db4 4 "MOVD" "MOVD 1256(R4),R4" "ld r4,1256(r4)" ref=0x0 call=false mfinal.go:213
 0x32db8 4 "MOVD" "MOVD R4,104(R1)" "std r4,104(r1)" ref=0x0 call=false mfinal.go:213
 0x32dbc 4 "NOP" "NOP" "nop" ref=0x0 call=false mfinal.go:214
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x32dc0 4 "ADDIS" "ADDIS $0,$23,R3" "lis r3,23" ref=0x0 call=false lockrank_off.go:36
 0x32dc4 4 "ADD" "ADD R3,$-9256,R3" "addi r3,r3,-9256" ref=0x0 call=false lockrank_off.go:36
 0x32dc8 4 "CALL" "CALL runtime.unlock2(SB)" "bl 0x27150 <runtime.unlock2>" ref=0x27150 call=true lockrank_off.go:36
+@ /usr/local/go/src/runtime/mfinal.go
 0x32dcc 4 "MOVD" "MOVD 96(R1),R3" "ld r3,96(r1)" ref=0x0 call=false mfinal.go:218
 0x32dd0 4 "MOVD" "MOVD 88(R1),R4" "ld r4,88(r1)" ref=0x0 call=false mfinal.go:218
 0x32dd4 4 "MOVD" "MOVD 456(R1),R5" "ld r5,456(r1)" ref=0x0 call=false mfinal.go:218
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x32dd8 4 "BR" "BR 0x32e7c" "b 0x32e7c <runtime.runFinalizers+0x19c>" ref=0x32e7c call=false lock_spinbit.go:270
+@ /usr/local/go/src/runtime/mfinal.go
 0x32ddc 4 "ADDIS" "ADDIS $0,$20,R3" "lis r3,20" ref=0x0 call=false mfinal.go:210
 0x32de0 4 "ADD" "ADD R3,$-23984,R3" "addi r3,r3,-23984" ref=0x0 call=false mfinal.go:210
 0x32de4 4 "ADDIS" "ADDIS $0,$23,R4" "lis r4,23" ref=0x0 call=false mfinal.go:210
@@ -397,10 +416,13 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x32e10 4 "MOVD" "MOVD 8(R3),R4" "ld r4,8(r3)" ref=0x0 call=false mfinal.go:284
 0x32e14 4 "MOVD" "MOVD R4,112(R1)" "std r4,112(r1)" ref=0x0 call=false mfinal.go:284
 0x32e18 4 "NOP" "NOP" "nop" ref=0x0 call=false mfinal.go:285
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x32e1c 4 "NOP" "NOP" "nop" ref=0x0 call=false lock_spinbit.go:161
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x32e20 4 "ADDIS" "ADDIS $0,$23,R3" "lis r3,23" ref=0x0 call=false lockrank_off.go:24
 0x32e24 4 "ADD" "ADD R3,$-9256,R3" "addi r3,r3,-9256" ref=0x0 call=false lockrank_off.go:24
 0x32e28 4 "CALL" "CALL runtime.lock2(SB)" "bl 0x26c30 <runtime.lock2>" ref=0x26c30 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/mfinal.go
 0x32e2c 4 "ADDIS" "ADDIS $0,$23,R4" "lis r4,23" ref=0x0 call=false mfinal.go:286
 0x32e30 4 "ADD" "ADD R4,$-9224,R4" "addi r4,r4,-9224" ref=0x0 call=false mfinal.go:286
 0x32e34 4 "MOVD" "MOVD 0(R4),R5" "ld r5,0(r4)" ref=0x0 call=false mfinal.go:286
@@ -414,10 +436,13 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x32e54 4 "MOVD" "MOVD R5,8(R6)" "std r5,8(r6)" ref=0x0 call=false mfinal.go:287
 0x32e58 4 "MOVD" "MOVD R6,0(R4)" "std r6,0(r4)" ref=0x0 call=false mfinal.go:288
 0x32e5c 4 "NOP" "NOP" "nop" ref=0x0 call=false mfinal.go:289
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x32e60 4 "NOP" "NOP" "nop" ref=0x0 call=false lock_spinbit.go:270
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x32e64 4 "ADDIS" "ADDIS $0,$23,R3" "lis r3,23" ref=0x0 call=false lockrank_off.go:36
 0x32e68 4 "ADD" "ADD R3,$-9256,R3" "addi r3,r3,-9256" ref=0x0 call=false lockrank_off.go:36
 0x32e6c 4 "CALL" "CALL runtime.unlock2(SB)" "bl 0x27150 <runtime.unlock2>" ref=0x27150 call=true lockrank_off.go:36
+@ /usr/local/go/src/runtime/mfinal.go
 0x32e70 4 "MOVD" "MOVD 112(R1),R3" "ld r3,112(r1)" ref=0x0 call=false mfinal.go:218
 0x32e74 4 "MOVD" "MOVD 120(R1),R4" "ld r4,120(r1)" ref=0x0 call=false mfinal.go:218
 0x32e78 4 "MOVD" "MOVD 472(R1),R5" "ld r5,472(r1)" ref=0x0 call=false mfinal.go:218
@@ -494,7 +519,9 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x32f94 4 "MOVD" "MOVD R5,480(R1)" "std r5,480(r1)" ref=0x0 call=false mfinal.go:241
 0x32f98 4 "MOVD" "MOVD R4,128(R1)" "std r4,128(r1)" ref=0x0 call=false mfinal.go:241
 0x32f9c 4 "MOVD" "MOVD 24(R8),R12" "ld r12,24(r8)" ref=0x0 call=false mfinal.go:254
+@ /usr/local/go/src/internal/abi/type.go
 0x32fa0 4 "MOVBZ" "MOVBZ 23(R12),R14" "lbz r14,23(r12)" ref=0x0 call=false type.go:197
+@ /usr/local/go/src/runtime/mfinal.go
 0x32fa4 4 "CMPW" "CMPW R14,$20" "cmpwi r14,20" ref=0x0 call=false mfinal.go:258
 0x32fa8 4 "BNE" "BNE 0x3309c" "bne 0x3309c <runtime.runFinalizers+0x3bc>" ref=0x3309c call=false mfinal.go:258
 0x32fac 4 "MOVD" "MOVD R12,136(R1)" "std r12,136(r1)" ref=0x0 call=false mfinal.go:254
@@ -527,12 +554,14 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x33018 4 "MOVD" "MOVD 64(R12),R15" "ld r15,64(r12)" ref=0x0 call=false mfinal.go:263
 0x3301c 4 "CMP" "CMP R15,$0" "cmpdi r15,0" ref=0x0 call=false mfinal.go:263
 0x33020 4 "BEQ" "BEQ 0x330dc" "beq 0x330dc <runtime.runFinalizers+0x3fc>" ref=0x330dc call=false mfinal.go:263
+@ /usr/local/go/src/runtime/iface.go
 0x33024 4 "CMP" "CMP R16,$0" "cmpdi r16,0" ref=0x0 call=false iface.go:468
 0x33028 4 "BEQ" "BEQ 0x331b0" "beq 0x331b0 <runtime.runFinalizers+0x4d0>" ref=0x331b0 call=false iface.go:468
 0x3302c 4 "OR" "OR R12,R12,R3" "or r3,r12,r12" ref=0x0 call=false iface.go:472
 0x33030 4 "OR" "OR R16,R16,R4" "or r4,r16,r16" ref=0x0 call=false iface.go:472
 0x33034 4 "MOVD" "MOVD $0,R5" "li r5,0" ref=0x0 call=false iface.go:472
 0x33038 4 "CALL" "CALL runtime.getitab(SB)" "bl 0x8bdd0 <runtime.getitab>" ref=0x8bdd0 call=true iface.go:472
+@ /usr/local/go/src/runtime/mfinal.go
 0x3303c 4 "ADDIS" "ADDIS $0,$23,R6" "lis r6,23" ref=0x0 call=false mfinal.go:266
 0x33040 4 "ADD" "ADD R6,$-8832,R6" "addi r6,r6,-8832" ref=0x0 call=false mfinal.go:266
 0x33044 4 "MOVWZ" "MOVWZ 0(R6),R7" "lwz r7,0(r6)" ref=0x0 call=false mfinal.go:266
@@ -574,6 +603,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x330d4 4 "ADD" "ADD R12,$-8832,R12" "addi r12,r12,-8832" ref=0x0 call=false mfinal.go:206
 0x330d8 4 "MOVD" "MOVD R15,0(R11)" "std r15,0(r11)" ref=0x0 call=false mfinal.go:257
 0x330dc 4 "NOP" "NOP" "nop" ref=0x0 call=false mfinal.go:271
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x330e0 4 "ADDIS" "ADDIS $0,$23,R3" "lis r3,23" ref=0x0 call=false types.go:280
 0x330e4 4 "ADD" "ADD R3,$-9436,R3" "addi r3,r3,-9436" ref=0x0 call=false types.go:280
 0x330e8 4 "MOVD" "MOVD $2,R4" "li r4,2" ref=0x0 call=false types.go:280
@@ -583,6 +613,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x330f8 4 "STWCCC" "STWCCC R31,(R3)(R0)" "stwcx. r31,r0,r3" ref=0x0 call=false types.go:280
 0x330fc 4 "BNE" "BNE 0x330f0" "bne 0x330f0 <runtime.runFinalizers+0x410>" ref=0x330f0 call=false types.go:280
 0x33100 4 "LWSYNC" "LWSYNC" "lwsync" ref=0x0 call=false types.go:280
+@ /usr/local/go/src/runtime/mfinal.go
 0x33104 4 "MOVD" "MOVD 0(R8),R3" "ld r3,0(r8)" ref=0x0 call=false mfinal.go:272
 0x33108 4 "MOVD" "MOVD R0,32(R1)" "std r0,32(r1)" ref=0x0 call=false mfinal.go:272
 0x3310c 4 "MOVD" "MOVD R3,40(R1)" "std r3,40(r1)" ref=0x0 call=false mfinal.go:272
@@ -594,6 +625,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x33124 4 "MOVD" "MOVD R3,72(R1)" "std r3,72(r1)" ref=0x0 call=false mfinal.go:272
 0x33128 4 "CALL" "CALL runtime.reflectcall.abi0(SB)" "bl 0x90230 <runtime.reflectcall.abi0>" ref=0x90230 call=true mfinal.go:272
 0x3312c 4 "NOP" "NOP" "nop" ref=0x0 call=false mfinal.go:273
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x33130 4 "ADDIS" "ADDIS $0,$23,R3" "lis r3,23" ref=0x0 call=false types.go:269
 0x33134 4 "ADD" "ADD R3,$-9436,R3" "addi r3,r3,-9436" ref=0x0 call=false types.go:269
 0x33138 4 "MOVD" "MOVD $-3,R4" "li r4,-3" ref=0x0 call=false types.go:269
@@ -603,6 +635,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x33148 4 "STWCCC" "STWCCC R31,(R3)(R0)" "stwcx. r31,r0,r3" ref=0x0 call=false types.go:269
 0x3314c 4 "BNE" "BNE 0x33140" "bne 0x33140 <runtime.runFinalizers+0x460>" ref=0x33140 call=false types.go:269
 0x33150 4 "LWSYNC" "LWSYNC" "lwsync" ref=0x0 call=false types.go:269
+@ /usr/local/go/src/runtime/mfinal.go
 0x33154 4 "ADDIS" "ADDIS $0,$23,R4" "lis r4,23" ref=0x0 call=false mfinal.go:279
 0x33158 4 "ADD" "ADD R4,$-8832,R4" "addi r4,r4,-8832" ref=0x0 call=false mfinal.go:279
 0x3315c 4 "MOVWZ" "MOVWZ 0(R4),R5" "lwz r5,0(r4)" ref=0x0 call=false mfinal.go:279
@@ -626,6 +659,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x331a4 4 "ADD" "ADD R3,$13243,R3" "addi r3,r3,13243" ref=0x0 call=false mfinal.go:269
 0x331a8 4 "MOVD" "MOVD $26,R4" "li r4,26" ref=0x0 call=false mfinal.go:269
 0x331ac 4 "CALL" "CALL runtime.throw(SB)" "bl 0x8ce10 <runtime.throw>" ref=0x8ce10 call=true mfinal.go:269
+@ /usr/local/go/src/runtime/iface.go
 0x331b0 4 "ADDIS" "ADDIS $0,$19,R3" "lis r3,19" ref=0x0 call=false iface.go:470
 0x331b4 4 "ADD" "ADD R3,$23392,R3" "addi r3,r3,23392" ref=0x0 call=false iface.go:470
 0x331b8 4 "CALL" "CALL runtime.newobject(SB)" "bl 0x29610 <runtime.newobject>" ref=0x29610 call=true iface.go:470
@@ -646,6 +680,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x331f4 4 "MOVD" "MOVD 136(R1),R5" "ld r5,136(r1)" ref=0x0 call=false iface.go:470
 0x331f8 4 "MOVD" "MOVD R5,0(R29)" "std r5,0(r29)" ref=0x0 call=false iface.go:470
 0x331fc 4 "BR" "BR 0x331d0" "b 0x331d0 <runtime.runFinalizers+0x4f0>" ref=0x331d0 call=false iface.go:470
+@ /usr/local/go/src/runtime/mfinal.go
 0x33200 4 "ADDIS" "ADDIS $0,$10,R3" "lis r3,10" ref=0x0 call=false mfinal.go:242
 0x33204 4 "ADD" "ADD R3,$12562,R3" "addi r3,r3,12562" ref=0x0 call=false mfinal.go:242
 0x33208 4 "MOVD" "MOVD $25,R4" "li r4,25" ref=0x0 call=false mfinal.go:242
@@ -653,19 +688,22 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x33210 4 "MOVD" "MOVD $101,R3" "li r3,101" ref=0x0 call=false mfinal.go:221
 0x33214 4 "CALL" "CALL runtime.panicBounds(SB)" "bl 0x92970 <runtime.panicBounds>" ref=0x92970 call=true mfinal.go:221
 0x33218 4 "NOP" "NOP" "nop" ref=0x0 call=false mfinal.go:221
-0x3321c 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
+0x3321c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
 == runtime.runPerThreadSyscall 0x532b0 672 /usr/local/go/src/runtime/os_linux.go
+@ /usr/local/go/src/runtime/os_linux.go
 0x532b0 4 "MOVD" "MOVD LR,R31" "mflr r31" ref=0x0 call=false os_linux.go:890
 0x532b4 4 "MOVDU" "MOVDU R31,-240(R1)" "stdu r31,-240(r1)" ref=0x0 call=false os_linux.go:890
 0x532b8 4 "OR" "OR g,g,R10" "or r10,r30,r30" ref=0x0 call=false os_linux.go:891
 0x532bc 4 "MOVD" "MOVD 48(R10),R11" "ld r11,48(r10)" ref=0x0 call=false os_linux.go:892
 0x532c0 4 "MOVBZ" "MOVBZ 0(R11),R31" "lbz r31,0(r11)" ref=0x0 call=false os_linux.go:892
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x532c4 4 "ADD" "ADD R11,$1317,R11" "addi r11,r11,1317" ref=0x0 call=false types.go:124
 0x532c8 4 "HWSYNC" "HWSYNC" "hwsync" ref=0x0 call=false types.go:124
 0x532cc 4 "MOVBZ" "MOVBZ 0(R11),R11" "lbz r11,0(r11)" ref=0x0 call=false types.go:124
 0x532d0 4 "CMP" "CMP R11,R11" "cmpd r11,r11" ref=0x0 call=false types.go:124
 0x532d4 4 "BNE" "BNE 0x532d8" "bne 0x532d8 <runtime.runPerThreadSyscall+0x28>" ref=0x532d8 call=false types.go:124
 0x532d8 4 "ISYNC" "ISYNC" "isync" ref=0x0 call=false types.go:124
+@ /usr/local/go/src/runtime/os_linux.go
 0x532dc 4 "CMPW" "CMPW R11,$0" "cmpwi r11,0" ref=0x0 call=false os_linux.go:892
 0x532e0 4 "BEQ" "BEQ 0x53540" "beq 0x53540 <runtime.runPerThreadSyscall+0x290>" ref=0x53540 call=false os_linux.go:892
 0x532e4 4 "MOVD" "MOVD R10,232(R1)" "std r10,232(r1)" ref=0x0 call=false os_linux.go:891
@@ -811,10 +849,12 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x53514 4 "MOVD" "MOVD 232(R1),R3" "ld r3,232(r1)" ref=0x0 call=false os_linux.go:908
 0x53518 4 "MOVD" "MOVD 48(R3),R3" "ld r3,48(r3)" ref=0x0 call=false os_linux.go:908
 0x5351c 4 "MOVBZ" "MOVBZ 0(R3),R31" "lbz r31,0(r3)" ref=0x0 call=false os_linux.go:908
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x53520 4 "ADD" "ADD R3,$1317,R3" "addi r3,r3,1317" ref=0x0 call=false types.go:131
 0x53524 4 "MOVD" "MOVD $0,R4" "li r4,0" ref=0x0 call=false types.go:131
 0x53528 4 "HWSYNC" "HWSYNC" "hwsync" ref=0x0 call=false types.go:131
 0x5352c 4 "MOVB" "MOVB R4,0(R3)" "stb r4,0(r3)" ref=0x0 call=false types.go:131
+@ /usr/local/go/src/runtime/os_linux.go
 0x53530 4 "MOVD" "MOVD 0(R1),R31" "ld r31,0(r1)" ref=0x0 call=false os_linux.go:909
 0x53534 4 "MOVD" "MOVD R31,LR" "mtlr r31" ref=0x0 call=false os_linux.go:909
 0x53538 4 "ADD" "ADD R1,$240,R1" "addi r1,r1,240" ref=0x0 call=false os_linux.go:909
@@ -824,6 +864,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x53548 4 "ADD" "ADD R1,$240,R1" "addi r1,r1,240" ref=0x0 call=false os_linux.go:893
 0x5354c 4 "RET" "RET" "blr" ref=0x0 call=false os_linux.go:893
 == runtime.runSafePointFn 0x5c250 240 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x5c250 4 "MOVD" "MOVD 16(R30),R22" "ld r22,16(r30)" ref=0x0 call=false proc.go:2250
 0x5c254 4 "CMPU" "CMPU R22,R1" "cmpld r22,r1" ref=0x0 call=false proc.go:2250
 0x5c258 4 "BLT" "BLT 0x5c268" "blt 0x5c268 <runtime.runSafePointFn+0x18>" ref=0x5c268 call=false proc.go:2250
@@ -855,12 +896,15 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x5c2c0 4 "MOVD" "MOVD 296(R4),R11" "ld r11,296(r4)" ref=0x0 call=false proc.go:2258
 0x5c2c4 4 "MOVD" "MOVD 0(R11),R12" "ld r12,0(r11)" ref=0x0 call=false proc.go:2258
 0x5c2c8 4 "MOVD" "MOVD R12,LR" "mtlr r12" ref=0x0 call=false proc.go:2258
-0x5c2cc 4 "BCLRL" "BCLRL $20,LT,$1" "bclrl 20,lt,1" ref=0x0 call=false proc.go:2258
+0x5c2cc 4 "BCLRL" "BCLRL $20,LT,$1" "bclrl 20,lt,1" ref=0x0 call=true proc.go:2258
 0x5c2d0 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:2259
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x5c2d4 4 "NOP" "NOP" "nop" ref=0x0 call=false lock_spinbit.go:161
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x5c2d8 4 "ADDIS" "ADDIS $0,$21,R3" "lis r3,21" ref=0x0 call=false lockrank_off.go:24
 0x5c2dc 4 "ADD" "ADD R3,$-27744,R3" "addi r3,r3,-27744" ref=0x0 call=false lockrank_off.go:24
 0x5c2e0 4 "CALL" "CALL runtime.lock2(SB)" "bl 0x26c30 <runtime.lock2>" ref=0x26c30 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/proc.go
 0x5c2e4 4 "ADDIS" "ADDIS $0,$21,R4" "lis r4,21" ref=0x0 call=false proc.go:2260
 0x5c2e8 4 "ADD" "ADD R4,$-27776,R4" "addi r4,r4,-27776" ref=0x0 call=false proc.go:2260
 0x5c2ec 4 "MOVW" "MOVW 304(R4),R5" "lwa r5,304(r4)" ref=0x0 call=false proc.go:2260
@@ -872,10 +916,13 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x5c304 4 "ADD" "ADD R3,$-27464,R3" "addi r3,r3,-27464" ref=0x0 call=false proc.go:2262
 0x5c308 4 "CALL" "CALL runtime.notewakeup(SB)" "bl 0x26590 <runtime.notewakeup>" ref=0x26590 call=true proc.go:2262
 0x5c30c 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:2264
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x5c310 4 "NOP" "NOP" "nop" ref=0x0 call=false lock_spinbit.go:270
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x5c314 4 "ADDIS" "ADDIS $0,$21,R3" "lis r3,21" ref=0x0 call=false lockrank_off.go:36
 0x5c318 4 "ADD" "ADD R3,$-27744,R3" "addi r3,r3,-27744" ref=0x0 call=false lockrank_off.go:36
 0x5c31c 4 "CALL" "CALL runtime.unlock2(SB)" "bl 0x27150 <runtime.unlock2>" ref=0x27150 call=true lockrank_off.go:36
+@ /usr/local/go/src/runtime/proc.go
 0x5c320 4 "MOVD" "MOVD 0(R1),R31" "ld r31,0(r1)" ref=0x0 call=false proc.go:2265
 0x5c324 4 "MOVD" "MOVD R31,LR" "mtlr r31" ref=0x0 call=false proc.go:2265
 0x5c328 4 "ADD" "ADD R1,$40,R1" "addi r1,r1,40" ref=0x0 call=false proc.go:2265
@@ -885,6 +932,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x5c338 4 "ADD" "ADD R1,$40,R1" "addi r1,r1,40" ref=0x0 call=false proc.go:2256
 0x5c33c 4 "RET" "RET" "blr" ref=0x0 call=false proc.go:2256
 == runtime.runqput 0x682a0 288 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x682a0 4 "MOVD" "MOVD 16(R30),R22" "ld r22,16(r30)" ref=0x0 call=false proc.go:7529
 0x682a4 4 "CMPU" "CMPU R22,R1" "cmpld r22,r1" ref=0x0 call=false proc.go:7529
 0x682a8 4 "BLT" "BLT 0x682d0" "blt 0x682d0 <runtime.runqput+0x30>" ref=0x682d0 call=false proc.go:7529
@@ -927,7 +975,9 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x6833c 4 "ADD" "ADD R3,$408,R3" "addi r3,r3,408" ref=0x0 call=false proc.go:7562
 0x68340 4 "RLDIC" "RLDIC R6,$3,$53,R7" "rldic r7,r6,3,53" ref=0x0 call=false proc.go:7562
 0x68344 4 "ADD" "ADD R6,$1,R6" "addi r6,r6,1" ref=0x0 call=false proc.go:7563
+@ /usr/local/go/src/runtime/runtime2.go
 0x68348 4 "MOVD" "MOVD R4,(R3)(R7)" "stdx r4,r7,r3" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x6834c 4 "LWSYNC" "LWSYNC" "lwsync" ref=0x0 call=false proc.go:7563
 0x68350 4 "MOVW" "MOVW R6,0(R5)" "stw r6,0(r5)" ref=0x0 call=false proc.go:7563
 0x68354 4 "MOVD" "MOVD 0(R1),R31" "ld r31,0(r1)" ref=0x0 call=false proc.go:7564
@@ -938,6 +988,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x68368 4 "MOVD" "MOVD 2456(R3),R7" "ld r7,2456(r3)" ref=0x0 call=false proc.go:7547
 0x6836c 4 "ADD" "ADD R3,$2456,R8" "addi r8,r3,2456" ref=0x0 call=false proc.go:7547
 0x68370 4 "OR" "OR R4,R4,R9" "or r9,r4,r4" ref=0x0 call=false proc.go:7548
+@ /usr/local/go/src/runtime/runtime2.go
 0x68374 4 "MOVD" "MOVD $0,R10" "li r10,0" ref=0x0 call=false runtime2.go:252
 0x68378 4 "LWSYNC" "LWSYNC" "lwsync" ref=0x0 call=false runtime2.go:252
 0x6837c 4 "LDAR" "LDAR (R8),R31" "ldarx r31,0,r8" ref=0x0 call=false runtime2.go:252
@@ -948,6 +999,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x68390 4 "MOVD" "MOVD $1,R10" "li r10,1" ref=0x0 call=false runtime2.go:252
 0x68394 4 "LWSYNC" "LWSYNC" "lwsync" ref=0x0 call=false runtime2.go:252
 0x68398 4 "ANDCC" "ANDCC R10,$1,R8" "andi. r8,r10,1" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x6839c 4 "BEQ" "BEQ 0x68364" "beq 0x68364 <runtime.runqput+0xc4>" ref=0x68364 call=false proc.go:7548
 0x683a0 4 "CMP" "CMP R7,$0" "cmpdi r7,0" ref=0x0 call=false proc.go:7551
 0x683a4 4 "BEQ" "BEQ 0x683b0" "beq 0x683b0 <runtime.runqput+0x110>" ref=0x683b0 call=false proc.go:7551
@@ -958,6 +1010,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x683b8 4 "ADD" "ADD R1,$64,R1" "addi r1,r1,64" ref=0x0 call=false proc.go:7552
 0x683bc 4 "RET" "RET" "blr" ref=0x0 call=false proc.go:7552
 == runtime.runqputslow 0x683c0 512 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x683c0 4 "MOVD" "MOVD 16(R30),R22" "ld r22,16(r30)" ref=0x0 call=false proc.go:7575
 0x683c4 4 "ADD" "ADD R1,$-976,R23" "addi r23,r1,-976" ref=0x0 call=false proc.go:7575
 0x683c8 4 "CMPU" "CMPU R22,R23" "cmpld r22,r23" ref=0x0 call=false proc.go:7575
@@ -1042,16 +1095,21 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x68504 4 "MOVD" "MOVD $129,R4" "li r4,129" ref=0x0 call=false proc.go:7604
 0x68508 4 "MOVW" "MOVW R4,64(R1)" "stw r4,64(r1)" ref=0x0 call=false proc.go:7604
 0x6850c 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:7607
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x68510 4 "NOP" "NOP" "nop" ref=0x0 call=false lock_spinbit.go:161
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x68514 4 "ADDIS" "ADDIS $0,$21,R3" "lis r3,21" ref=0x0 call=false lockrank_off.go:24
 0x68518 4 "ADD" "ADD R3,$-27744,R3" "addi r3,r3,-27744" ref=0x0 call=false lockrank_off.go:24
 0x6851c 4 "CALL" "CALL runtime.lock2(SB)" "bl 0x26c30 <runtime.lock2>" ref=0x26c30 call=true lockrank_off.go:24
+@ /usr/local/go/src/runtime/proc.go
 0x68520 4 "MOVD" "MOVD 56(R1),R4" "ld r4,56(r1)" ref=0x0 call=false proc.go:7326
 0x68524 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:7608
 0x68528 4 "MOVW" "MOVW 64(R1),R5" "lwa r5,64(r1)" ref=0x0 call=false proc.go:7326
 0x6852c 4 "CMP" "CMP R4,$0" "cmpdi r4,0" ref=0x0 call=false proc.go:7838
 0x68530 4 "BEQ" "BEQ 0x68570" "beq 0x68570 <runtime.runqputslow+0x1b0>" ref=0x68570 call=false proc.go:7838
+@ /usr/local/go/src/runtime/runtime2.go
 0x68534 4 "OR" "OR R4,R4,R6" "or r6,r4,r4" ref=0x0 call=false runtime2.go:245
+@ /usr/local/go/src/runtime/proc.go
 0x68538 4 "MOVD" "MOVD 48(R1),R7" "ld r7,48(r1)" ref=0x0 call=false proc.go:7326
 0x6853c 4 "MOVD" "MOVD R0,160(R4)" "std r0,160(r4)" ref=0x0 call=false proc.go:7841
 0x68540 4 "ADDIS" "ADDIS $0,$21,R4" "lis r4,21" ref=0x0 call=false proc.go:7842
@@ -1070,10 +1128,13 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x68574 4 "MOVD" "MOVD R0,56(R1)" "std r0,56(r1)" ref=0x0 call=false proc.go:7327
 0x68578 4 "MOVW" "MOVW R0,64(R1)" "stw r0,64(r1)" ref=0x0 call=false proc.go:7327
 0x6857c 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:7609
+@ /usr/local/go/src/runtime/lock_spinbit.go
 0x68580 4 "NOP" "NOP" "nop" ref=0x0 call=false lock_spinbit.go:270
+@ /usr/local/go/src/runtime/lockrank_off.go
 0x68584 4 "ADDIS" "ADDIS $0,$21,R3" "lis r3,21" ref=0x0 call=false lockrank_off.go:36
 0x68588 4 "ADD" "ADD R3,$-27744,R3" "addi r3,r3,-27744" ref=0x0 call=false lockrank_off.go:36
 0x6858c 4 "CALL" "CALL runtime.unlock2(SB)" "bl 0x27150 <runtime.unlock2>" ref=0x27150 call=true lockrank_off.go:36
+@ /usr/local/go/src/runtime/proc.go
 0x68590 4 "MOVD" "MOVD $1,R3" "li r3,1" ref=0x0 call=false proc.go:7610
 0x68594 4 "MOVD" "MOVD 0(R1),R31" "ld r31,0(r1)" ref=0x0 call=false proc.go:7610
 0x68598 4 "MOVD" "MOVD R31,LR" "mtlr r31" ref=0x0 call=false proc.go:7610
@@ -1084,9 +1145,10 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x685ac 4 "MOVD" "MOVD $30,R4" "li r4,30" ref=0x0 call=false proc.go:7582
 0x685b0 4 "CALL" "CALL runtime.throw(SB)" "bl 0x8ce10 <runtime.throw>" ref=0x8ce10 call=true proc.go:7582
 0x685b4 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:7582
-0x685b8 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x685bc 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
+0x685b8 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x685bc 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
 == runtime.runqputbatch 0x685c0 160 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x685c0 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:7616
 0x685c4 4 "MOVD" "MOVD 0(R4),R5" "ld r5,0(r4)" ref=0x0 call=false proc.go:7810
 0x685c8 4 "CMP" "CMP R5,$0" "cmpdi r5,0" ref=0x0 call=false proc.go:7810
@@ -1102,7 +1164,9 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x685f0 4 "RET" "RET" "blr" ref=0x0 call=false proc.go:7618
 0x685f4 4 "ADD" "ADD R3,$408,R8" "addi r8,r3,408" ref=0x0 call=false proc.go:7625
 0x685f8 4 "RLDIC" "RLDIC R6,$3,$53,R9" "rldic r9,r6,3,53" ref=0x0 call=false proc.go:7625
+@ /usr/local/go/src/runtime/runtime2.go
 0x685fc 4 "MOVD" "MOVD R7,(R8)(R9)" "stdx r7,r9,r8" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x68600 4 "ADD" "ADD R6,$1,R6" "addi r6,r6,1" ref=0x0 call=false proc.go:7626
 0x68604 4 "MOVD" "MOVD 0(R4),R7" "ld r7,0(r4)" ref=0x0 call=false proc.go:7810
 0x68608 4 "CMP" "CMP R7,$0" "cmpdi r7,0" ref=0x0 call=false proc.go:7810
@@ -1128,6 +1192,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x68658 4 "MOVW" "MOVW R6,0(R3)" "stw r6,0(r3)" ref=0x0 call=false proc.go:7640
 0x6865c 4 "RET" "RET" "blr" ref=0x0 call=false proc.go:7642
 == runtime.runqdrain 0x68660 400 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x68660 4 "MOVD" "MOVD LR,R31" "mflr r31" ref=0x0 call=false proc.go:7674
 0x68664 4 "MOVDU" "MOVDU R31,-56(R1)" "stdu r31,-56(r1)" ref=0x0 call=false proc.go:7674
 0x68668 4 "MOVD" "MOVD R0,32(R1)" "std r0,32(r1)" ref=0x0 call=false proc.go:7674
@@ -1137,6 +1202,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x68678 4 "CMP" "CMP R6,$0" "cmpdi r6,0" ref=0x0 call=false proc.go:7676
 0x6867c 4 "BEQ" "BEQ 0x686fc" "beq 0x686fc <runtime.runqdrain+0x9c>" ref=0x686fc call=false proc.go:7676
 0x68680 4 "ADD" "ADD R3,$2456,R7" "addi r7,r3,2456" ref=0x0 call=false proc.go:7675
+@ /usr/local/go/src/runtime/runtime2.go
 0x68684 4 "MOVD" "MOVD $0,R8" "li r8,0" ref=0x0 call=false runtime2.go:252
 0x68688 4 "MOVD" "MOVD $0,R9" "li r9,0" ref=0x0 call=false runtime2.go:252
 0x6868c 4 "LWSYNC" "LWSYNC" "lwsync" ref=0x0 call=false runtime2.go:252
@@ -1148,6 +1214,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x686a4 4 "MOVD" "MOVD $1,R9" "li r9,1" ref=0x0 call=false runtime2.go:252
 0x686a8 4 "LWSYNC" "LWSYNC" "lwsync" ref=0x0 call=false runtime2.go:252
 0x686ac 4 "ANDCC" "ANDCC R9,$1,R7" "andi. r7,r9,1" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x686b0 4 "BEQ" "BEQ 0x686fc" "beq 0x686fc <runtime.runqdrain+0x9c>" ref=0x686fc call=false proc.go:7676
 0x686b4 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:7677
 0x686b8 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:7677
@@ -1155,15 +1222,23 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x686c0 4 "MOVD" "MOVD 40(R1),R7" "ld r7,40(r1)" ref=0x0 call=false proc.go:7826
 0x686c4 4 "CMP" "CMP R7,$0" "cmpdi r7,0" ref=0x0 call=false proc.go:7826
 0x686c8 4 "BEQ" "BEQ 0x686d8" "beq 0x686d8 <runtime.runqdrain+0x78>" ref=0x686d8 call=false proc.go:7826
+@ /usr/local/go/src/runtime/runtime2.go
 0x686cc 4 "OR" "OR R6,R6,R8" "or r8,r6,r6" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x686d0 4 "MOVD" "MOVD R6,160(R7)" "std r6,160(r7)" ref=0x0 call=false proc.go:7827
 0x686d4 4 "BR" "BR 0x686e8" "b 0x686e8 <runtime.runqdrain+0x88>" ref=0x686e8 call=false proc.go:7827
+@ /usr/local/go/src/runtime/runtime2.go
 0x686d8 4 "OR" "OR R6,R6,R7" "or r7,r6,r6" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x686dc 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:7829
+@ /usr/local/go/src/runtime/runtime2.go
 0x686e0 4 "MOVD" "MOVD R6,32(R1)" "std r6,32(r1)" ref=0x0 call=false runtime2.go:248
 0x686e4 4 "OR" "OR R7,R7,R8" "or r8,r7,r7" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x686e8 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:7831
+@ /usr/local/go/src/runtime/runtime2.go
 0x686ec 4 "MOVD" "MOVD R8,40(R1)" "std r8,40(r1)" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x686f0 4 "MOVW" "MOVW 48(R1),R6" "lwa r6,48(r1)" ref=0x0 call=false proc.go:7832
 0x686f4 4 "ADD" "ADD R6,$1,R6" "addi r6,r6,1" ref=0x0 call=false proc.go:7832
 0x686f8 4 "MOVW" "MOVW R6,48(R1)" "stw r6,48(r1)" ref=0x0 call=false proc.go:7832
@@ -1197,7 +1272,9 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x68768 4 "ADD" "ADD R1,$56,R1" "addi r1,r1,56" ref=0x0 call=false proc.go:7685
 0x6876c 4 "RET" "RET" "blr" ref=0x0 call=false proc.go:7685
 0x68770 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:7831
+@ /usr/local/go/src/runtime/runtime2.go
 0x68774 4 "MOVD" "MOVD R11,40(R1)" "std r11,40(r1)" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x68778 4 "MOVW" "MOVW 48(R1),R8" "lwa r8,48(r1)" ref=0x0 call=false proc.go:7832
 0x6877c 4 "ADD" "ADD R8,$1,R8" "addi r8,r8,1" ref=0x0 call=false proc.go:7832
 0x68780 4 "MOVW" "MOVW R8,48(R1)" "stw r8,48(r1)" ref=0x0 call=false proc.go:7832
@@ -1213,22 +1290,27 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x687a8 4 "MOVD" "MOVD 40(R1),R10" "ld r10,40(r1)" ref=0x0 call=false proc.go:7826
 0x687ac 4 "CMP" "CMP R10,$0" "cmpdi r10,0" ref=0x0 call=false proc.go:7826
 0x687b0 4 "BEQ" "BEQ 0x687c0" "beq 0x687c0 <runtime.runqdrain+0x160>" ref=0x687c0 call=false proc.go:7826
+@ /usr/local/go/src/runtime/runtime2.go
 0x687b4 4 "OR" "OR R8,R8,R11" "or r11,r8,r8" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x687b8 4 "MOVD" "MOVD R8,160(R10)" "std r8,160(r10)" ref=0x0 call=false proc.go:7827
 0x687bc 4 "BR" "BR 0x68770" "b 0x68770 <runtime.runqdrain+0x110>" ref=0x68770 call=false proc.go:7827
+@ /usr/local/go/src/runtime/runtime2.go
 0x687c0 4 "OR" "OR R8,R8,R10" "or r10,r8,r8" ref=0x0 call=false runtime2.go:248
 0x687c4 4 "MOVD" "MOVD R8,32(R1)" "std r8,32(r1)" ref=0x0 call=false runtime2.go:248
 0x687c8 4 "OR" "OR R10,R10,R11" "or r11,r10,r10" ref=0x0 call=false runtime2.go:248
+@ /usr/local/go/src/runtime/proc.go
 0x687cc 4 "BR" "BR 0x68770" "b 0x68770 <runtime.runqdrain+0x110>" ref=0x68770 call=false proc.go:7829
 0x687d0 4 "MOVD" "MOVD 32(R1),R3" "ld r3,32(r1)" ref=0x0 call=false proc.go:7706
 0x687d4 4 "MOVD" "MOVD 40(R1),R4" "ld r4,40(r1)" ref=0x0 call=false proc.go:7706
 0x687d8 4 "MOVW" "MOVW 48(R1),R5" "lwa r5,48(r1)" ref=0x0 call=false proc.go:7706
 0x687dc 4 "ADD" "ADD R1,$56,R1" "addi r1,r1,56" ref=0x0 call=false proc.go:7706
 0x687e0 4 "RET" "RET" "blr" ref=0x0 call=false proc.go:7706
-0x687e4 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x687e8 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x687ec 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
+0x687e4 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x687e8 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x687ec 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
 == runtime.runqgrab 0x687f0 528 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x687f0 4 "MOVD" "MOVD 16(R30),R22" "ld r22,16(r30)" ref=0x0 call=false proc.go:7713
 0x687f4 4 "CMPU" "CMPU R22,R1" "cmpld r22,r1" ref=0x0 call=false proc.go:7713
 0x687f8 4 "BLT" "BLT 0x68828" "blt 0x68828 <runtime.runqgrab+0x38>" ref=0x68828 call=false proc.go:7713
@@ -1280,13 +1362,17 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x688b0 4 "MOVD" "MOVD 184(R8),R8" "ld r8,184(r8)" ref=0x0 call=false proc.go:7725
 0x688b4 4 "CMP" "CMP R8,$0" "cmpdi r8,0" ref=0x0 call=false proc.go:7725
 0x688b8 4 "BEQ" "BEQ 0x688e4" "beq 0x688e4 <runtime.runqgrab+0xf4>" ref=0x688e4 call=false proc.go:7725
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x688bc 4 "ADD" "ADD R8,$144,R8" "addi r8,r8,144" ref=0x0 call=false types.go:194
+@ /usr/local/go/src/runtime/proc.go
 0x688c0 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:1221
+@ /usr/local/go/src/internal/runtime/atomic/types.go
 0x688c4 4 "HWSYNC" "HWSYNC" "hwsync" ref=0x0 call=false types.go:194
 0x688c8 4 "MOVWZ" "MOVWZ 0(R8),R8" "lwz r8,0(r8)" ref=0x0 call=false types.go:194
 0x688cc 4 "CMPW" "CMPW R8,R8" "cmpw r8,r8" ref=0x0 call=false types.go:194
 0x688d0 4 "BNE" "BNE 0x688d4" "bne 0x688d4 <runtime.runqgrab+0xe4>" ref=0x688d4 call=false types.go:194
 0x688d4 4 "ISYNC" "ISYNC" "isync" ref=0x0 call=false types.go:194
+@ /usr/local/go/src/runtime/proc.go
 0x688d8 4 "RLWINM" "RLWINM R8,$0,$20,$18,R8" "rlwinm r8,r8,0,20,18" ref=0x0 call=false proc.go:7725
 0x688dc 4 "CMPW" "CMPW R8,$3" "cmpwi r8,3" ref=0x0 call=false proc.go:7725
 0x688e0 4 "BEQ" "BEQ 0x68904" "beq 0x68904 <runtime.runqgrab+0x114>" ref=0x68904 call=false proc.go:7725
@@ -1297,8 +1383,11 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x688f4 4 "MOVD" "MOVD 88(R1),R4" "ld r4,88(r1)" ref=0x0 call=false proc.go:7770
 0x688f8 4 "MOVWZ" "MOVWZ 96(R1),R5" "lwz r5,96(r1)" ref=0x0 call=false proc.go:7770
 0x688fc 4 "MOVBZ" "MOVBZ 100(R1),R6" "lbz r6,100(r1)" ref=0x0 call=false proc.go:7714
+@ /usr/local/go/src/runtime/runtime2.go
 0x68900 4 "MOVD" "MOVD 40(R1),R7" "ld r7,40(r1)" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x68904 4 "ADD" "ADD R3,$2456,R8" "addi r8,r3,2456" ref=0x0 call=false proc.go:7756
+@ /usr/local/go/src/runtime/runtime2.go
 0x68908 4 "MOVD" "MOVD $0,R9" "li r9,0" ref=0x0 call=false runtime2.go:252
 0x6890c 4 "MOVD" "MOVD $0,R10" "li r10,0" ref=0x0 call=false runtime2.go:252
 0x68910 4 "LWSYNC" "LWSYNC" "lwsync" ref=0x0 call=false runtime2.go:252
@@ -1310,6 +1399,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x68928 4 "MOVD" "MOVD $1,R10" "li r10,1" ref=0x0 call=false runtime2.go:252
 0x6892c 4 "LWSYNC" "LWSYNC" "lwsync" ref=0x0 call=false runtime2.go:252
 0x68930 4 "ANDCC" "ANDCC R10,$1,R8" "andi. r8,r10,1" ref=0x0 call=false runtime2.go:252
+@ /usr/local/go/src/runtime/proc.go
 0x68934 4 "BEQ" "BEQ 0x68840" "beq 0x68840 <runtime.runqgrab+0x50>" ref=0x68840 call=false proc.go:7756
 0x68938 4 "BR" "BR 0x689b8" "b 0x689b8 <runtime.runqgrab+0x1c8>" ref=0x689b8 call=false proc.go:7756
 0x6893c 4 "CMPWU" "CMPWU R9,$128" "cmplwi r9,128" ref=0x0 call=false proc.go:7765
@@ -1362,6 +1452,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x689f8 4 "ADD" "ADD R1,$48,R1" "addi r1,r1,48" ref=0x0 call=false proc.go:7773
 0x689fc 4 "RET" "RET" "blr" ref=0x0 call=false proc.go:7773
 == runtime.runqsteal 0x68a00 272 /usr/local/go/src/runtime/proc.go
+@ /usr/local/go/src/runtime/proc.go
 0x68a00 4 "MOVD" "MOVD 16(R30),R22" "ld r22,16(r30)" ref=0x0 call=false proc.go:7781
 0x68a04 4 "CMPU" "CMPU R22,R1" "cmpld r22,r1" ref=0x0 call=false proc.go:7781
 0x68a08 4 "BLT" "BLT 0x68a30" "blt 0x68a30 <runtime.runqsteal+0x30>" ref=0x68a30 call=false proc.go:7781
@@ -1431,6 +1522,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x68b08 4 "CALL" "CALL runtime.throw(SB)" "bl 0x8ce10 <runtime.throw>" ref=0x8ce10 call=true proc.go:7794
 0x68b0c 4 "NOP" "NOP" "nop" ref=0x0 call=false proc.go:7794
 == runtime.memmove 0x92ba0 432 /usr/local/go/src/runtime/memmove_ppc64x.s
+@ /usr/local/go/src/runtime/memmove_ppc64x.s
 0x92ba0 4 "ANDCC" "ANDCC R5,$7,R7" "andi. r7,r5,7" ref=0x0 call=false memmove_ppc64x.s:51
 0x92ba4 4 "RLDICL" "RLDICL R5,$61,$3,R6" "rldicl r6,r5,61,3" ref=0x0 call=false memmove_ppc64x.s:52
 0x92ba8 4 "MOVFL" "MOVFL CR0,CR3" "mcrf cr3,cr0" ref=0x0 call=false memmove_ppc64x.s:53
@@ -1536,15 +1628,17 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x92d38 4 "BC" "BC $16,LT,0x92d20" "bdnz 0x92d20 <runtime.memmove+0x180>" ref=0x92d20 call=false memmove_ppc64x.s:218
 0x92d3c 4 "BCLR" "BCLR $12, EQ, $0" "beqlr" ref=0x0 call=false memmove_ppc64x.s:219
 0x92d40 4 "BR" "BR 0x92cec" "b 0x92cec <runtime.memmove+0x14c>" ref=0x92cec call=false memmove_ppc64x.s:220
-0x92d44 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x92d48 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x92d4c 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
+0x92d44 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x92d48 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x92d4c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
 == main 0x92fc0 16 /usr/local/go/src/runtime/rt0_linux_ppc64x.s
+@ /usr/local/go/src/runtime/rt0_linux_ppc64x.s
 0x92fc0 4 "ADDIS" "ADDIS $0,$9,R12" "lis r12,9" ref=0x0 call=false rt0_linux_ppc64x.s:62
 0x92fc4 4 "ADD" "ADD R12,$-320,R12" "addi r12,r12,-320" ref=0x0 call=false rt0_linux_ppc64x.s:62
 0x92fc8 4 "MOVD" "MOVD R12,CTR" "mtctr r12" ref=0x0 call=false rt0_linux_ppc64x.s:63
 0x92fcc 4 "BR" "BR (CTR)" "bctr" ref=0x0 call=false rt0_linux_ppc64x.s:64
 == main.sumInts 0x94d10 48 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x94d10 4 "MOVD" "MOVD R3,32(R1)" "std r3,32(r1)" ref=0x0 call=false main.go:19
 0x94d14 4 "MOVD" "MOVD $0,R5" "li r5,0" ref=0x0 call=false main.go:21
 0x94d18 4 "BR" "BR 0x94d30" "b 0x94d30 <main.sumInts+0x20>" ref=0x94d30 call=false main.go:21
@@ -1558,6 +1652,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x94d38 4 "OR" "OR R5,R5,R3" "or r3,r5,r5" ref=0x0 call=false main.go:24
 0x94d3c 4 "RET" "RET" "blr" ref=0x0 call=false main.go:24
 == main.dot 0x94d40 176 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x94d40 4 "MOVD" "MOVD 16(R30),R22" "ld r22,16(r30)" ref=0x0 call=false main.go:28
 0x94d44 4 "CMPU" "CMPU R22,R1" "cmpld r22,r1" ref=0x0 call=false main.go:28
 0x94d48 4 "BLT" "BLT 0x94d88" "blt 0x94d88 <main.dot+0x48>" ref=0x94d88 call=false main.go:28
@@ -1603,6 +1698,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x94de8 4 "CALL" "CALL runtime.panicBounds(SB)" "bl 0x92970 <runtime.panicBounds>" ref=0x92970 call=true main.go:31
 0x94dec 4 "NOP" "NOP" "nop" ref=0x0 call=false main.go:31
 == main.popcountAll 0x94df0 64 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x94df0 4 "MOVD" "MOVD R3,32(R1)" "std r3,32(r1)" ref=0x0 call=false main.go:37
 0x94df4 4 "MOVD" "MOVD $0,R5" "li r5,0" ref=0x0 call=false main.go:39
 0x94df8 4 "BR" "BR 0x94e14" "b 0x94e14 <main.popcountAll+0x24>" ref=0x94e14 call=false main.go:39
@@ -1616,10 +1712,11 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x94e18 4 "BGT" "BGT 0x94dfc" "bgt 0x94dfc <main.popcountAll+0xc>" ref=0x94dfc call=false main.go:39
 0x94e1c 4 "OR" "OR R5,R5,R3" "or r3,r5,r5" ref=0x0 call=false main.go:42
 0x94e20 4 "RET" "RET" "blr" ref=0x0 call=false main.go:42
-0x94e24 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x94e28 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x94e2c 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
+0x94e24 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x94e28 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x94e2c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
 == main.collatzSteps 0x94e30 64 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x94e30 4 "MOVD" "MOVD $0,R4" "li r4,0" ref=0x0 call=false main.go:48
 0x94e34 4 "BR" "BR 0x94e3c" "b 0x94e3c <main.collatzSteps+0xc>" ref=0x94e3c call=false main.go:48
 0x94e38 4 "ADD" "ADD R4,$1,R4" "addi r4,r4,1" ref=0x0 call=false main.go:54
@@ -1637,6 +1734,7 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x94e68 4 "OR" "OR R4,R4,R3" "or r3,r4,r4" ref=0x0 call=false main.go:56
 0x94e6c 4 "RET" "RET" "blr" ref=0x0 call=false main.go:56
 == main.mat4Mul 0x94e70 352 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x94e70 4 "MOVD" "MOVD 16(R30),R22" "ld r22,16(r30)" ref=0x0 call=false main.go:60
 0x94e74 4 "ADD" "ADD R1,$-32,R23" "addi r23,r1,-32" ref=0x0 call=false main.go:60
 0x94e78 4 "CMPU" "CMPU R22,R23" "cmpld r22,r23" ref=0x0 call=false main.go:60
@@ -1722,10 +1820,11 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x94fb8 4 "BC" "BC $16,LT,0x94fa0" "bdnz 0x94fa0 <main.mat4Mul+0x130>" ref=0x94fa0 call=false main.go:69
 0x94fbc 4 "ADD" "ADD R1,$160,R1" "addi r1,r1,160" ref=0x0 call=false main.go:69
 0x94fc0 4 "RET" "RET" "blr" ref=0x0 call=false main.go:69
-0x94fc4 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x94fc8 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x94fcc 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
+0x94fc4 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x94fc8 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x94fcc 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
 == main.normalize 0x94fd0 112 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x94fd0 4 "MOVD" "MOVD R3,32(R1)" "std r3,32(r1)" ref=0x0 call=false main.go:73
 0x94fd4 4 "OR" "OR R3,R3,R5" "or r5,r3,r3" ref=0x0 call=false main.go:75
 0x94fd8 4 "XXLXOR" "XXLXOR VS0,VS0,VS0" "xxlxor vs0,vs0,vs0" ref=0x0 call=false main.go:75
@@ -1739,7 +1838,9 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x94ff8 4 "CMP" "CMP R4,$0" "cmpdi r4,0" ref=0x0 call=false main.go:75
 0x94ffc 4 "BGT" "BGT 0x94fe4" "bgt 0x94fe4 <main.normalize+0x14>" ref=0x94fe4 call=false main.go:75
 0x95000 4 "NOP" "NOP" "nop" ref=0x0 call=false main.go:78
+@ /usr/local/go/src/math/sqrt.go
 0x95004 4 "FSQRT" "FSQRT F0,F0" "fsqrt f0,f0" ref=0x0 call=false sqrt.go:94
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x95008 4 "MOVD" "MOVD $0,R3" "li r3,0" ref=0x0 call=false main.go:79
 0x9500c 4 "BR" "BR 0x95028" "b 0x95028 <main.normalize+0x58>" ref=0x95028 call=false main.go:79
 0x95010 4 "RLDICR" "RLDICR R3,$3,$60,R4" "rldicr r4,r3,3,60" ref=0x0 call=false main.go:80
@@ -1751,10 +1852,11 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x95028 4 "CMP" "CMP R6,R3" "cmpd r6,r3" ref=0x0 call=false main.go:79
 0x9502c 4 "BGT" "BGT 0x95010" "bgt 0x95010 <main.normalize+0x40>" ref=0x95010 call=false main.go:79
 0x95030 4 "RET" "RET" "blr" ref=0x0 call=false main.go:82
-0x95034 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x95038 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
-0x9503c 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
+0x95034 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x95038 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
+0x9503c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0
 == main.main 0x95040 592 /Users/egon/code/gio/lensm/testdata/testprog/main.go
+@ /Users/egon/code/gio/lensm/testdata/testprog/main.go
 0x95040 4 "MOVD" "MOVD 16(R30),R22" "ld r22,16(r30)" ref=0x0 call=false main.go:84
 0x95044 4 "ADD" "ADD R1,$-592,R23" "addi r23,r1,-592" ref=0x0 call=false main.go:84
 0x95048 4 "CMPU" "CMPU R22,R23" "cmpld r22,r23" ref=0x0 call=false main.go:84
@@ -1902,4 +2004,4 @@ arch=ppc64le funcs=1545 sha256=8301cc46b6ba0a914d17078cdcf43facb735fe819a3beba28
 0x95280 4 "MOVD" "MOVD R31,LR" "mtlr r31" ref=0x0 call=false main.go:98
 0x95284 4 "ADD" "ADD R1,$720,R1" "addi r1,r1,720" ref=0x0 call=false main.go:98
 0x95288 4 "RET" "RET" "blr" ref=0x0 call=false main.go:98
-0x9528c 4 "WORD" "WORD $0" ".long 0x0" ref=0x0 call=false .:-1
+0x9528c 4 "" "BYTE 0x00, 0x00, 0x00, 0x00" ".byte 0x00, 0x00, 0x00, 0x00" ref=0x0 call=false .:0

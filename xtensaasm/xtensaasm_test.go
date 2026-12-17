@@ -3,9 +3,11 @@ package xtensaasm
 import (
 	"bufio"
 	"debug/elf"
+	"encoding/hex"
 	"os"
 	"os/exec"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -29,6 +31,23 @@ func TestDecode(t *testing.T) {
 		{"f01d", 0, "retw.n", 0},
 		{"f00d", 0, "ret.n", 0},
 		{"000080", 0, "ret", 0},
+		{"000180", 0, "ret", 0},
+		{"000190", 0, "retw", 0},
+		{"f1e100", 0, "rfdo 1", 0},
+		{"f1e110", 0, "rfdd", 0},
+		{"f1e000", 0, "rfdo 0", 0},
+		{"404010", 0, "ssai 16", 0},
+		{"fa2d", 0, "break.n 10", 0},
+		{"13e220", 0, "wsr.intset a2", 0},
+		{"03e220", 0, "rsr.interrupt a2", 0},
+		{"e32e70", 0, "rur.threadptr a2", 0},
+		{"e32ff0", 0, "rur a2, 255", 0},
+		{"f3e720", 0, "wur.threadptr a2", 0},
+		{"00b920", 0, "all8 b2, b8:b9:b10:b11:b12:b13:b14:b15", 0},
+		{"2a0000", 0, "mul.s f0, f0, f0", 0},
+		{"ffffc5", 0, "call0 0x0", 0},
+		{"ffff06", 0, "j 0x0", 0},
+		{"ffff21", 4, "l32r a2, 0x0", 0},
 		{"0020c0", 0, "memw", 0},
 		{"002080", 0, "excw", 0},
 		{"f4caa2", 0, "addi a10, a10, -12", 0},
@@ -81,11 +100,11 @@ func TestDecode(t *testing.T) {
 		{"000000", 0, "ill", 0},
 	}
 	for _, test := range tests {
-		code := make([]byte, len(test.hex)/2)
-		for i := range code {
-			v, _ := strconv.ParseUint(test.hex[len(test.hex)-2*i-2:len(test.hex)-2*i], 16, 8)
-			code[i] = byte(v)
+		code, err := hex.DecodeString(test.hex)
+		if err != nil {
+			t.Fatal(err)
 		}
+		slices.Reverse(code)
 		inst, err := Decode(code, test.pc)
 		if err != nil {
 			t.Errorf("%s: %v", test.hex, err)
@@ -97,8 +116,32 @@ func TestDecode(t *testing.T) {
 		if inst.Len != len(code) {
 			t.Errorf("%s: Len = %d, want %d", test.hex, inst.Len, len(code))
 		}
-		if test.target != 0 && (!inst.HasTarget || inst.Target != test.target) {
-			t.Errorf("%s: Target = %#x, want %#x", test.hex, inst.Target, test.target)
+		target := test.target != 0 || strings.HasSuffix(test.want, " 0x0")
+		branch := target && !strings.HasPrefix(test.want, "l32r ")
+		call := strings.HasPrefix(test.want, "call")
+		if inst.HasTarget != target || inst.Target != test.target || inst.Branch != branch || inst.Call != call {
+			t.Errorf("%s: got %+v, want target %#x (present %v), branch %v, call %v", test.hex, inst, test.target, target, branch, call)
+		}
+	}
+}
+
+func TestDecodeErrors(t *testing.T) {
+	for _, test := range []struct {
+		code []byte
+		err  error
+		size int
+	}{
+		{nil, errShort, 0},
+		{[]byte{8}, errShort, 0},
+		{[]byte{0, 0}, errShort, 0},
+		{[]byte{14, 0}, errUnknown, 0},
+		{[]byte{0x0d, 0x10}, errUnknown, 2},
+		{[]byte{4, 0, 0}, errUnknown, 3},
+		{[]byte{0x20, 0x40, 0x40}, errUnknown, 3}, // reserved SSAI bits
+	} {
+		inst, err := Decode(test.code, 0)
+		if err != test.err || inst.Len != test.size {
+			t.Errorf("%x: got %v, length %d, want %v, length %d", test.code, err, inst.Len, test.err, test.size)
 		}
 	}
 }

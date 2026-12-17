@@ -42,8 +42,8 @@ const any = -1
 var encodings = []encoding{
 	// op0=0, op1=0 RST0; op2=0 ST0, r selects.
 	{"ill", 0, 0, 0, 0, 0, 0, "", ""},
-	{"ret", 0, 0, 0, 0, 0, 8, "", ""},
-	{"retw", 0, 0, 0, 0, 0, 9, "", ""},
+	{"ret", 0, 0, 0, 0, any, 8, "", ""},
+	{"retw", 0, 0, 0, 0, any, 9, "", ""},
 	{"jx", 0, 0, 0, 0, any, 10, "", "as"},
 	{"callx0", 0, 0, 0, 0, any, 12, "", "as"},
 	{"callx4", 0, 0, 0, 0, any, 13, "", "as"},
@@ -82,7 +82,7 @@ var encodings = []encoding{
 	{"ssl", 0, 0, 4, 1, any, 0, "", "as"},
 	{"ssa8l", 0, 0, 4, 2, any, 0, "", "as"},
 	{"ssa8b", 0, 0, 4, 3, any, 0, "", "as"},
-	{"ssai", 0, 0, 4, 4, any, any, "", "ssai"},
+	{"ssai", 0, 0, 4, 4, any, any, "000x", "ssai"},
 	{"rer", 0, 0, 4, 6, any, any, "", "at,as"},
 	{"wer", 0, 0, 4, 7, any, any, "", "at,as"},
 	{"rotw", 0, 0, 4, 8, 0, any, "", "rotw"},
@@ -131,8 +131,8 @@ var encodings = []encoding{
 	{"sicw", 0, 1, 15, 3, any, any, "", "at,as"},
 	{"ldct", 0, 1, 15, 8, any, any, "", "at,as"},
 	{"sdct", 0, 1, 15, 9, any, any, "", "at,as"},
-	{"rfdo", 0, 1, 15, 14, 0, 0, "", ""},
-	{"rfdd", 0, 1, 15, 14, 0, 1, "", ""},
+	{"rfdo", 0, 1, 15, 14, any, 0, "", "s"},
+	{"rfdd", 0, 1, 15, 14, any, 1, "", ""},
 	// op1=2 RST2.
 	{"andb", 0, 2, 0, any, any, any, "", "br,bs,bt"},
 	{"andbc", 0, 2, 1, any, any, any, "", "br,bs,bt"},
@@ -295,7 +295,7 @@ var encodings = []encoding{
 	{"mov.n", 13, any, any, 0, any, any, "", "at,as"},
 	{"ret.n", 13, any, any, 15, any, 0, "", ""},
 	{"retw.n", 13, any, any, 15, any, 1, "", ""},
-	{"break.n", 13, any, any, 15, any, 2, "", "sx"},
+	{"break.n", 13, any, any, 15, any, 2, "", "s"},
 	{"nop.n", 13, any, any, 15, 0, 3, "", ""},
 	{"ill.n", 13, any, any, 15, 0, 6, "", ""},
 }
@@ -322,6 +322,9 @@ var specialRegs = map[int]string{
 var userRegs = map[int]string{231: "threadptr", 232: "fcr", 233: "fsr"}
 
 // Decode decodes the instruction at the start of code, located at pc.
+// L32R assumes PC-relative addressing (LITBASE disabled). Resolving
+// absolute literals requires the runtime value of LITBASE.
+// For unknown instructions of a known width, Len gives the bytes to skip.
 func Decode(code []byte, pc uint64) (Inst, error) {
 	if len(code) < 2 {
 		return Inst{}, errShort
@@ -334,11 +337,11 @@ func Decode(code []byte, pc uint64) (Inst, error) {
 	if !narrow && len(code) < 3 {
 		return Inst{}, errShort
 	}
-	var x uint32
-	if narrow {
-		x = uint32(code[0]) | uint32(code[1])<<8
-	} else {
-		x = uint32(code[0]) | uint32(code[1])<<8 | uint32(code[2])<<16
+	size := 2
+	x := uint32(code[0]) | uint32(code[1])<<8
+	if !narrow {
+		size = 3
+		x |= uint32(code[2]) << 16
 	}
 	t, s, r := int8(x>>4&0xf), int8(x>>8&0xf), int8(x>>12&0xf)
 	op1, op2 := int8(x>>16&0xf), int8(x>>20&0xf)
@@ -351,22 +354,19 @@ func Decode(code []byte, pc uint64) (Inst, error) {
 			continue
 		}
 		f := &fields{x: x, t: t, s: s, r: r, op1: op1, op2: op2, pc: pc}
-		inst := Inst{Len: 3, Mnemonic: strings.ToUpper(e.mn)}
-		if narrow {
-			inst.Len = 2
-		}
+		inst := Inst{Len: size, Mnemonic: strings.ToUpper(e.mn)}
 		mn := e.mn
 		var ops []string
 		if e.ops != "" {
 			for _, op := range strings.Split(e.ops, ",") {
 				if op == "sr" || op == "ur" {
 					// rsr.ps a2: the register names the mnemonic.
-					name, reg := f.sysreg(op)
+					name, reg, a := f.sysreg(mn)
+					ops = append(ops, "a"+strconv.Itoa(int(a)))
 					if name != "" {
 						mn += "." + name
-						ops = append(ops, "a"+strconv.Itoa(int(t)))
 					} else {
-						ops = append(ops, "a"+strconv.Itoa(int(t)), strconv.Itoa(reg))
+						ops = append(ops, strconv.Itoa(reg))
 					}
 					continue
 				}
@@ -380,7 +380,7 @@ func Decode(code []byte, pc uint64) (Inst, error) {
 		inst.Call = strings.HasPrefix(e.mn, "call")
 		return inst, nil
 	}
-	return Inst{}, errUnknown
+	return Inst{Len: size}, errUnknown
 }
 
 func match(want, got int8) bool { return want == any || want == got }
@@ -402,12 +402,20 @@ type fields struct {
 	pc       uint64
 }
 
-func (f *fields) sysreg(kind string) (string, int) {
+func (f *fields) sysreg(mn string) (string, int, int8) {
 	n := int(f.x >> 8 & 0xff)
-	if kind == "ur" {
-		return userRegs[n], n
+	switch mn {
+	case "rur":
+		n = int(f.x >> 4 & 0xff)
+		return userRegs[n], n, f.r
+	case "wur":
+		return userRegs[n], n, f.t
+	case "wsr":
+		if n == 226 {
+			return "intset", n, f.t
+		}
 	}
-	return specialRegs[n], n
+	return specialRegs[n], n, f.t
 }
 
 func sext(v uint32, bits uint) int64 {
@@ -444,8 +452,6 @@ func (f *fields) operand(op string, inst *Inst) string {
 		return strings.Join(parts, ":")
 	case "s":
 		return num(int64(f.s))
-	case "sx":
-		return "0x" + strconv.FormatInt(int64(f.s), 16)
 	case "imm4x16":
 		return num(int64(f.op2) * 16)
 	case "t":

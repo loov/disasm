@@ -14,14 +14,13 @@ import (
 	"cmp"
 	"debug/dwarf"
 	"debug/elf"
-	"debug/macho"
+
 	"debug/pe"
 	"encoding/binary"
 	"errors"
 	"fmt"
 	"iter"
-	"os"
-	"path/filepath"
+
 	"slices"
 	"strconv"
 	"strings"
@@ -82,6 +81,8 @@ type Binary struct {
 	// wasm holds the core modules of a wasm file; nil otherwise.
 	wasm []*wasmModule
 
+	machCPU      uint32
+	machUUID     []byte
 	closeMu      sync.Mutex
 	closeMapping func() error
 }
@@ -319,7 +320,7 @@ func Open(path string) (*Binary, error) {
 		return nil, fmt.Errorf("%q: %w", path, err)
 	}
 	bin.closeMapping = closeMapping
-	if bin.pcln == nil && bin.dwarf == nil {
+	if bin.machCPU != 0 && bin.pcln == nil && bin.dwarf == nil {
 		bin.loadCompanionDWARF(path)
 	}
 	return bin, nil
@@ -352,25 +353,6 @@ func Parse(data []byte) (*Binary, error) {
 	}
 	bin.finish()
 	return bin, nil
-}
-
-// loadCompanionDWARF reads the line table from a dSYM bundle beside the
-// binary. On macOS the linker leaves debug info in the object files and
-// dsymutil collects it there, so an executable built with -g carries no
-// DWARF of its own.
-func (b *Binary) loadCompanionDWARF(path string) {
-	dsym := path + ".dSYM/Contents/Resources/DWARF/" + filepath.Base(path)
-	if _, err := os.Stat(dsym); err != nil {
-		return
-	}
-	b.dwarf = func() (*dwarf.Data, error) {
-		file, err := macho.Open(dsym)
-		if err != nil {
-			return nil, err
-		}
-		defer file.Close()
-		return file.DWARF()
-	}
 }
 
 // sectionSlice returns data[off:off+size], or nil when the range is

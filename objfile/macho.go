@@ -5,21 +5,22 @@ import (
 	"debug/dwarf"
 	"debug/macho"
 	"encoding/binary"
+	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 )
 
-// Mach-O is read in place: debug/macho materializes every symbol with a
-// copied name on open, which for a large binary is most of what
-// opening it would cost. Only the 64-bit layout exists for the
-// supported CPUs. Debug info still goes through debug/macho, on first
-// use.
+// Decode nlist_64 directly to avoid an intermediate debug/macho
+// symbol table. Keep owned names and load DWARF lazily.
 const (
 	machoMagic64   = 0xfeedfacf
 	machoCPUAmd64  = 0x01000007
 	machoCPUArm64  = 0x0100000c
 	machoSegment64 = 0x19
 	machoSymtab    = 0x2
+	machoUUID      = 0x1b
 	// Section flags marking code.
 	machoPureInstructions = 0x80000000
 	machoSomeInstructions = 0x00000400
@@ -39,7 +40,8 @@ func openMachO(data []byte) (*Binary, error) {
 		return nil, fmt.Errorf("truncated Mach-O header")
 	}
 	bin := &Binary{byteOrder: binary.LittleEndian}
-	switch order.Uint32(data[4:]) {
+	bin.machCPU = order.Uint32(data[4:])
+	switch bin.machCPU {
 	case machoCPUAmd64:
 		bin.Arch = "amd64"
 	case machoCPUArm64:
@@ -54,11 +56,13 @@ func openMachO(data []byte) (*Binary, error) {
 	}
 
 	name16 := func(b []byte) string {
-		return string(b[:16][:bytes.IndexByte(append(b[:16:16], 0), 0)])
+		name, _, _ := bytes.Cut(b[:16], []byte{0})
+		return string(name)
 	}
 	var symoff, nsyms, stroff, strsize uint32
 	var pclntab []byte
 	var hasDWARF bool
+	var sections [][2]uint64
 	for range ncmds {
 		if len(cmds) < 8 {
 			return nil, fmt.Errorf("truncated Mach-O load command")
@@ -74,11 +78,8 @@ func openMachO(data []byte) (*Binary, error) {
 			if len(body) < 72 {
 				return nil, fmt.Errorf("truncated segment command")
 			}
-			segname := name16(body[8:])
-			vmaddr, vmsize := order.Uint64(body[24:]), order.Uint64(body[32:])
-			if segname != "__PAGEZERO" {
-				bin.addRange(vmaddr, vmsize)
-			}
+			prot := order.Uint32(body[60:])
+			loaded := prot != 0 && order.Uint64(body[32:]) != 0
 			nsects := order.Uint32(body[64:])
 			secs := body[72:]
 			for range nsects {
@@ -90,9 +91,19 @@ func openMachO(data []byte) (*Binary, error) {
 				sectname := name16(sec)
 				addr, size := order.Uint64(sec[32:]), order.Uint64(sec[40:])
 				off, flags := order.Uint32(sec[48:]), order.Uint32(sec[64:])
+				if loaded {
+					bin.addRange(addr, size)
+					sections = append(sections, [2]uint64{addr, size})
+				} else {
+					sections = append(sections, [2]uint64{})
+				}
 				switch {
-				case segname == "__TEXT" && flags&(machoPureInstructions|machoSomeInstructions) != 0:
-					bin.addText(addr, sectionSlice(data, uint64(off), size))
+				case loaded && prot&4 != 0 && flags&(machoPureInstructions|machoSomeInstructions) != 0:
+					code := sectionSlice(data, uint64(off), size)
+					if code == nil && size != 0 {
+						return nil, fmt.Errorf("truncated Mach-O code section %q", sectname)
+					}
+					bin.addText(addr, code)
 					if sectname == "__text" {
 						bin.textAddr = addr
 					}
@@ -102,6 +113,11 @@ func openMachO(data []byte) (*Binary, error) {
 					hasDWARF = hasDWARF || size > 0 && sectionSlice(data, uint64(off), size) != nil
 				}
 			}
+		case machoUUID:
+			if len(body) < 24 {
+				return nil, fmt.Errorf("truncated Mach-O UUID")
+			}
+			bin.machUUID = body[8:24]
 		case machoSymtab:
 			if len(body) < 24 {
 				return nil, fmt.Errorf("truncated symtab command")
@@ -123,8 +139,13 @@ func openMachO(data []byte) (*Binary, error) {
 	}
 	for i := range int(nsyms) {
 		e := syms[i*16:]
-		// Stab entries describe source info, not symbols.
-		if e[4]&machoStab != 0 {
+		// Only N_SECT entries have an address in a loaded section.
+		if e[4]&(machoStab|0x0e) != 0x0e || e[5] == 0 || int(e[5]) > len(sections) {
+			continue
+		}
+		sec := sections[e[5]-1]
+		value := order.Uint64(e[8:])
+		if value < sec[0] || value-sec[0] >= sec[1] {
 			continue
 		}
 		strx := order.Uint32(e)
@@ -132,7 +153,7 @@ func openMachO(data []byte) (*Binary, error) {
 			continue
 		}
 		name := strings.TrimPrefix(cstring(strs, strx), "_")
-		value := order.Uint64(e[8:])
+
 		kind := symData
 		if bin.textAt(value) != nil {
 			kind = symText
@@ -150,4 +171,59 @@ func openMachO(data []byte) (*Binary, error) {
 		}
 	}
 	return bin, nil
+}
+
+// Resolve the companion path now, since the first line lookup can
+// happen after a working-directory change.
+func (b *Binary) loadCompanionDWARF(path string) {
+	path, err := filepath.Abs(path)
+	if err != nil {
+		return
+	}
+	dsym := filepath.Join(path+".dSYM", "Contents", "Resources", "DWARF", filepath.Base(path))
+	if _, err := os.Stat(dsym); err != nil {
+		return
+	}
+	b.dwarf = func() (*dwarf.Data, error) {
+		f, err := os.Open(dsym)
+		if err != nil {
+			return nil, err
+		}
+		defer f.Close()
+		fat, err := macho.NewFatFile(f)
+		if errors.Is(err, macho.ErrNotFat) {
+			thin, err := macho.NewFile(f)
+			if err != nil {
+				return nil, err
+			}
+			if b.matchesMach(thin) {
+				return thin.DWARF()
+			}
+		} else if err != nil {
+			return nil, err
+		} else {
+			for _, a := range fat.Arches {
+				if b.matchesMach(a.File) {
+					return a.DWARF()
+				}
+			}
+		}
+		return nil, fmt.Errorf("no matching Mach-O image in %q", dsym)
+	}
+}
+
+func (b *Binary) matchesMach(f *macho.File) bool {
+	if uint32(f.Cpu) != b.machCPU {
+		return false
+	}
+	if b.machUUID == nil {
+		return true
+	}
+	for _, l := range f.Loads {
+		raw := l.Raw()
+		if len(raw) >= 24 && f.ByteOrder.Uint32(raw) == machoUUID {
+			return bytes.Equal(b.machUUID, raw[8:24])
+		}
+	}
+	return false
 }

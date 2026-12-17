@@ -208,3 +208,14 @@ func TestCompareObjdump(t *testing.T) {
 	}
 	t.Logf("%d instructions, %d mismatches", total, mismatches)
 }
+
+func BenchmarkDecode(b *testing.B) {
+	code := [][]byte{{0x0d, 0xf0}, {0x36, 0x41, 0}, {0x31, 0xfc, 0xff}, {0x30, 0x22, 0x10}, {0x26, 0xa9, 0x0a}, {0x8d, 0x09}}
+	for b.Loop() {
+		for _, ins := range code {
+			if _, err := Decode(ins, 0x40080000); err != nil {
+				b.Fatal(err)
+			}
+		}
+	}
+}

@@ -2,8 +2,10 @@ package avrasm
 
 import (
 	"bufio"
+	"bytes"
 	"debug/elf"
 	"encoding/binary"
+	"fmt"
 	"os"
 	"os/exec"
 	"regexp"
@@ -118,61 +120,98 @@ func TestCompareObjdump(t *testing.T) {
 	if path == "" {
 		t.Skip("AVRASM_ELF not set")
 	}
-	objdump := os.Getenv("OBJDUMP")
-	if objdump == "" {
-		objdump = "gobjdump"
-	}
-	out, err := exec.Command(objdump, "-d", path).Output()
-	if err != nil {
-		t.Skipf("objdump: %v", err)
-	}
-	ref := map[uint64]string{}
-	rx := regexp.MustCompile(`^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*(\S+)\s*([^;]*)(?:;\s*(0x[0-9a-f]+))?`)
-	sc := bufio.NewScanner(strings.NewReader(string(out)))
-	for sc.Scan() {
-		m := rx.FindStringSubmatch(sc.Text())
-		if m == nil {
-			continue
-		}
-		addr, _ := strconv.ParseUint(m[1], 16, 64)
-		text := m[3] + " " + strings.TrimSpace(m[4])
-		// Relative branches print ".+20 ; 0xe40": take the target.
-		if strings.Contains(m[4], ".+") || strings.Contains(m[4], ".-") {
-			text = m[3] + " " + m[5]
-		}
-		ref[addr] = strings.Join(strings.Fields(strings.ToLower(text)), " ")
-	}
-
 	f, err := elf.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer f.Close()
 	text := f.Section(".text")
-	data, _ := text.Data()
-	var total, mismatches int
-	for pc := text.Addr; pc < text.Addr+text.Size; {
-		inst, err := Decode(data[pc-text.Addr:], pc)
-		want, ok := ref[pc]
-		if err != nil {
-			if ok && !strings.HasPrefix(want, ".word") {
-				mismatches++
-				if mismatches < 40 {
-					t.Errorf("%#x: undecoded, objdump %q", pc, want)
-				}
-			}
-			pc += 2
+	if text == nil {
+		t.Fatal("missing .text section")
+	}
+	data, err := text.Data()
+	if err != nil {
+		t.Fatal(err)
+	}
+	compareObjdump(t, path, text.Addr, data)
+}
+
+func compareObjdump(t *testing.T, path string, base uint64, data []byte) {
+	t.Helper()
+	objdump := os.Getenv("OBJDUMP")
+	if objdump == "" {
+		objdump = "gobjdump"
+	}
+	out, err := exec.Command(objdump, "-d", "-z", "-j", ".text", "--", path).CombinedOutput()
+	if err != nil {
+		t.Fatalf("objdump: %v\n%s", err, out)
+	}
+	if err := compareOutput(base, data, out); err != nil {
+		t.Fatal(err)
+	}
+}
+
+var instructionLine = regexp.MustCompile(`^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*(\S+)\s*([^;]*)(?:;\s*(0x[0-9a-f]+))?`)
+
+func compareOutput(pc uint64, data, out []byte) error {
+	sc := bufio.NewScanner(bytes.NewReader(out))
+	compared := 0
+	for sc.Scan() {
+		m := instructionLine.FindStringSubmatch(strings.ToLower(sc.Text()))
+		if m == nil {
 			continue
 		}
-		total++
-		got := strings.Join(strings.Fields(strings.ToLower(inst.Text)), " ")
-		if ok && got != want {
-			mismatches++
-			if mismatches < 40 {
-				t.Errorf("%#x: got %q, objdump %q", pc, got, want)
-			}
+		addr, err := strconv.ParseUint(m[1], 16, 64)
+		if err != nil {
+			return err
 		}
-		pc += uint64(inst.Len)
+		if addr != pc {
+			return fmt.Errorf("expected instruction at %#x, got %#x", pc, addr)
+		}
+		size := len(strings.Fields(m[2]))
+		inst, err := Decode(data, pc)
+		if m[3] == ".word" {
+			if err != errUnknown || size != 2 {
+				return fmt.Errorf("%#x: got %q (%v), objdump .word", pc, inst.Text, err)
+			}
+		} else {
+			ops := strings.TrimSpace(m[4])
+			// Relative branches print ".+20 ; 0xe40". Compare the resolved target when available.
+			if inst.HasTarget && (strings.HasPrefix(ops, ".+") || strings.HasPrefix(ops, ".-")) {
+				ops = m[5]
+			}
+			if ops == "0" && (m[3] == "call" || m[3] == "jmp") {
+				ops = "0x0"
+			}
+			want := strings.Join(strings.Fields(m[3]+" "+ops), " ")
+			if err != nil || inst.Len != size || strings.ToLower(inst.Text) != want {
+				return fmt.Errorf("%#x: got %q (%d bytes, %v), objdump %q (%d bytes)", pc, inst.Text, inst.Len, err, want, size)
+			}
+			compared++
+		}
+		pc += uint64(size)
+		data = data[size:]
 	}
-	t.Logf("%d instructions, %d mismatches", total, mismatches)
+	if err := sc.Err(); err != nil {
+		return err
+	}
+	if compared == 0 || len(data) != 0 {
+		return fmt.Errorf("incomplete objdump output: %d instructions compared, %d bytes left", compared, len(data))
+	}
+	return nil
+}
+
+func TestCompareOutput(t *testing.T) {
+	call := []byte{0x0e, 0x94, 0, 0}
+	if err := compareOutput(0, call, []byte("0: 0e 94 00 00  call 0")); err != nil {
+		t.Fatal(err)
+	}
+	for _, output := range []string{
+		"", "0: 0e 94 00 00  jmp 0", "0: 0e 94  .word 0x940e\n2: 00 00  nop", "2: 0e 94 00 00  call 0",
+		"10000000000000000: 0e 94 00 00  call 0", "0: 0e 94 00 00  call 0\n" + strings.Repeat("x", 1<<16),
+	} {
+		if err := compareOutput(0, call, []byte(output)); err == nil {
+			t.Errorf("accepted %.80q", output)
+		}
+	}
 }

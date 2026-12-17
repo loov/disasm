@@ -2,6 +2,8 @@ package objfile
 
 import (
 	"debug/dwarf"
+	"encoding/binary"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -311,5 +313,57 @@ func TestWasmPartialDWARF(t *testing.T) {
 	m := wasmModule{bodies: []codeRange{{start: 9}}}
 	if m.describesBodies(data) {
 		t.Error("accepted a partial DWARF traversal")
+	}
+}
+
+func TestWasmSplitPclntab(t *testing.T) {
+	header := []byte{0xf1, 0xff, 0xff, 0xff, 0, 0, 1, 8}
+	for i := 1; i < len(header); i++ {
+		mem := wasmImage([]wasmSeg{{init: header[:i]}, {off: int64(i), init: header[i:]}})
+		if !slices.Equal(mem, header) {
+			t.Errorf("header split at %d: recovered %x", i, mem)
+		}
+	}
+}
+
+func TestWasmPclntabCandidates(t *testing.T) {
+	data, err := os.ReadFile(buildFixture(t, "wasip1", "wasm", ""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := wasmCursor{data: data, pos: 8}
+	for c.pos < len(data) {
+		start := c.pos
+		id := c.byte()
+		section := c.bytes(c.uint())
+		if id != wasmSecData {
+			continue
+		}
+		image := wasmImage(parseWasmData(&wasmCursor{data: section}))
+		// Put a plausible but invalid Go header in front of the real one.
+		copy(image, []byte{0xf1, 0xff, 0xff, 0xff, 0, 0, 1, 8})
+		payload := appendUleb([]byte{1, 0, 0x41, 0, 0x0b}, uint64(len(image)))
+		mod := append(slices.Clone(data[:start]), wasmSection(id, append(payload, image...))...)
+		bin, err := Parse(mod)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if bin.Func("main.main") == nil {
+			t.Error("early header masked real wasm pclntab")
+		}
+		return
+	}
+	t.Fatal("missing data section")
+}
+
+func TestWasmLegacyPclntab(t *testing.T) {
+	// 1.16 uses a different header and pointer-sized _func entries.
+	legacy := make([]byte, 128)
+	copy(legacy, []byte{0xfa, 0xff, 0xff, 0xff, 0, 0, 1, 4})
+	for i, v := range map[int]uint32{8: 1, 32: 40, 36: 40, 40: wasmPCBase, 44: 12, 48: wasmPCBase + 1, 52: wasmPCBase} {
+		binary.LittleEndian.PutUint32(legacy[i:], v)
+	}
+	if findWasmLineTable(legacy, 1) != nil {
+		t.Error("interpreted legacy table as Go 1.18+")
 	}
 }

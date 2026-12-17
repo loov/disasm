@@ -1,6 +1,7 @@
 package objfile
 
 import (
+	"bytes"
 	"debug/dwarf"
 	"fmt"
 	"strings"
@@ -210,7 +211,7 @@ func (b *Binary) loadWasmModule(data []byte, base uint64, index int, qualify boo
 		m.names[m.imports+i] = Demangle(nameSec[uint64(m.imports+i)])
 	}
 	if image := wasmImage(segs); image != nil {
-		if t := findWasmLineTable(image); t != nil && t.nfunc == len(m.bodies) {
+		if t := findWasmLineTable(image, len(m.bodies)); t != nil {
 			// On wasm a function's pclntab entry is its position in
 			// code-section order, so the i-th entry names the i-th
 			// defined function; a count mismatch means the layout
@@ -754,7 +755,7 @@ func wasmImage(segs []wasmSeg) []byte {
 			end = e
 		}
 		total += n
-		hasPclntab = hasPclntab || findPclntab(s.init) != nil
+		hasPclntab = hasPclntab || mayStartPclntab(s.init)
 	}
 	if !hasPclntab || end <= 0 || end > 4*total+1<<20 {
 		return nil
@@ -764,6 +765,22 @@ func wasmImage(segs []wasmSeg) []byte {
 		copy(mem[s.off:], s.init)
 	}
 	return mem
+}
+
+// A data segment can end in the middle of the magic. Count even a
+// partial prefix here; validation happens on the reconstructed image.
+func mayStartPclntab(data []byte) bool {
+	for _, magic := range [][]byte{{0xf0, 0xff, 0xff, 0xff}, {0xf1, 0xff, 0xff, 0xff}} {
+		if bytes.Contains(data, magic) {
+			return true
+		}
+		for n := 1; n < len(magic); n++ {
+			if bytes.HasSuffix(data, magic[:n]) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // isComponent reports whether data starts with a component header: the

@@ -452,80 +452,46 @@ func (b *Binary) loadPclntab(pclntab []byte) {
 // Scaling the stored entries, and only those, puts them back in PC
 // space, leaving the deltas to count blocks. nil when there is no
 // usable table.
-func findWasmLineTable(image []byte) *pclntab {
-	tab := findPclntab(image)
-	if tab == nil {
+func findWasmLineTable(image []byte, bodies int) *pclntab {
+	if bodies == 0 || bodies >= 1<<16-wasmPCBase {
 		return nil
 	}
-	if !scaleWasmEntries(tab) {
-		return nil
+	for tab := range pclntabCandidates(image) {
+		t, err := parsePclntab(tab, 0)
+		if err == nil && t.nfunc == bodies && scaleWasmEntries(t) {
+			return t
+		}
 	}
-	t, _ := parsePclntab(tab, 0)
-	return t
+	return nil
 }
 
-// scaleWasmEntries shifts every function entry in a pclntab left by 16,
-// in the function table and in each _func. It reports whether the layout
-// was understood and every entry fitted.
-func scaleWasmEntries(tab []byte) bool {
-	if len(tab) < 8 {
+// scaleWasmEntries shifts the Go 1.18+ uint32 entries into PC space.
+// Verify the entire layout before writing into the image. An invalid
+// candidate can overlap the real table later in memory.
+func scaleWasmEntries(t *pclntab) bool {
+	if t.ver < 118 || t.order != binary.LittleEndian {
 		return false
 	}
-	ptrSize := int(tab[7])
-	if ptrSize != 4 && ptrSize != 8 {
+	for i := range t.nfunc {
+		// _func follows the index. The line reader needs its entry
+		// and eight more uint32 fields through cuOffset.
+		off := t.field(t.functab[8*i+4:])
+		if off < uint64(len(t.functab)) || off+9*4 > uint64(len(t.funcdata)) {
+			return false
+		}
+		if t.entry(i) != wasmPCBase+uint64(i) || t.field(t.fn(i)) != t.entry(i) {
+			return false
+		}
+	}
+	if t.entry(t.nfunc) != wasmPCBase+uint64(t.nfunc) {
 		return false
 	}
-	// Header: magic, pad, quantum, ptrSize, then ptr-sized nfunc, nfiles,
-	// textStart and the offsets of the name, cu, file, pc and func tables.
-	field := func(i int) (uint64, bool) {
-		off := 8 + i*ptrSize
-		if off+ptrSize > len(tab) {
-			return 0, false
-		}
-		if ptrSize == 8 {
-			return binary.LittleEndian.Uint64(tab[off:]), true
-		}
-		return uint64(binary.LittleEndian.Uint32(tab[off:])), true
+	for i := range t.nfunc {
+		pc := uint32(wasmPCBase+i) << 16
+		t.order.PutUint32(t.functab[8*i:], pc)
+		t.order.PutUint32(t.fn(i), pc)
 	}
-	nfunc, ok1 := field(0)
-	funcTab, ok2 := field(7)
-	if !ok1 || !ok2 || nfunc > uint64(len(tab)) {
-		return false
-	}
-	// The function table is nfunc (entryOff, funcOff) uint32 pairs plus a
-	// final entryOff marking the end of the text.
-	tabLen := uint64(len(tab))
-	shift := func(off uint64) bool {
-		if off > tabLen-4 {
-			return false
-		}
-		v := binary.LittleEndian.Uint32(tab[off:])
-		if v >= 1<<16 { // already in PC space, or too many functions
-			return false
-		}
-		binary.LittleEndian.PutUint32(tab[off:], v<<16)
-		return true
-	}
-	for i := uint64(0); i <= nfunc; i++ {
-		if funcTab > tabLen || i > (tabLen-funcTab)/8 {
-			return false
-		}
-		off := funcTab + i*8
-		if !shift(off) {
-			return false
-		}
-		if i == nfunc {
-			break
-		}
-		if off > tabLen-8 {
-			return false
-		}
-		funcOff := uint64(binary.LittleEndian.Uint32(tab[off+4:]))
-		// _func starts with its own entryOff.
-		if funcOff > tabLen-funcTab || !shift(funcTab+funcOff) {
-			return false
-		}
-	}
+	t.order.PutUint32(t.functab[8*t.nfunc:], uint32(wasmPCBase+t.nfunc)<<16)
 	return true
 }
 

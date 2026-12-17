@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"go/version"
 	"strconv"
 	"strings"
 )
@@ -36,15 +37,14 @@ const (
 	goobjSymSize = 21 // encoded symbol definition size
 
 	// Symbol types (cmd/internal/objabi.SymKind) and flags.
-	goobjSTEXT          = 1
-	goobjSTEXTFIPS      = 2
-	goobjFlagABIWrapper = 1 << 6 // Sym.Flag2: compiler-generated ABI bridge
+	goobjSTEXT     = 1
+	goobjSTEXTFIPS = 2
 )
 
-// supportedArch lists the GOARCH values Disassemble decodes.
-var supportedArch = map[string]bool{
+// archiveArch lists the GOARCH values Disassemble decodes.
+var archiveArch = map[string]bool{
 	"amd64": true, "386": true, "arm64": true, "arm": true, "s390x": true,
-	"ppc64": true, "ppc64le": true, "riscv64": true, "loong64": true, "wasm": true,
+	"ppc64": true, "ppc64le": true, "riscv64": true, "loong64": true,
 }
 
 // openGoArchive loads a Go compile archive. See the file comment above
@@ -88,7 +88,6 @@ func openGoArchive(data []byte) (*Binary, error) {
 	if bin.Arch == "ppc64" {
 		bin.byteOrder = binary.BigEndian
 	}
-	bin.finish()
 	return bin, nil
 }
 
@@ -104,12 +103,26 @@ func (b *Binary) loadGoObj(entry []byte, base uint64) (string, error) {
 		return "", fmt.Errorf("truncated object header")
 	}
 	fields := strings.Fields(string(entry[:end]))
-	if len(fields) < 4 {
+	if len(fields) < 5 {
 		return "", fmt.Errorf("malformed object header %q", entry[:end])
 	}
 	arch := fields[3]
-	if !supportedArch[arch] {
+	if !archiveArch[arch] {
 		return "", fmt.Errorf("unsupported architecture %q", arch)
+	}
+
+	// go120ld kept its magic through changes to SymKind and Flag2.
+	v := fields[4]
+	if v == "devel" && len(fields) > 5 {
+		v, _, _ = strings.Cut(fields[5], "-")
+	}
+	if !version.IsValid(v) {
+		return "", fmt.Errorf("unknown object toolchain %q", v)
+	}
+	hasFIPS := version.Compare(v, "go1.24") >= 0
+	wrapper := byte(1 << 5)
+	if version.Compare(v, "go1.27") >= 0 {
+		wrapper = 1 << 6
 	}
 
 	obj := entry[end+3:]
@@ -133,7 +146,7 @@ func (b *Binary) loadGoObj(entry []byte, base uint64) (string, error) {
 	var blk [goobjNumBlk]uint32
 	for i := range blk {
 		blk[i] = binary.LittleEndian.Uint32(obj[8+8+4+4*i:])
-		if uint64(blk[i]) > uint64(len(obj)) || i > 0 && blk[i] < blk[i-1] {
+		if blk[i] < goobjHdrSize || uint64(blk[i]) > uint64(len(obj)) || i > 0 && blk[i] < blk[i-1] {
 			return "", fmt.Errorf("corrupt object block offsets")
 		}
 	}
@@ -141,29 +154,37 @@ func (b *Binary) loadGoObj(entry []byte, base uint64) (string, error) {
 	// The four symbol definition blocks are contiguous, so the i-th of
 	// the ndef symbols lives at blk[Symdef]+i*SymSize. DataIdx holds
 	// ndef+1 offsets into the Data block, one per symbol plus the end.
+	for i := goobjBlkSymdef; i < goobjBlkNonpkgref; i++ {
+		if (blk[i+1]-blk[i])%goobjSymSize != 0 {
+			return "", fmt.Errorf("misaligned object definitions")
+		}
+	}
 	ndef := uint64(blk[goobjBlkNonpkgref]-blk[goobjBlkSymdef]) / goobjSymSize
 	dataIdx := obj[blk[goobjBlkDataIdx]:blk[goobjBlkDataIdx+1]]
 	dataBlk := obj[blk[goobjBlkData]:blk[goobjBlkData+1]]
-	if uint64(len(dataIdx)) < (ndef+1)*4 {
+	if uint64(len(dataIdx)) != (ndef+1)*4 {
 		return "", fmt.Errorf("corrupt object data index")
 	}
 	for i := range ndef {
 		sym := obj[uint64(blk[goobjBlkSymdef])+i*goobjSymSize:]
-		if typ := sym[10]; typ != goobjSTEXT && typ != goobjSTEXTFIPS {
+		if typ := sym[10]; typ != goobjSTEXT && (!hasFIPS || typ != goobjSTEXTFIPS) {
 			continue
 		}
-		if sym[12]&goobjFlagABIWrapper != 0 {
+		if sym[12]&wrapper != 0 {
 			continue // synthetic bridge; the real body has the same name
 		}
 		nameLen := binary.LittleEndian.Uint32(sym)
 		nameOff := binary.LittleEndian.Uint32(sym[4:])
-		name := string(sectionSlice(obj, uint64(nameOff), uint64(nameLen)))
-		if name == "" {
+		if nameLen == 0 {
 			continue
 		}
+		if nameOff < goobjHdrSize || nameOff > blk[0] || nameLen > blk[0]-nameOff {
+			return "", fmt.Errorf("corrupt object symbol name")
+		}
+		name := string(obj[nameOff : nameOff+nameLen])
 		lo := binary.LittleEndian.Uint32(dataIdx[i*4:])
 		hi := binary.LittleEndian.Uint32(dataIdx[i*4+4:])
-		if hi < lo {
+		if hi < lo || uint64(hi) > uint64(len(dataBlk)) {
 			return "", fmt.Errorf("corrupt object data index")
 		}
 		code := sectionSlice(dataBlk, uint64(lo), uint64(hi-lo))

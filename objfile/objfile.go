@@ -539,7 +539,7 @@ func (b *Binary) finish() {
 	}
 	// Reject incomplete bodies before choosing the largest alias.
 	b.syms = slices.DeleteFunc(b.syms, func(s sym) bool {
-		if s.kind != symText {
+		if b.NoLayout || s.kind != symText {
 			return false
 		}
 		sec := b.textAt(s.addr)

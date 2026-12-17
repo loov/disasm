@@ -162,3 +162,56 @@ func armPool(code []byte) map[int]bool {
 	}
 	return pool
 }
+
+// RegionKind classifies the bytes of a 32-bit ARM function.
+type RegionKind byte
+
+const (
+	RegionARM   RegionKind = 'a'
+	RegionThumb RegionKind = 't'
+	RegionData  RegionKind = 'd' // mapping-symbol data or an inferred literal pool
+)
+
+// Region covers bytes [Off, Off+Len) of a function's Code.
+type Region struct {
+	Off, Len int
+	Kind     RegionKind
+}
+
+// Regions splits fn into ARM, Thumb and data regions, as Disassemble
+// decodes them: from mapping symbols when its section has them,
+// otherwise from function symbols' Thumb bit, with literal pools
+// inferred from the pc-relative loads of ARM code. Adjacent regions of
+// one kind are merged. It returns nil for other architectures.
+func (b *Binary) Regions(fn *Func) []Region {
+	if b.Arch != "arm" {
+		return nil
+	}
+	code := fn.Code()
+	var regions []Region
+	add := func(off, n int, kind RegionKind) {
+		if k := len(regions) - 1; k >= 0 && regions[k].Kind == kind && regions[k].Off+regions[k].Len == off {
+			regions[k].Len += n
+			return
+		}
+		regions = append(regions, Region{Off: off, Len: n, Kind: kind})
+	}
+	section, mapped := b.arm32.section(b.textAt(fn.Addr))
+	for off := 0; off < len(code); {
+		kind, n := section.at(fn.Addr+uint64(off), len(code)-off)
+		if kind == 'a' && !mapped {
+			pool := armPool(code[off : off+n])
+			for i := 0; i < n; i += 4 {
+				kind := RegionARM
+				if pool[i] {
+					kind = RegionData
+				}
+				add(off+i, min(4, n-i), kind)
+			}
+		} else {
+			add(off, n, RegionKind(kind))
+		}
+		off += n
+	}
+	return regions
+}

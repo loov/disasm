@@ -94,10 +94,10 @@ func set(b *bytes.Buffer, name, doc string, kinds []string) {
 
 // module returns the source directory and version of a dependency.
 func module(path string) (dir, version string) {
-	out, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}} {{.Version}}", path).Output()
+	out, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}\n{{.Version}}", path).Output()
 	if err != nil {
 		log.Fatalf("locating %s: %v", path, err)
 	}
-	dir, version, _ = strings.Cut(strings.TrimSpace(string(out)), " ")
-	return dir, version
+	dir, version, _ = strings.Cut(string(out), "\n")
+	return dir, strings.TrimSpace(version)
 }

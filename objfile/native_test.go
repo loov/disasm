@@ -146,3 +146,35 @@ func TestReferenceToZero(t *testing.T) {
 		t.Errorf("reference to zero lost: %+v", got)
 	}
 }
+
+func TestNativeCalls(t *testing.T) {
+	for arch, codes := range map[string][]string{
+		"arm":     {"0000001b", "30ff2f01"}, // BL.NE BLX.EQ
+		"386":     {"9a000000000000"},       // far CALL
+		"ppc64":   {"48000003", "42800001", "42800003", "4e800021", "4e800421", "4e800461"},
+		"s390x":   {"a7e50000", "4de01000", "45e01000", "05e1", "0de1", "c0e500000000"},
+		"riscv64": {"e7820000", "ef020000"}, // JALR and JAL with alternate link
+		"loong64": {"2200004c"},             // JIRL R2,R1,0
+	} {
+		for _, code := range codes {
+			got := decodeNative(t, nativeBinary(t, arch, 0x1000, code))[0]
+			if !got.Call {
+				t.Errorf("%s %s missed call: %+v", arch, code, got)
+			}
+		}
+	}
+	for arch, codes := range map[string][]string{
+		"arm":     {"0000001a", "10ff2f01"},
+		"ppc64":   {"4e800020"},
+		"s390x":   {"05e0", "0de0"}, // save current PC without branching
+		"riscv64": {"67800000", "6f000000"},
+		"loong64": {"2000004c"},
+	} {
+		for _, code := range codes {
+			got := decodeNative(t, nativeBinary(t, arch, 0x1000, code))[0]
+			if got.Call || got.Op == "" {
+				t.Errorf("%s %s want noncall: %+v", arch, code, got)
+			}
+		}
+	}
+}

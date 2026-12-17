@@ -29,8 +29,9 @@ var decodeMu sync.Mutex
 type Inst struct {
 	Addr uint64
 	Len  int
-	// Op is the canonical decoder mnemonic, e.g. "LD1" where the Go
-	// syntax spells it "VLD1"; empty for undecodable bytes.
+	// Op is the decoder mnemonic (e.g. "LD1" for Go "VLD1"). PPC64
+	// and s390x use the Go mnemonic for compatibility. Empty for data
+	// and undecodable bytes.
 	Op string
 	// Text is the Go assembler syntax and GNU the native syntax, with
 	// the symbol at a resolved address appended objdump style ("<f>").
@@ -112,13 +113,9 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 		}
 		emit(n, op, "", text, call)
 	}
-	emitGo := func(n int, op, text, gnu string) {
-		textOp, _, _ := strings.Cut(text, " ")
-		emit(n, op, text, gnu, isCall[textOp])
-	}
 	undecodable := func(n int) {
 		n = min(n, len(code))
-		emitGo(n, "", fmt.Sprintf("BYTE %#x", code[:n]), fmt.Sprintf(".byte %#x", code[:n]))
+		emit(n, "", fmt.Sprintf("BYTE %#x", code[:n]), fmt.Sprintf(".byte %#x", code[:n]), false)
 	}
 	reader := textReader{code, addr}
 	// data emits w little-endian bytes as a data word: literal pools and
@@ -135,7 +132,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 		if w == 4 {
 			text = fmt.Sprintf("WORD $%#08x", v) // what go tool objdump prints
 		}
-		emitGo(w, "", text, gnu)
+		emit(w, "", text, gnu, false)
 	}
 
 	switch b.Arch {
@@ -158,7 +155,8 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 					}
 				}
 			}
-			emitGo(inst.Len, inst.Op.String(), x86asm.GoSyntax(inst, addr, resolve), x86asm.GNUSyntax(inst, addr, nil))
+			call := inst.Op == x86asm.CALL || inst.Op == x86asm.LCALL
+			emit(inst.Len, inst.Op.String(), x86asm.GoSyntax(inst, addr, resolve), x86asm.GNUSyntax(inst, addr, nil), call)
 		}
 	case "arm64":
 		for len(code) > 0 {
@@ -171,7 +169,8 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 			if inst.Op == arm64asm.ADRP {
 				pc &^= 0xfff
 			}
-			emitGo(4, inst.Op.String(), arm64asm.GoSyntax(inst, pc, resolve, reader), arm64asm.GNUSyntax(inst))
+			call := inst.Op == arm64asm.BL || inst.Op == arm64asm.BLR
+			emit(4, inst.Op.String(), arm64asm.GoSyntax(inst, pc, resolve, reader), arm64asm.GNUSyntax(inst), call)
 		}
 	case "arm":
 		// A section without mapping symbols uses the Thumb bit on
@@ -223,7 +222,8 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 						resolve(uint64(uint32(addr) + 8 + uint32(mem.Offset)))
 						symbol = lookup
 					}
-					emitGo(inst.Len, inst.Op.String(), armasm.GoSyntax(inst, addr, symbol, reader), armasm.GNUSyntax(inst))
+					call := inst.Op&^15 == armasm.BL_EQ || inst.Op&^15 == armasm.BLX_EQ
+					emit(inst.Len, inst.Op.String(), armasm.GoSyntax(inst, addr, symbol, reader), armasm.GNUSyntax(inst), call)
 				}
 			}
 		}
@@ -264,7 +264,8 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 					}
 				}
 			}
-			emitGo(4, inst.Op.String(), loong64asm.GoSyntax(inst, addr, resolve), loong64asm.GNUSyntax(inst))
+			call := inst.Op == loong64asm.BL || inst.Op == loong64asm.JIRL && inst.Args[0] != loong64asm.R0
+			emit(4, inst.Op.String(), loong64asm.GoSyntax(inst, addr, resolve), loong64asm.GNUSyntax(inst), call)
 		}
 	case "ppc64", "ppc64le":
 		for len(code) > 0 {
@@ -273,8 +274,6 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				undecodable(4)
 				continue
 			}
-			// Op is the Go spelling like every other arch; ppc64asm's own
-			// Op.String is the lowercase Power mnemonic.
 			for _, arg := range inst.Args {
 				if label, ok := arg.(ppc64asm.Label); ok {
 					resolve(uint64(int64(int32(label))))
@@ -282,7 +281,12 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 			}
 			text := ppc64asm.GoSyntax(inst, addr, resolve)
 			op, _, _ := strings.Cut(text, " ")
-			emitGo(inst.Len, op, text, ppc64asm.GNUSyntax(inst, addr))
+			var call bool
+			switch inst.Op {
+			case ppc64asm.BL, ppc64asm.BLA, ppc64asm.BCL, ppc64asm.BCLA, ppc64asm.BCLRL, ppc64asm.BCCTRL, ppc64asm.BCTARL:
+				call = true
+			}
+			emit(inst.Len, op, text, ppc64asm.GNUSyntax(inst, addr), call)
 		}
 	case "riscv64", "riscv32":
 		for len(code) > 0 {
@@ -296,7 +300,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 					imm = imm << 20 >> 20
 					inst := riscv64asm.Inst{Op: riscv64asm.JAL, Enc: enc, Len: 2}
 					inst.Args[0], inst.Args[1] = riscv64asm.X1, riscv64asm.Simm{Imm: imm, Decimal: true, Width: 21}
-					emitGo(2, inst.Op.String(), riscv64asm.GoSyntax(inst, addr, resolve, reader), riscv64asm.GNUSyntax(inst))
+					emit(2, inst.Op.String(), riscv64asm.GoSyntax(inst, addr, resolve, reader), riscv64asm.GNUSyntax(inst), true)
 					continue
 				}
 			}
@@ -305,7 +309,8 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				undecodable(2)
 				continue
 			}
-			emitGo(inst.Len, inst.Op.String(), riscv64asm.GoSyntax(inst, addr, resolve, reader), riscv64asm.GNUSyntax(inst))
+			call := (inst.Op == riscv64asm.JAL || inst.Op == riscv64asm.JALR) && inst.Args[0] != riscv64asm.X0
+			emit(inst.Len, inst.Op.String(), riscv64asm.GoSyntax(inst, addr, resolve, reader), riscv64asm.GNUSyntax(inst), call)
 		}
 	case "s390x":
 		for len(code) > 0 {
@@ -317,7 +322,14 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 			// s390xasm's Op.String is lowercase, like ppc64asm's.
 			text := s390xasm.GoSyntax(inst, addr, resolve)
 			op, _, _ := strings.Cut(text, " ")
-			emitGo(inst.Len, op, text, s390xasm.GNUSyntax(inst, addr))
+			var call bool
+			switch inst.Op {
+			case s390xasm.BAS, s390xasm.BAL, s390xasm.BRAS, s390xasm.BRASL:
+				call = true
+			case s390xasm.BALR, s390xasm.BASR:
+				call = inst.Args[1] != s390xasm.R0
+			}
+			emit(inst.Len, op, text, s390xasm.GNUSyntax(inst, addr), call)
 		}
 	default:
 		return nil, fmt.Errorf("unsupported architecture %q", b.Arch)
@@ -368,8 +380,3 @@ func (b *Binary) literalPools() map[uint64]bool {
 	})
 	return b.xtensaLiterals
 }
-
-// isCall holds the Go-syntax mnemonics that link: CALL on most arches,
-// the ARM and s390x spellings, and riscv64's JAL when it keeps a return
-// address (rendered JAL rather than JMP).
-var isCall = map[string]bool{"CALL": true, "BL": true, "BLX": true, "BLR": true, "BASR": true, "JAL": true}

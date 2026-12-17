@@ -242,6 +242,7 @@ func TestMetadata(t *testing.T) {
 		{[]byte{0xaf, 0xf2, 0, 0}, 2, "ADR", 4, true, false, false},
 		{[]byte{0x9f, 0xed, 1, 0x5e}, 2, "LDC", 8, true, false, false},
 		{[]byte{0x70, 0x47}, 0, "BX", 0, false, false, false},
+		{[]byte{0x8d, 0xe9, 0x13, 0xc0}, 0, "SRS", 0, false, false, false},
 	} {
 		var d Decoder
 		got, err := d.Decode(tc.code, tc.pc)

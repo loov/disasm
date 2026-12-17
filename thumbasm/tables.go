@@ -2,9 +2,14 @@ package thumbasm
 
 import "strings"
 
-// Regenerating needs ARM's AArch32 ISA XML under data/arm32 (run
-// data/download.sh first); the directory name tracks the pinned release.
-//go:generate go run ./gen -xml ../../data/arm32/ISA_AArch32_xml_A_profile-2025-12 -classes general,fpsimd -out tables_gen.go
+// From the repository root, unpack Arm's 2025-12 AArch32 ISA XML
+// archive from the Exploration Tools download into data/arm32:
+//
+//  mkdir -p data/arm32
+//  tar -xf ISA_AArch32_xml_A_profile-2025-12.tar.gz -C data/arm32
+//  go generate ./thumbasm
+//
+//go:generate go run ./gen -xml ../data/arm32/ISA_AArch32_xml_A_profile-2025-12 -classes general,fpsimd -out tables_gen.go
 
 // encoding is one T32 instruction encoding from ARM's ISA XML, as emitted
 // by ./gen. The table is data; decode.go interprets it.
@@ -35,8 +40,8 @@ type encoding struct {
 	tables map[string]valueTable
 	// alias is the alias condition for alias encodings, evaluated after
 	// decode; "" for base encodings, "Unconditionally" for plain aliases.
-	alias   string
-	isAlias bool
+	alias string
+
 	// simd marks Advanced SIMD (NEON) encodings, absent from T32-only
 	// cores; decoded on a best-effort basis.
 	simd bool

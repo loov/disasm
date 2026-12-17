@@ -1,6 +1,6 @@
 // Command gen builds the T32 (Thumb) encoding table for package thumbasm
 // from ARM's AArch32 ISA XML (the "Exploration tools" release of
-// developer.arm.com; see data/download.sh).
+// developer.arm.com, see thumbasm/tables.go for preparation).
 //
 // For every T32 encoding it emits the fixed bits, the named bit fields,
 // the encoding's selection condition, its assembler templates, the
@@ -9,7 +9,7 @@
 // at decode time with a tiny ASL interpreter and formats the template
 // symbols itself.
 //
-//	go run ./internal/thumbasm/gen -xml data/arm32/ISA_AArch32_xml_A_profile-2025-12 -classes general,fpsimd -out internal/thumbasm/tables_gen.go
+//	go run ./thumbasm/gen -xml data/arm32/ISA_AArch32_xml_A_profile-2025-12 -classes general,fpsimd -out thumbasm/tables_gen.go
 package main
 
 import (
@@ -20,9 +20,12 @@ import (
 	"go/format"
 	"html"
 	"log"
+	"maps"
+	"math/bits"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -59,12 +62,12 @@ type iclass struct {
 }
 
 type box struct {
-	Hibit      int    `xml:"hibit,attr"`
-	Width      int    `xml:"width,attr"`
+	Hibit      *int   `xml:"hibit,attr"`
+	Width      *int   `xml:"width,attr"`
 	Name       string `xml:"name,attr"`
 	Constraint string `xml:"constraint,attr"`
 	C          []struct {
-		Colspan int    `xml:"colspan,attr"`
+		Colspan *int   `xml:"colspan,attr"`
 		Text    string `xml:",chardata"`
 	} `xml:"c"`
 }
@@ -88,10 +91,7 @@ type explanation struct {
 	} `xml:"account"`
 	Definition *struct {
 		Encodedin string `xml:"encodedin,attr"`
-		Head      []struct {
-			Class string `xml:"class,attr"`
-		} `xml:"table>tgroup>thead>row>entry"`
-		Rows []struct {
+		Rows      []struct {
 			Entries []struct {
 				Class string `xml:"class,attr"`
 				Text  string `xml:",chardata"`
@@ -167,7 +167,6 @@ type encoding struct {
 	// SIMD marks Advanced SIMD (NEON) encodings, which T32-only cores
 	// lack; derived from the pseudocode section name.
 	SIMD bool
-	file string
 }
 
 func main() {
@@ -178,28 +177,41 @@ func main() {
 	if *xmlDir == "" {
 		log.Fatal("-xml is required")
 	}
-	want := map[string]bool{}
-	for c := range strings.SplitSeq(*classes, ",") {
-		want[c] = true
-	}
-
-	files, err := filepath.Glob(filepath.Join(*xmlDir, "*.xml"))
-	if err != nil {
+	if err := generate(*xmlDir, *classes, *out); err != nil {
 		log.Fatal(err)
+	}
+}
+
+func generate(xmlDir, classes, out string) error {
+	want := map[string]bool{}
+	for c := range strings.SplitSeq(classes, ",") {
+		c = strings.TrimSpace(c)
+		if c == "" {
+			return fmt.Errorf("empty instruction class")
+		}
+		want[c] = false
+	}
+	files, err := os.ReadDir(xmlDir)
+	if err != nil {
+		return err
 	}
 	sections := map[string]section{}
 	var order []string
-	for _, f := range files {
+	for _, entry := range files {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".xml" {
+			continue
+		}
+		f := filepath.Join(xmlDir, entry.Name())
 		data, err := os.ReadFile(f)
 		if err != nil {
-			log.Fatal(err)
+			return err
 		}
 		if !bytes.Contains(data, []byte("<instructionsection")) {
 			continue
 		}
 		var sec section
 		if err := xml.Unmarshal(data, &sec); err != nil {
-			log.Fatalf("%s: %v", f, err)
+			return fmt.Errorf("%s: %w", f, err)
 		}
 		sections[filepath.Base(f)] = sec
 		order = append(order, filepath.Base(f))
@@ -207,24 +219,37 @@ func main() {
 	var encs []encoding
 	for _, name := range order {
 		sec := sections[name]
-		if !want[docvarValue(sec.Docvars, "instr-class")] {
+		class := docvarValue(sec.Docvars, "instr-class")
+		if _, ok := want[class]; !ok {
 			continue
 		}
 		// Alias pages carry no decode pseudocode of their own; borrow
 		// the base page's for the iclass of the same name (T2 ↔ T2).
 		baseDecode := map[string]string{}
 		if sec.AliasTo != nil {
-			if base, ok := sections[sec.AliasTo.RefIform]; ok {
-				for _, ic := range base.IClasses {
+			base, ok := sections[sec.AliasTo.RefIform]
+			if !ok {
+				return fmt.Errorf("%s: missing alias base %q", name, sec.AliasTo.RefIform)
+			}
+			for _, ic := range base.IClasses {
+				if ic.ISA == "T32" {
 					baseDecode[ic.Name] = decodeText(ic)
 				}
 			}
 		}
-		es, err := convert(name, sec, baseDecode)
+		es, err := convert(sec, baseDecode)
 		if err != nil {
-			log.Fatalf("%s: %v", name, err)
+			return fmt.Errorf("%s: %w", name, err)
+		}
+		if len(es) > 0 {
+			want[class] = true
 		}
 		encs = append(encs, es...)
+	}
+	for _, class := range slices.Sorted(maps.Keys(want)) {
+		if !want[class] {
+			return fmt.Errorf("%s: no T32 encodings for class %q", xmlDir, class)
+		}
 	}
 	// Aliases before base encodings, then more specific (more fixed bits)
 	// first, then by name for a stable output.
@@ -233,30 +258,43 @@ func main() {
 		if a.IsAlias != b.IsAlias {
 			return a.IsAlias
 		}
-		if pa, pb := popcount(a.Mask), popcount(b.Mask); pa != pb {
+		if pa, pb := bits.OnesCount32(a.Mask), bits.OnesCount32(b.Mask); pa != pb {
 			return pa > pb
 		}
 		return a.Name < b.Name
 	})
 
-	src := render(encs)
-	formatted, err := format.Source(src)
-	if err != nil {
-		os.WriteFile(*out, src, 0o644)
-		log.Fatalf("gofmt: %v", err)
+	if err := writeSource(out, render(encs)); err != nil {
+		return err
 	}
-	if err := os.WriteFile(*out, formatted, 0o644); err != nil {
-		log.Fatal(err)
-	}
-	fmt.Fprintf(os.Stderr, "wrote %d encodings to %s\n", len(encs), *out)
+	fmt.Fprintf(os.Stderr, "wrote %d encodings to %s\n", len(encs), out)
+	return nil
 }
 
-func popcount(x uint32) int {
-	n := 0
-	for ; x != 0; x &= x - 1 {
-		n++
+// Install only complete, formatted tables, even if a write fails.
+func writeSource(out string, src []byte) error {
+	formatted, err := format.Source(src)
+	if err != nil {
+		return fmt.Errorf("gofmt: %w", err)
 	}
-	return n
+	tmp, err := os.CreateTemp(filepath.Dir(out), ".thumbasm-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if err := tmp.Chmod(0644); err != nil {
+		tmp.Close()
+		return err
+	}
+	_, err = tmp.Write(formatted)
+	closeErr := tmp.Close()
+	if err != nil {
+		return err
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return os.Rename(tmp.Name(), out)
 }
 
 func decodeText(ic iclass) string {
@@ -268,7 +306,7 @@ func decodeText(ic iclass) string {
 	return ""
 }
 
-func convert(file string, sec section, baseDecode map[string]string) ([]encoding, error) {
+func convert(sec section, baseDecode map[string]string) ([]encoding, error) {
 	// symbol → encodedin and value tables, keyed by encoding name.
 	encodedin := map[string]map[string]string{}
 	tables := map[string]map[string]valueTable{}
@@ -318,18 +356,34 @@ func convert(file string, sec section, baseDecode map[string]string) ([]encoding
 			continue
 		}
 		width := 16
-		if ic.Regdiagram.Form == "16x2" {
+		switch ic.Regdiagram.Form {
+		case "16":
+		case "16x2":
 			width = 32
+		default:
+			return nil, fmt.Errorf("%s: unsupported diagram form %q", ic.Name, ic.Regdiagram.Form)
 		}
+		if len(ic.Regdiagram.Boxes) == 0 {
+			return nil, fmt.Errorf("%s: empty diagram", ic.Name)
+		}
+		var used uint32
 		var mask, value, sbMask, sbValue uint32
 		var fields []field
 		var constraints []string
 		for _, b := range ic.Regdiagram.Boxes {
-			w := b.Width
-			if w == 0 {
-				w = 1
+			w := 1
+			if b.Width != nil {
+				w = *b.Width
 			}
-			lo := b.Hibit - w + 1
+			if b.Hibit == nil || *b.Hibit < 0 || *b.Hibit >= width || w <= 0 || w > *b.Hibit+1 {
+				return nil, fmt.Errorf("%s: invalid bounds for box %q", ic.Name, b.Name)
+			}
+			lo := *b.Hibit - w + 1
+			boxMask := uint32(1<<w-1) << lo
+			if boxMask&used != 0 {
+				return nil, fmt.Errorf("%s: overlapping box %q", ic.Name, b.Name)
+			}
+			used |= boxMask
 			if b.Name != "" {
 				fields = append(fields, field{b.Name, lo, w})
 			}
@@ -337,11 +391,14 @@ func convert(file string, sec section, baseDecode map[string]string) ([]encoding
 				// "!= 1101" → "Rn != 1101"
 				constraints = append(constraints, b.Name+" "+strings.TrimSpace(b.Constraint))
 			}
-			bit := b.Hibit
+			bit := *b.Hibit
 			for _, c := range b.C {
-				span := c.Colspan
-				if span == 0 {
-					span = 1
+				span := 1
+				if c.Colspan != nil {
+					span = *c.Colspan
+				}
+				if span <= 0 || span > bit-lo+1 {
+					return nil, fmt.Errorf("%s: invalid cell span %d", ic.Name, span)
 				}
 				txt := strings.TrimSpace(c.Text)
 				if span == 1 && (txt == "0" || txt == "1") {
@@ -354,18 +411,26 @@ func convert(file string, sec section, baseDecode map[string]string) ([]encoding
 					if txt == "(1)" {
 						sbValue |= 1 << uint(bit)
 					}
-				} else if strings.HasPrefix(txt, "!=") && b.Constraint == "" {
-					constraints = append(constraints, b.Name+" "+txt)
+				} else if strings.HasPrefix(txt, "!=") {
+					if b.Constraint == "" {
+						constraints = append(constraints, b.Name+" "+txt)
+					}
+				} else if txt != "" && txt != "x" {
+					return nil, fmt.Errorf("%s: invalid cell %q spanning %d bits", ic.Name, txt, span)
 				}
 				bit -= span
 			}
 			if bit != lo-1 {
-				return nil, fmt.Errorf("%s %s: box %s spans %d..%d but cells cover to %d", file, ic.Name, b.Name, b.Hibit, lo, bit+1)
+				return nil, fmt.Errorf("%s: box %s spans %d..%d but cells cover to %d", ic.Name, b.Name, *b.Hibit, lo, bit+1)
 			}
 		}
 		decode := decodeText(ic)
-		if decode == "" {
-			decode = baseDecode[ic.Name]
+		if decode == "" && sec.AliasTo != nil {
+			var ok bool
+			decode, ok = baseDecode[ic.Name]
+			if !ok {
+				return nil, fmt.Errorf("%s: no matching class in %q", ic.Name, sec.AliasTo.RefIform)
+			}
 		}
 		mnemonicIC := docvarValue(ic.Docvars, "mnemonic")
 		for _, e := range ic.Encodings {
@@ -380,6 +445,10 @@ func convert(file string, sec section, baseDecode map[string]string) ([]encoding
 			mn := docvarValue(e.Docvars, "mnemonic")
 			if mn == "" {
 				mn = mnemonicIC
+			}
+			mn, _, _ = strings.Cut(strings.TrimSpace(mn), "{")
+			if mn == "" {
+				return nil, fmt.Errorf("%s: missing mnemonic", e.Name)
 			}
 			enc := encoding{
 				Name:     e.Name,
@@ -397,13 +466,16 @@ func convert(file string, sec section, baseDecode map[string]string) ([]encoding
 				Alias:    strings.TrimSpace(html.UnescapeString(e.AliasCond)),
 				IsAlias:  sec.AliasTo != nil,
 				SIMD:     isSIMD(ic.Regdiagram.PSName),
-				file:     file,
 			}
 			for _, t := range e.Templates {
-				enc.Tmpl = append(enc.Tmpl, tmpl{When: t.Comment, Text: strings.Join(strings.Fields(stripTags(t.Inner)), " ")})
+				text := strings.Join(strings.Fields(stripTags(t.Inner)), " ")
+				if text == "" {
+					return nil, fmt.Errorf("%s: empty asmtemplate", e.Name)
+				}
+				enc.Tmpl = append(enc.Tmpl, tmpl{When: t.Comment, Text: text})
 			}
 			if len(enc.Tmpl) == 0 {
-				return nil, fmt.Errorf("%s: %s has no asmtemplate", file, e.Name)
+				return nil, fmt.Errorf("%s: has no asmtemplate", e.Name)
 			}
 			out = append(out, enc)
 		}
@@ -426,7 +498,7 @@ func isSIMD(psname string) bool {
 
 func render(encs []encoding) []byte {
 	var b bytes.Buffer
-	b.WriteString("// Code generated by internal/thumbasm/gen; DO NOT EDIT.\n\n")
+	b.WriteString("// Code generated by thumbasm/gen; DO NOT EDIT.\n\n")
 	b.WriteString("package thumbasm\n\n")
 	b.WriteString("var encodings = []encoding{\n")
 	for _, e := range encs {
@@ -457,11 +529,7 @@ func render(encs []encoding) []byte {
 			fmt.Fprintf(&b, "\t\tdecode: %q,\n", e.Decode)
 		}
 		if len(e.Enc) > 0 {
-			keys := make([]string, 0, len(e.Enc))
-			for k := range e.Enc {
-				keys = append(keys, k)
-			}
-			sort.Strings(keys)
+			keys := slices.Sorted(maps.Keys(e.Enc))
 			b.WriteString("\t\tenc: map[string]string{")
 			for i, k := range keys {
 				if i > 0 {
@@ -472,11 +540,7 @@ func render(encs []encoding) []byte {
 			b.WriteString("},\n")
 		}
 		if len(e.Tables) > 0 {
-			keys := make([]string, 0, len(e.Tables))
-			for k := range e.Tables {
-				keys = append(keys, k)
-			}
-			sort.Strings(keys)
+			keys := slices.Sorted(maps.Keys(e.Tables))
 			b.WriteString("\t\ttables: map[string]valueTable{\n")
 			for _, k := range keys {
 				t := e.Tables[k]
@@ -493,9 +557,6 @@ func render(encs []encoding) []byte {
 		}
 		if e.Alias != "" {
 			fmt.Fprintf(&b, "\t\talias: %q,\n", e.Alias)
-		}
-		if e.IsAlias {
-			b.WriteString("\t\tisAlias: true,\n")
 		}
 		if e.SIMD {
 			b.WriteString("\t\tsimd: true,\n")

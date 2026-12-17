@@ -202,3 +202,24 @@ func TestS390xShort(t *testing.T) {
 		}
 	}
 }
+
+func TestRV32Compressed(t *testing.T) {
+	for code, want := range map[string]string{
+		"0060": "flw f8,0(x8)",
+		"64e0": "fsw f9,68(x8)",
+		"0260": "flw f0,0(x2)",
+		"867f": "flw f31,96(x2)",
+		"06e2": "fsw f1,4(x2)",
+	} {
+		got := decodeNative(t, nativeBinary(t, "riscv32", 0x1000, code))[0]
+		if got.GNU != want {
+			t.Errorf("%s want %s, got %+v", code, want, got)
+		}
+	}
+	for _, code := range []string{"019c", "219c", "8210", "0190", "0194"} {
+		got := decodeNative(t, nativeBinary(t, "riscv32", 0x1000, code))[0]
+		if got.Op != "" {
+			t.Errorf("%s is RV64-only: %+v", code, got)
+		}
+	}
+}

@@ -297,22 +297,8 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 		}
 	case "riscv64", "riscv32":
 		for len(code) > 0 {
-			// Quadrant 1, funct3 001 is C.JAL on RV32 but C.ADDIW on RV64.
-			if b.Arch == "riscv32" && len(code) >= 2 {
-				enc := uint32(binary.LittleEndian.Uint16(code))
-				if enc&0xe003 == 0x2001 {
-					imm := int32(((enc>>2)&1)<<5 | ((enc>>3)&7)<<1 | ((enc>>6)&1)<<7 |
-						((enc>>7)&1)<<6 | ((enc>>8)&1)<<10 | ((enc>>9)&3)<<8 |
-						((enc>>11)&1)<<4 | ((enc>>12)&1)<<11)
-					imm = imm << 20 >> 20
-					inst := riscv64asm.Inst{Op: riscv64asm.JAL, Enc: enc, Len: 2}
-					inst.Args[0], inst.Args[1] = riscv64asm.X1, riscv64asm.Simm{Imm: imm, Decimal: true, Width: 21}
-					emit(2, inst.Op.String(), riscv64asm.GoSyntax(inst, addr, resolve, reader), riscv64asm.GNUSyntax(inst), true)
-					continue
-				}
-			}
-			inst, err := riscv64asm.Decode(code)
-			if err != nil || inst.Len == 0 || inst.Op == 0 {
+			inst := decodeRISCV(code, b.Arch == "riscv32")
+			if inst.Op == 0 {
 				if code[0]&3 == 3 {
 					undecodable(4)
 				} else {
@@ -353,6 +339,61 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 		return nil, fmt.Errorf("unsupported architecture %q", b.Arch)
 	}
 	return insts, nil
+}
+
+// decodeRISCV adapts compressed encodings that change meaning with XLEN.
+// An unknown encoding returns an empty instruction.
+func decodeRISCV(code []byte, rv32 bool) riscv64asm.Inst {
+	if rv32 && len(code) >= 2 && code[0]&3 != 3 {
+		enc := binary.LittleEndian.Uint16(code)
+		switch enc & 0xe003 {
+		case 0x2001: // C.JAL has the same displacement as C.J.
+			inst, err := riscv64asm.Decode([]byte{code[0], code[1] | 0x80})
+			if err != nil {
+				return riscv64asm.Inst{}
+			}
+			inst.Enc = uint32(enc)
+			inst.Args[0] = riscv64asm.X1
+			return inst
+		case 0x6000, 0xe000, 0x6002, 0xe002:
+			// C.FLW and C.FSW (including the SP forms) address memory
+			// like C.LW and C.SW, but use floating-point registers.
+			word := enc &^ 0x2000
+			f0 := word&0xef83 == 0x4002 // C.FLWSP allows f0. C.LWSP forbids x0.
+			if f0 {
+				word |= 1 << 7
+			}
+			inst, err := riscv64asm.Decode([]byte{byte(word), byte(word >> 8)})
+			if err != nil {
+				return riscv64asm.Inst{}
+			}
+			inst.Enc = uint32(enc)
+			inst.Op = riscv64asm.FLW
+			if enc&0x8000 != 0 {
+				inst.Op = riscv64asm.FSW
+			}
+			inst.Args[0] = riscv64asm.F0 + (inst.Args[0].(riscv64asm.Reg) - riscv64asm.X0)
+			if f0 {
+				inst.Args[0] = riscv64asm.F0
+			}
+			return inst
+		}
+	}
+	inst, err := riscv64asm.Decode(code)
+	if err != nil || inst.Len == 0 {
+		return riscv64asm.Inst{}
+	}
+	if rv32 && inst.Len == 2 {
+		switch inst.Op {
+		case riscv64asm.ADDW, riscv64asm.SUBW:
+			return riscv64asm.Inst{}
+		case riscv64asm.SLLI, riscv64asm.SRLI, riscv64asm.SRAI:
+			if inst.Enc&(1<<12) != 0 {
+				return riscv64asm.Inst{}
+			}
+		}
+	}
+	return inst
 }
 
 // textReader serves the function's code at its virtual address, so

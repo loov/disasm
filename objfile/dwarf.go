@@ -24,6 +24,7 @@ type lines struct {
 	// searched when nothing else covers an address.
 	units     []unitRange
 	unbounded []dwarf.Offset
+	roots     []dwarf.Offset // unit offsets in debug_info order, including partial units
 
 	mu    sync.Mutex
 	cache map[dwarf.Offset]*unitLines
@@ -37,7 +38,10 @@ type unitRange struct {
 
 // unitLines is one compilation unit's parsed line program.
 type unitLines struct {
-	rows []lineRow
+	rows    []lineRow
+	files   []*dwarf.LineFile
+	compDir string
+	fixed   map[string]string
 	// declared maps a function's entry address to the file it was
 	// written in, which is not always the file its first instruction
 	// belongs to: an inlined call can own the entry.
@@ -62,6 +66,7 @@ func linesFromDWARF(data *dwarf.Data, shift int64) *lines {
 		if err != nil || entry == nil {
 			break
 		}
+		lines.roots = append(lines.roots, entry.Offset)
 		if entry.Tag != dwarf.TagCompileUnit && entry.Tag != dwarf.TagSkeletonUnit {
 			reader.SkipChildren()
 			continue
@@ -97,57 +102,17 @@ func linesFromDWARF(data *dwarf.Data, shift int64) *lines {
 func (lines *lines) unit(off dwarf.Offset) *unitLines {
 	lines.mu.Lock()
 	defer lines.mu.Unlock()
-	if u, ok := lines.cache[off]; ok {
+	if u := lines.cache[off]; u != nil && u.declared != nil {
 		return u
 	}
-	u := lines.parseUnit(off)
-	lines.cache[off] = u
-	return u
-}
-
-func (lines *lines) parseUnit(off dwarf.Offset) *unitLines {
-	u := &unitLines{declared: map[uint64]string{}}
 	reader := lines.data.Reader()
 	reader.Seek(off)
 	cu, err := reader.Next()
-	if err != nil || cu == nil || (cu.Tag != dwarf.TagCompileUnit && cu.Tag != dwarf.TagSkeletonUnit) {
-		return u
+	if err != nil || cu == nil {
+		return &unitLines{}
 	}
-	compDir, _ := cu.Val(dwarf.AttrCompDir).(string)
-	fixed := map[string]string{}
-	fixName := func(name string) string {
-		if out, ok := fixed[name]; ok {
-			return out
-		}
-		out := unjoinCompDir(compDir, name)
-		fixed[name] = out
-		return out
-	}
-
-	var files []*dwarf.LineFile
-	if lr, err := lines.data.LineReader(cu); err == nil && lr != nil {
-		// Each row applies up to the next emitted address. Equal PCs
-		// give the earlier row an empty range, even at end_sequence.
-		var row, prev dwarf.LineEntry
-		complete := 0
-		for lr.Next(&row) == nil {
-			if prev.File != nil && !prev.EndSequence && prev.Address < row.Address {
-				u.rows = append(u.rows, lineRow{
-					addr: uint64(int64(prev.Address) + lines.shift),
-					end:  uint64(int64(row.Address) + lines.shift),
-					file: fixName(prev.File.Name), line: prev.Line,
-				})
-			}
-			if row.EndSequence {
-				complete = len(u.rows)
-			}
-			prev = row
-		}
-		u.rows = u.rows[:complete]
-		files = lr.Files() // DW_LNE_define_file can append files during iteration.
-	}
-	slices.SortStableFunc(u.rows, func(a, b lineRow) int { return cmp.Compare(a.addr, b.addr) })
-
+	u := lines.readLines(cu)
+	u.declared = map[uint64]string{}
 	if !cu.Children {
 		return u
 	}
@@ -170,13 +135,104 @@ func (lines *lines) parseUnit(off dwarf.Offset) *unitLines {
 		if !ok {
 			continue
 		}
-		index, ok := entry.Val(dwarf.AttrDeclFile).(int64)
-		if !ok || index < 0 || index >= int64(len(files)) || files[index] == nil {
-			continue
+		if file := lines.declaration(entry, u); file != "" {
+			u.declared[uint64(int64(pc)+lines.shift)] = file
 		}
-		u.declared[uint64(int64(pc)+lines.shift)] = fixName(files[index].Name)
 	}
 	return u
+}
+
+// Read only the line program when another unit needs this file table.
+// Following references must not recursively parse declarations.
+func (lines *lines) readLines(cu *dwarf.Entry) *unitLines {
+	if u := lines.cache[cu.Offset]; u != nil {
+		return u
+	}
+	u := &unitLines{}
+	lines.cache[cu.Offset] = u
+	u.compDir, _ = cu.Val(dwarf.AttrCompDir).(string)
+	u.fixed = map[string]string{}
+	if lr, err := lines.data.LineReader(cu); err == nil && lr != nil {
+		// Each row applies up to the next emitted address. Equal PCs
+		// give the earlier row an empty range, even at end_sequence.
+		var row, prev dwarf.LineEntry
+		complete := 0
+		for lr.Next(&row) == nil {
+			if prev.File != nil && !prev.EndSequence && prev.Address < row.Address {
+				u.rows = append(u.rows, lineRow{
+					addr: uint64(int64(prev.Address) + lines.shift),
+					end:  uint64(int64(row.Address) + lines.shift),
+					file: u.fixName(prev.File.Name), line: prev.Line,
+				})
+			}
+			if row.EndSequence {
+				complete = len(u.rows)
+			}
+			prev = row
+		}
+		u.rows = u.rows[:complete]
+		// DW_LNE_define_file can append files during iteration.
+		u.files = lr.Files()
+	}
+	slices.SortStableFunc(u.rows, func(a, b lineRow) int { return cmp.Compare(a.addr, b.addr) })
+
+	return u
+}
+
+func (u *unitLines) file(index int64) string {
+	if index < 0 || index >= int64(len(u.files)) || u.files[index] == nil {
+		return ""
+	}
+	return u.fixName(u.files[index].Name)
+}
+
+func (u *unitLines) fixName(name string) string {
+	if out, ok := u.fixed[name]; ok {
+		return out
+	}
+	out := unjoinCompDir(u.compDir, name)
+	u.fixed[name] = out
+	return out
+}
+
+func (lines *lines) declaration(entry *dwarf.Entry, u *unitLines) string {
+	if index, ok := entry.Val(dwarf.AttrDeclFile).(int64); ok {
+		return u.file(index)
+	}
+	reader := lines.data.Reader()
+	seen := map[dwarf.Offset]bool{entry.Offset: true}
+	queue := []*dwarf.Entry{entry}
+	for len(queue) > 0 {
+		e := queue[0]
+		queue = queue[1:]
+		for _, attr := range []dwarf.Attr{dwarf.AttrAbstractOrigin, dwarf.AttrSpecification} {
+			ref, ok := e.Val(attr).(dwarf.Offset)
+			if !ok || seen[ref] {
+				continue
+			}
+			seen[ref] = true
+			reader.Seek(ref)
+			origin, err := reader.Next()
+			if err != nil || origin == nil || origin.Tag != dwarf.TagSubprogram {
+				continue
+			}
+			index, ok := origin.Val(dwarf.AttrDeclFile).(int64)
+			if !ok {
+				queue = append(queue, origin)
+				continue
+			}
+			// DW_AT_decl_file is local to the unit defining the attribute.
+			i, _ := slices.BinarySearch(lines.roots, origin.Offset)
+			if i == 0 {
+				continue
+			}
+			reader.Seek(lines.roots[i-1])
+			if cu, err := reader.Next(); err == nil && cu != nil {
+				return lines.readLines(cu).file(index)
+			}
+		}
+	}
+	return ""
 }
 
 func (lines *lines) entryPC(entry *dwarf.Entry) (uint64, bool) {

@@ -102,6 +102,9 @@ func dwarfBinary(t testing.TB, info, line, ranges []byte) *Binary {
 		9, 0x2e, 0, 0x55, 0x17, 0x3a, 0x0b, 0, 0, // subprogram(ranges,decl_file)
 		10, 0x2e, 0, 0x11, 1, 0x3a, 7, 0, 0, // subprogram(low_pc,64-bit decl_file)
 		11, 0x11, 0, 0x10, 0x17, 0, 0, // compile_unit(stmt_list), no children
+		12, 0x2e, 0, 0x11, 1, 0x31, 0x10, 0, 0, // subprogram(low_pc, abstract_origin)
+		13, 0x2e, 0, 0x47, 0x10, 0, 0, // subprogram(specification)
+		14, 0x2e, 0, 0x3a, 0x0b, 0, 0, // subprogram(decl_file)
 		0,
 	}
 	d, err := dwarf.New(abbrev, nil, nil, info, line, nil, ranges, nil)
@@ -196,5 +199,25 @@ func TestDWARFDeclarations(t *testing.T) {
 	childless := dwarfBinary(t, append(dwarfUnit(11, 0, 0, 0, 0), partial...), line, nil)
 	if file := childless.FuncFile(16); file != "" {
 		t.Errorf("childless unit claimed %q", file)
+	}
+}
+
+func TestDWARFInheritedDeclaration(t *testing.T) {
+	line := dwarfProgram("x.c")
+	// The first unit starts its children at offset 16. The concrete
+	// definition at PC 5 has an origin referring to a different unit.
+	info := dwarfUnit(1, 0, 0, 0, 0,
+		12, 5, 0, 0, 0, 25, 0, 0, 0,
+		13, 0, 0, 0, 0,
+		12, 7, 0, 0, 0, 30, 0, 0, 0, // self-reference
+		0)
+	binary.LittleEndian.PutUint32(info[26:], uint32(len(info)+16))
+	info = append(info, dwarfUnit(6, byte(len(line)), 0, 0, 0, 14, 1, 0)...)
+	b := dwarfBinary(t, info, append(line, dwarfProgram("y.c")...), nil)
+	if file := b.FuncFile(5); file != "y.c" {
+		t.Errorf("inherited %q, want y.c", file)
+	}
+	if file := b.FuncFile(7); file != "" {
+		t.Errorf("cycle resolved to %q", file)
 	}
 }

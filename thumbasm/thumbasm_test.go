@@ -82,6 +82,27 @@ func TestDecode(t *testing.T) {
 		{[]uint16{0xe850, 0x1f00}, 0, "ldrex r1, [r0]", 0},
 		{[]uint16{0xe840, 0x1200}, 0, "strex r2, r1, [r0]", 0},
 		{[]uint16{0xf000, 0x8003}, 0x1000, "beq.w 0x100a", 0x100a},
+		// Advanced SIMD.
+		{[]uint16{0xefa0, 0x0847}, 0, "vmul.i32 d0, d0, d7[0]", 0},
+		{[]uint16{0xef88, 0x0a10}, 0, "vmovl.s8 q0, d0", 0},
+		{[]uint16{0xef98, 0x0a10}, 0, "vshll.s16 q0, d0, #8", 0},
+		{[]uint16{0xffb2, 0x0300}, 0, "vshll.i8 q0, d0, #8", 0},
+		{[]uint16{0xef8f, 0x0011}, 0, "vshr.s8 d0, d1, #1", 0},
+		{[]uint16{0xef80, 0x0011}, 0, "vmov.i32 d0, #1", 0},
+		{[]uint16{0xef80, 0x0a11}, 0, "vmov.i16 d0, #0x100", 0},
+		{[]uint16{0xef80, 0x0e11}, 0, "vmov.i8 d0, #1", 0},
+		{[]uint16{0xff80, 0x0e31}, 0, "vmov.i64 d0, #0xff000000000000ff", 0},
+		{[]uint16{0xef80, 0x0f10}, 0, "vmov.f32 d0, #2.0", 0},
+		{[]uint16{0xef80, 0x0c31}, 0, "vmvn.i32 d0, #0x1ff", 0},
+		{[]uint16{0xef80, 0x0111}, 0, "vorr.i32 d0, #1", 0},
+		{[]uint16{0xef80, 0x0931}, 0, "vbic.i16 d0, #1", 0},
+		{[]uint16{0xf920, 0x070f}, 0, "vld1.8 {d0}, [r0]", 0},
+		{[]uint16{0xf920, 0x031d}, 0, "vld2.8 {d0, d1, d2, d3}, [r0:64]!", 0},
+		{[]uint16{0xf920, 0x090f}, 0, "vld2.8 {d0, d2}, [r0]", 0},
+		{[]uint16{0xf9a0, 0x0e2f}, 0, "vld3.8 {d0[], d2[], d4[]}, [r0]", 0},
+		{[]uint16{0xf980, 0x024f}, 0, "vst3.8 {d0[2], d1[2], d2[2]}, [r0]", 0},
+		{[]uint16{0xffb0, 0x0801}, 0, "vtbl.8 d0, {d0}, d1", 0},
+		{[]uint16{0xffb2, 0x0941}, 0, "vtbx.8 d0, {d2, d3}, d1", 0},
 		// VFP (Cortex-M4F/M7/M33 floating point).
 		{[]uint16{0xecb0, 0x0a02}, 0, "vldmia r0!, {s0-s1}", 0},
 		{[]uint16{0xec90, 0x0b04}, 0, "vldmia r0, {d0-d1}", 0},
@@ -195,7 +216,7 @@ func TestT32ExpandImm(t *testing.T) {
 
 func TestUnknownWideInIT(t *testing.T) {
 	var d Decoder
-	code := []byte{0x04, 0xbf, 0x8f, 0xef, 0x10, 0xf0, 0x70, 0x47}
+	code := []byte{0x04, 0xbf, 0x00, 0xec, 0x10, 0xf0, 0x70, 0x47}
 	if _, err := d.Decode(code, 0); err != nil {
 		t.Fatal(err)
 	}
@@ -264,5 +285,20 @@ func BenchmarkDecode(b *testing.B) {
 				d.Decode(test.code, 0)
 			}
 		})
+	}
+}
+
+func TestNegatedMembership(t *testing.T) {
+	expr, err := parseExpr("! imm3H IN {'001','010','100'} && TRUE")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ev := &env{vars: map[string]value{}}
+	for i := range uint64(8) {
+		ev.set("imm3H", mkBits(i, 3))
+		got, err := ev.eval(expr)
+		if err != nil || got.truthy() != (i != 1 && i != 2 && i != 4) {
+			t.Errorf("imm3H = %03b: got %v, %v", i, got, err)
+		}
 	}
 }

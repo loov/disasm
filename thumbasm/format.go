@@ -2,6 +2,7 @@ package thumbasm
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -198,6 +199,12 @@ func (f *formatter) group(inner, rest string) (string, error) {
 		return "", nil
 	case "<option>":
 		return f.symbol("<option>")
+	case ":<align>":
+		align, _ := f.env.get("alignment")
+		if align.i <= 1 {
+			return "", nil
+		}
+		return fmt.Sprintf(":%d", 8*align.i), nil
 	}
 	// Optional data-type suffixes ({.32}, {.<size>}, {.<dt>}) are
 	// assembler sugar; print one only when the pseudocode defines the
@@ -220,7 +227,7 @@ func (f *formatter) group(inner, rest string) (string, error) {
 	// A destination that is necessarily the same register as the
 	// following operand ({<Rdn>, }<Rdn>, {SP, }SP) is written once, as
 	// the usual disassemblers do; {<Rd>, }<Rn> always prints both.
-	if reg, trailing := strings.CutSuffix(inner, ", "); trailing && isRegister(reg) {
+	if reg, trailing := strings.CutSuffix(inner, ", "); trailing && (isRegister(reg) || f.enc.simd) {
 		if strings.HasPrefix(rest, reg) {
 			return "", nil
 		}
@@ -452,6 +459,16 @@ func (f *formatter) symbol(sym string) (string, error) {
 		return f.fromTable(sym, t)
 	}
 	switch sym {
+	case "<type>":
+		if f.enc.mnemonic == "VSHLL" {
+			if u, ok := f.env.get("U"); ok {
+				if u.truthy() {
+					return "u", nil
+				}
+				return "s", nil
+			}
+			return "i", nil
+		}
 	case "<size>", "<dt>":
 		// Element size of the VMOV element moves, from the pseudocode.
 		esize, ok := f.env.get("esize")
@@ -591,6 +608,11 @@ func (f *formatter) fromTable(sym string, t valueTable) (string, error) {
 // register ranges, the VFP immediate and fixed-point fraction bits.
 func (f *formatter) fpSymbol(sym string) (string, bool, error) {
 	switch sym {
+	case "<index>":
+		if idx, ok := f.env.get("index"); ok {
+			return strconv.FormatInt(idx.i, 10), true, nil
+		}
+		return "", false, nil
 	case "<sreglist>", "<dreglist>", "<list>":
 		d, _ := f.env.get("d")
 		regs, _ := f.env.get("regs")
@@ -599,11 +621,11 @@ func (f *formatter) fpSymbol(sym string) (string, bool, error) {
 			prefix = "d"
 		}
 		if sym == "<list>" {
-			// VLDM/VSTM: the pseudocode says which register file; the
-			// Advanced SIMD structure loads' lists are not handled.
+			// VLDM/VSTM specify a register file. SIMD lists describe
+			// individual lanes, register spacing, or a table instead.
 			single, ok := f.env.get("single_regs")
 			if !ok {
-				return "", true, fmt.Errorf("%s: unsupported <list>", f.enc.name)
+				return f.simdList(), true, nil
 			}
 			if !single.truthy() {
 				prefix = "d"
@@ -622,6 +644,32 @@ func (f *formatter) fpSymbol(sym string) (string, bool, error) {
 		}
 		return fmtImm(v.i), true, nil
 	case "<imm>":
+		if shift, ok := f.env.get("shift_amount"); ok {
+			return fmtImm(shift.i), true, nil
+		}
+		if mode, ok := f.env.get("cmode"); ok {
+			v, ok := f.env.get("imm64")
+			if !ok {
+				v, _ = f.env.get("imm")
+			}
+			op, _ := f.env.get("op")
+			x := v.uint()
+			// Print a single element of the replicated SIMD constant.
+			switch {
+			case mode.i == 15:
+				return fmtFloat(float64(math.Float32frombits(uint32(x)))), true, nil
+			case mode.i == 14 && op.i == 0:
+				x &= 0xff
+			case mode.i >= 8 && mode.i < 12:
+				x &= 0xffff
+			case mode.i != 14:
+				x &= 0xffffffff
+			}
+			if x >= 10 {
+				return "0x" + strconv.FormatUint(x, 16), true, nil
+			}
+			return fmtImm(int64(x)), true, nil
+		}
 		if v, ok := f.env.get("imm"); ok && v.k == kFloat {
 			return fmtFloat(v.f), true, nil
 		}
@@ -668,6 +716,36 @@ func (f *formatter) fpSymbol(sym string) (string, bool, error) {
 		name += fmt.Sprintf("[%d]", idx.i)
 	}
 	return name, true, nil
+}
+
+func (f *formatter) simdList() string {
+	var names []string
+	lane := ""
+	if index, ok := f.env.get("index"); ok {
+		lane = fmt.Sprintf("[%d]", index.i)
+	} else if _, all := f.env.get("T"); all {
+		lane = "[]"
+	}
+	add := func(first, count int64) {
+		for i := range count {
+			names = append(names, fmt.Sprintf("d%d%s", first+i, lane))
+		}
+	}
+	if length, table := f.env.get("length"); table {
+		n, _ := f.env.get("n")
+		add(n.i, length.i)
+	} else {
+		// VLD1/VST1 transfer regs consecutive registers. Other forms
+		// decode each structure member separately, sometimes in pairs.
+		regs, _ := f.env.get("regs")
+		pairs, _ := f.env.get("pairs")
+		for _, name := range []string{"d", "d2", "d3", "d4"} {
+			if d, ok := f.env.get(name); ok {
+				add(d.i, max(1, regs.i, pairs.i))
+			}
+		}
+	}
+	return "{" + strings.Join(names, ", ") + "}"
 }
 
 func fmtFloat(v float64) string {

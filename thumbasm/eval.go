@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/bits"
 	"strconv"
 	"strings"
 	"unicode"
@@ -458,7 +459,8 @@ func (p *parser) binary(minPrec int) (*node, error) {
 func (p *parser) unary() (*node, error) {
 	switch {
 	case p.accept(tOp, "!"):
-		e, err := p.unary()
+		// ! x IN {...} negates membership, stopping before && or ||.
+		e, err := p.binary(binPrec["IN"])
 		return &node{op: "un", s: "!", args: []*node{e}}, err
 	case p.accept(tOp, "-"):
 		e, err := p.unary()
@@ -965,14 +967,13 @@ func (e *env) call(n *node) (value, error) {
 			}
 		}
 		return mkInt(int64(arg(0).n)), nil
-	case "HighestSetBit":
-		v := arg(0).uint()
-		for i := 63; i >= 0; i-- {
-			if v>>uint(i)&1 != 0 {
-				return mkInt(int64(i)), nil
-			}
+	case "HighestSetBit", "HighestSetBitNZ":
+		if n.s == "HighestSetBitNZ" && arg(0).uint() == 0 {
+			return value{}, errReject
 		}
-		return mkInt(-1), nil
+		return mkInt(int64(bits.Len64(arg(0).uint()) - 1)), nil
+	case "AdvSIMDExpandImm":
+		return advSIMDExpandImm(arg(0).uint(), arg(1).uint(), arg(2).uint())
 	case "VFPExpandImm":
 		return value{k: kFloat, f: vfpExpandImm(uint8(arg(0).uint()))}, nil
 	case "T32ExpandImm":
@@ -1002,6 +1003,40 @@ func (e *env) call(n *node) (value, error) {
 		return value{}, errReject
 	}
 	return value{}, fmt.Errorf("unknown function %q", n.s)
+}
+
+// advSIMDExpandImm replicates a modified immediate across 64 bits.
+func advSIMDExpandImm(op, cmode, imm8 uint64) (value, error) {
+	var word uint64
+	switch cmode >> 1 {
+	case 0, 1, 2, 3:
+		word = imm8 << (8 * (cmode >> 1))
+	case 4, 5:
+		half := imm8 << (8 * ((cmode >> 1) & 1))
+		word = half<<16 | half
+	case 6:
+		shift := 8 << (cmode & 1)
+		word = (imm8 << shift) | (1<<shift - 1)
+	case 7:
+		switch {
+		case cmode == 15:
+			if op != 0 {
+				return value{}, errReject
+			}
+			word = uint64(math.Float32bits(float32(vfpExpandImm(uint8(imm8)))))
+		case op == 0:
+			word = imm8 * 0x01010101
+		default:
+			var mask uint64
+			for i := range 8 {
+				if imm8>>i&1 != 0 {
+					mask |= 0xff << (8 * i)
+				}
+			}
+			return mkBits(mask, 64), nil
+		}
+	}
+	return mkBits(word<<32|word, 64), nil
 }
 
 // vfpExpandImm decodes the 8-bit VFP immediate: sign, a 3-bit exponent

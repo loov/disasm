@@ -25,6 +25,13 @@ var condNames = [...]string{"eq", "ne", "hs", "lo", "mi", "pl", "vs", "vc", "hi"
 var regNames = [...]string{"r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "sp", "lr", "pc"}
 
 func (f *formatter) format() (string, error) {
+	// Aliases such as SUB (ADR with zero displacement) can spell the
+	// operands without <label> while still referring to a known address.
+	if _, label := f.enc.enc["<label>"]; label || f.enc.mnemonic == "ADR" {
+		if err := f.resolveTarget(); err != nil {
+			return "", err
+		}
+	}
 	t := f.pickTemplate()
 	out, err := f.expand(t)
 	if err != nil {
@@ -250,25 +257,6 @@ func isRegister(sym string) bool {
 	return sym == "SP" || strings.HasPrefix(sym, "<R") && strings.HasSuffix(sym, ">")
 }
 
-// firstRegister returns the first register symbol in template text.
-func firstRegister(t string) string {
-	for i := 0; i < len(t); i++ {
-		if t[i] == '<' {
-			j := strings.IndexByte(t[i:], '>')
-			if j < 0 {
-				return ""
-			}
-			if sym := t[i : i+j+1]; isRegister(sym) {
-				return sym
-			}
-			i += j
-		} else if strings.HasPrefix(t[i:], "SP") {
-			return "SP"
-		}
-	}
-	return ""
-}
-
 // aslRegister maps a register symbol to the integer the decode
 // pseudocode binds for it. The pseudocode is authoritative where the
 // explanation's encodedin is incomplete (ADD_SP_r_T1 says "Rdm" but
@@ -364,12 +352,15 @@ func (f *formatter) symbol(sym string) (string, error) {
 		return "", nil
 	case "<cond>", "<firstcond>":
 		if v, ok := f.env.get("firstcond"); ok {
+			if v.uint() == 14 {
+				return "al", nil
+			}
 			return condNames[v.uint()&15], nil
 		}
 		v, _ := f.env.get("cond")
 		return condNames[v.uint()&15], nil
 	case "<label>":
-		return f.label()
+		return "0x" + strconv.FormatUint(f.target, 16), nil
 	case "<shift>":
 		v, _ := f.env.get("shift_t")
 		return strings.ToLower(strings.TrimPrefix(v.s, "SRType_")), nil
@@ -388,8 +379,8 @@ func (f *formatter) symbol(sym string) (string, error) {
 	case "<registers>":
 		v, ok := f.env.get("registers")
 		if !ok {
-			// Alias encodings (PUSH/POP) carry no decode pseudocode;
-			// the list is the register_list field plus the P/M bits.
+			// When the base program does not bind registers, build the
+			// list from register_list and the extra P/M bits.
 			v, _ = f.env.get("register_list")
 			bits := v.uint()
 			if m, ok := f.env.get("M"); ok && m.uint() != 0 {
@@ -409,7 +400,11 @@ func (f *formatter) symbol(sym string) (string, error) {
 		return "{" + regNames[r&15] + "}", err
 	case "<option>":
 		v, _ := f.env.get("option")
-		if name, ok := barrierOptions[v.uint()]; ok {
+		if f.enc.mnemonic == "LDC" || f.enc.mnemonic == "STC" {
+			imm, _ := f.env.get("imm8")
+			return fmt.Sprintf("{%d}", imm.uint()), nil
+		}
+		if name, ok := barrierOptions[v.uint()]; ok && (f.enc.mnemonic != "ISB" || name == "sy") {
 			return name, nil
 		}
 		return "#" + fmtImm(int64(v.uint())), nil
@@ -493,16 +488,16 @@ func (f *formatter) symbol(sym string) (string, error) {
 	return "", fmt.Errorf("%s: unknown symbol %s", f.enc.name, sym)
 }
 
-// label resolves a PC-relative target. The PC of a T32 instruction is
+// resolveTarget resolves a PC-relative target. The PC of a T32 instruction is
 // its address plus 4; ADR, BLX and literal loads align it down to 4.
-func (f *formatter) label() (string, error) {
+func (f *formatter) resolveTarget() error {
 	imm, ok := f.env.get("imm32")
 	if !ok {
-		return "", fmt.Errorf("%s: label without imm32", f.enc.name)
+		return fmt.Errorf("%s: label without imm32", f.enc.name)
 	}
 	base := f.pc + 4
 	switch f.enc.mnemonic {
-	case "ADR", "BLX", "LDR", "LDRB", "LDRH", "LDRSB", "LDRSH", "LDRD", "PLD", "PLI", "VLDR", "SUB", "ADD":
+	case "ADR", "BLX", "LDR", "LDRB", "LDRH", "LDRSB", "LDRSH", "LDRD", "PLD", "PLI", "VLDR", "LDC":
 		base &^= 3
 	}
 	off := imm.sint()
@@ -511,7 +506,7 @@ func (f *formatter) label() (string, error) {
 	}
 	f.target = uint64(uint32(int64(base) + off))
 	f.hasTarget = true
-	return "0x" + strconv.FormatUint(f.target, 16), nil
+	return nil
 }
 
 func regList(bits uint64) string {
@@ -529,14 +524,30 @@ func regList(bits uint64) string {
 // byte in the same bit positions, so that is decoded from the raw word.
 func (f *formatter) specReg() string {
 	sysm := f.raw & 0xff
+	r, _ := f.env.get("R")
+	mask, _ := f.env.get("mask")
+	// M-profile overlaps the APSR forms. R and the low mask bits select
+	// unambiguous A-profile accesses.
+	if r.uint() != 0 || sysm == 0 && mask.uint()&3 != 0 {
+		name := "cpsr"
+		if r.uint() != 0 {
+			name = "spsr"
+		}
+		if mask.uint() != 0 {
+			name += "_"
+			for i, flag := range "fsxc" {
+				if mask.uint()&(8>>i) != 0 {
+					name += string(flag)
+				}
+			}
+		}
+		return name
+	}
 	names := map[uint32]string{0: "apsr", 1: "iapsr", 2: "eapsr", 3: "xpsr", 5: "ipsr", 6: "epsr", 7: "iepsr",
 		8: "msp", 9: "psp", 10: "msplim", 11: "psplim", 16: "primask", 17: "basepri", 18: "basepri_max", 19: "faultmask", 20: "control",
 		0x88: "msp_ns", 0x89: "psp_ns", 0x8a: "msplim_ns", 0x8b: "psplim_ns", 0x90: "primask_ns", 0x91: "basepri_ns", 0x93: "faultmask_ns", 0x94: "control_ns", 0x98: "sp_ns"}
 	name, ok := names[sysm]
 	if !ok {
-		if v, _ := f.env.get("R"); v.uint() != 0 {
-			return "spsr"
-		}
 		return "cpsr"
 	}
 	if f.enc.mnemonic == "MSR" && sysm>>3 == 0 {

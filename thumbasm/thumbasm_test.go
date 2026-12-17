@@ -39,6 +39,14 @@ func TestDecode(t *testing.T) {
 		{[]uint16{0xb100}, 0x1000, "cbz r0, 0x1004", 0x1004},
 		{[]uint16{0xbf00}, 0, "nop", 0},
 		{[]uint16{0xdf00}, 0, "svc #0", 0},
+		{[]uint16{0xbfe8}, 0, "it al", 0},
+		{[]uint16{0xec90, 0x5e07}, 0, "ldc p14, c5, [r0], {7}", 0},
+		{[]uint16{0xec80, 0x5e07}, 0, "stc p14, c5, [r0], {7}", 0},
+		{[]uint16{0xf3bf, 0x8f6b}, 0, "isb #0xb", 0},
+		{[]uint16{0xf3ff, 0x8000}, 0, "mrs r0, spsr", 0},
+		{[]uint16{0xf390, 0x8f00}, 0, "msr spsr_fsxc, r0", 0},
+		{[]uint16{0xf380, 0x8100}, 0, "msr cpsr_c, r0", 0},
+		{[]uint16{0xf7f0, 0xa000}, 0, "udf.w #0", 0},
 		// Thumb-2.
 		{[]uint16{0xf000, 0xf865}, 0x10001a8e, "bl 0x10001b5c", 0x10001b5c},
 		{[]uint16{0xf7ff, 0xfb23}, 0x10001a9a, "bl 0x100010e4", 0x100010e4},
@@ -120,7 +128,7 @@ func TestDecode(t *testing.T) {
 		if inst.Len != 2*len(test.words) {
 			t.Errorf("%x: Len = %d, want %d", test.words, inst.Len, 2*len(test.words))
 		}
-		if test.target != 0 && (!inst.HasTarget || inst.Target != test.target) {
+		if inst.HasTarget != (test.target != 0) || inst.Target != test.target {
 			t.Errorf("%x: Target = %#x (%v), want %#x", test.words, inst.Target, inst.HasTarget, test.target)
 		}
 	}
@@ -159,8 +167,7 @@ func TestUndecodable(t *testing.T) {
 	if _, err := d.Decode([]byte{0x00, 0xf0}, 0); err == nil {
 		t.Error("truncated 32-bit instruction decoded")
 	}
-	// 0xde00 is the permanently undefined space (UDF); 0xf7f0 0xa000 is
-	// the UDF.W encoding. Both should still decode as UDF.
+	// 0xde00 is the permanently undefined space (UDF); TestDecode covers UDF.W.
 	inst, err := d.Decode([]byte{0x00, 0xde}, 0)
 	if err != nil || inst.Text != "udf #0" {
 		t.Errorf("udf: %q, %v", inst.Text, err)
@@ -173,8 +180,51 @@ func TestT32ExpandImm(t *testing.T) {
 		0x400: 0x80000000, 0x4ff: 0x7f800000, 0x7ff: 0x01fe0000, 0xf80: 0x100,
 	}
 	for in, want := range tests {
-		if got, _ := t32ExpandImmC(in, false); got != want {
-			t.Errorf("T32ExpandImm(%#x) = %#x, want %#x", in, got, want)
+		for _, carry := range []bool{false, true} {
+			wantCarry := carry
+			if in >= 0x400 {
+				wantCarry = want>>31 != 0
+			}
+			if got, c := t32ExpandImmC(in, carry); got != want || c != wantCarry {
+				t.Errorf("T32ExpandImm(%#x, %v) = %#x, %v, want %#x, %v", in, carry, got, c, want, wantCarry)
+			}
+		}
+	}
+}
+
+func TestUnknownWideInIT(t *testing.T) {
+	var d Decoder
+	code := []byte{0x04, 0xbf, 0x8f, 0xef, 0x10, 0xf0, 0x70, 0x47}
+	if _, err := d.Decode(code, 0); err != nil {
+		t.Fatal(err)
+	}
+	inst, err := d.Decode(code[2:], 2)
+	if err != errUnknown || inst.Len != 4 {
+		t.Fatalf("unknown wide = %+v, %v", inst, err)
+	}
+	if inst, err = d.Decode(code[2+inst.Len:], 6); err != nil || inst.Text != "bxeq lr" {
+		t.Errorf("after unknown = %+v, %v", inst, err)
+	}
+}
+
+func TestMetadata(t *testing.T) {
+	for _, tc := range []struct {
+		code                    []byte
+		pc                      uint64
+		mnemonic                string
+		target                  uint64
+		hasTarget, branch, call bool
+	}{
+		{[]byte{0xfe, 0xe7}, 0, "B", 0, true, true, false},
+		{[]byte{0x00, 0xf0, 0x00, 0xf8}, 0, "BL", 4, true, true, true},
+		{[]byte{0xaf, 0xf2, 0, 0}, 2, "ADR", 4, true, false, false},
+		{[]byte{0x9f, 0xed, 1, 0x5e}, 2, "LDC", 8, true, false, false},
+		{[]byte{0x70, 0x47}, 0, "BX", 0, false, false, false},
+	} {
+		var d Decoder
+		got, err := d.Decode(tc.code, tc.pc)
+		if err != nil || got.Mnemonic != tc.mnemonic || got.Target != tc.target || got.HasTarget != tc.hasTarget || got.Branch != tc.branch || got.Call != tc.call {
+			t.Errorf("%x: got %+v, %v, want %+v", tc.code, got, err, tc)
 		}
 	}
 }

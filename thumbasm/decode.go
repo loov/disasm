@@ -48,7 +48,9 @@ type Decoder struct {
 var prepare sync.Once
 
 // Decode decodes the instruction at the start of code, which lives at
-// address pc. Lengths are 2 or 4; on error the caller should skip 2.
+// address pc. Unknown instructions return their width in Len and
+// consume one IT slot. Truncated instructions return Len zero and leave
+// the decoder state unchanged.
 func (d *Decoder) Decode(code []byte, pc uint64) (Inst, error) {
 	prepare.Do(compileTables)
 	if len(code) < 2 {
@@ -110,14 +112,14 @@ func (d *Decoder) Decode(code []byte, pc uint64) (Inst, error) {
 			Text:      text,
 			Target:    f.target,
 			HasTarget: f.hasTarget,
-			Branch:    f.hasTarget && (e.mnemonic[0] == 'B' || strings.HasPrefix(e.mnemonic, "CB")),
+			Branch:    f.hasTarget && (strings.HasPrefix(e.mnemonic, "B") || strings.HasPrefix(e.mnemonic, "CB")),
 			Call:      e.mnemonic == "BL" || e.mnemonic == "BLX",
 		}
 		d.advance(e, ev)
 		return inst, nil
 	}
 	d.advance(nil, ev)
-	return Inst{}, errUnknown
+	return Inst{Len: width / 8}, errUnknown
 }
 
 // advance updates the IT state after decoding one instruction.

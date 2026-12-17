@@ -47,6 +47,14 @@ type Decoder struct {
 
 var prepare sync.Once
 
+// Index by width and the high byte of the first halfword. Keep table
+// order within each bucket so aliases retain their precedence.
+var buckets [2][256][]*encoding
+
+func candidates(width int, x uint32) []*encoding {
+	return buckets[width/16-1][x>>(width-8)]
+}
+
 // Decode decodes the instruction at the start of code, which lives at
 // address pc. Unknown instructions return their width in Len and
 // consume one IT slot. Truncated instructions return Len zero and leave
@@ -75,9 +83,8 @@ func (d *Decoder) Decode(code []byte, pc uint64) (Inst, error) {
 		cond = d.it[0]
 	}
 
-	for i := range encodings {
-		e := &encodings[i]
-		if e.width != width || x&e.mask != e.value {
+	for _, e := range candidates(width, x) {
+		if x&e.mask != e.value {
 			continue
 		}
 		clear(ev.vars)
@@ -171,6 +178,12 @@ func itSuffix(firstcond, mask uint8) string {
 func compileTables() {
 	for i := range encodings {
 		e := &encodings[i]
+		bucket := &buckets[e.width/16-1]
+		for prefix := range bucket {
+			if (uint32(prefix) & (e.mask >> (e.width - 8))) == e.value>>(e.width-8) {
+				bucket[prefix] = append(bucket[prefix], e)
+			}
+		}
 		var err error
 		if e.cond != "" {
 			if e.condExpr, err = parseCond(e.cond); err != nil {

@@ -2,6 +2,7 @@ package thumbasm
 
 import (
 	"encoding/binary"
+	"slices"
 	"testing"
 )
 
@@ -226,5 +227,42 @@ func TestMetadata(t *testing.T) {
 		if err != nil || got.Mnemonic != tc.mnemonic || got.Target != tc.target || got.HasTarget != tc.hasTarget || got.Branch != tc.branch || got.Call != tc.call {
 			t.Errorf("%x: got %+v, %v, want %+v", tc.code, got, err, tc)
 		}
+	}
+}
+
+func TestCandidates(t *testing.T) {
+	prepare.Do(compileTables)
+	for _, width := range []int{16, 32} {
+		for prefix := range 256 {
+			x := uint32(prefix) << (width - 8)
+			got := candidates(width, x)
+			var want []*encoding
+			for i := range encodings {
+				e := &encodings[i]
+				if e.width == width && ((x^e.value)&e.mask)>>(width-8) == 0 {
+					want = append(want, e)
+				}
+			}
+			if !slices.Equal(got, want) {
+				t.Fatalf("width %d prefix %#x: wrong candidate order or membership", width, prefix)
+			}
+		}
+	}
+}
+
+func BenchmarkDecode(b *testing.B) {
+	for _, test := range []struct {
+		name string
+		code []byte
+	}{
+		{"narrow", []byte{0x00, 0x22}},
+		{"wide", []byte{0x00, 0xf0, 0x00, 0xf8}},
+	} {
+		b.Run(test.name, func(b *testing.B) {
+			var d Decoder
+			for b.Loop() {
+				d.Decode(test.code, 0)
+			}
+		})
 	}
 }

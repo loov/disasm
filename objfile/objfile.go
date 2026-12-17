@@ -217,7 +217,7 @@ func (b *Binary) FuncFile(addr uint64) string {
 		if i := b.pcln.find(addr); i < 0 || b.pcln.entry(i) != addr {
 			return ""
 		}
-		file, _ := b.PCToLine(addr)
+		file, _ := b.pcln.pcToLine(addr)
 		return file
 	}
 	return b.lineTable().DeclFile(addr)

@@ -106,8 +106,7 @@ func TestPclntabPositions(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			b := Binary{pcln: tab}
-			if file, line := b.PCToLine(100); file != tc.file || line != tc.line {
+			if file, line := tab.pcToLine(100); file != tc.file || line != tc.line {
 				t.Errorf("got %q:%d, want %q:%d", file, line, tc.file, tc.line)
 			}
 		})
@@ -124,7 +123,7 @@ func TestPclntabSharedTables(t *testing.T) {
 		pc   uint64
 		line int
 	}{{113, 8}, {101, 7}, {107, -1}, {108, 7}, {102, 8}} {
-		if file, line := bin.PCToLine(tc.pc); file != "x.go" || line != tc.line {
+		if file, line := tab.pcToLine(tc.pc); file != "x.go" || line != tc.line {
 			t.Errorf("pc %d: %s:%d", tc.pc, file, line)
 		}
 	}

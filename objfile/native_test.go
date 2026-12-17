@@ -294,3 +294,22 @@ func TestXtensaProperties(t *testing.T) {
 		t.Errorf("ignored .xt.prop: %+v", got)
 	}
 }
+
+func TestThumbUnknownWide(t *testing.T) {
+	b := nativeBinary(t, "arm", 0x1000, "00ec10f07047")
+	var arm armRegionsBuilder
+	arm.addFunc(0x1001)
+	b.arm32 = arm.regions()
+	got := decodeNative(t, b)
+	if len(got) != 2 || got[0].Op != "" || got[0].Len != 4 || got[1].Op != "BX" {
+		t.Errorf("unknown wide instruction split: %+v", got)
+	}
+}
+
+func TestXtensaUnknownWidth(t *testing.T) {
+	b := nativeBinary(t, "xtensa", 0x1000, "0400000df0")
+	got := decodeNative(t, b)
+	if len(got) != 2 || got[0].Op != "" || got[0].Len != 3 || got[1].Op != "RET.N" {
+		t.Errorf("unknown Xtensa instruction split: %+v", got)
+	}
+}

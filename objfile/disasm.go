@@ -200,7 +200,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				for len(code) > 0 {
 					inst, err := dec.Decode(code, addr)
 					if err != nil {
-						undecodable(2)
+						undecodable(max(2, inst.Len))
 						continue
 					}
 					emitNative(inst.Len, inst.Mnemonic, inst.Text, inst.Call, inst.HasTarget, inst.Target)

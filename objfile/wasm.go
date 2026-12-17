@@ -76,30 +76,23 @@ type wasmSeg struct {
 func openWasm(data []byte) (*Binary, error) {
 	modules := [][]byte{data}
 	if isComponent(data) {
-		if modules = coreModules(data); len(modules) == 0 {
+		var err error
+		modules, err = coreModules(data)
+		if err != nil {
+			return nil, err
+		}
+		if len(modules) == 0 {
 			return nil, fmt.Errorf("component holds no core module")
 		}
 	}
-	bin := &Binary{Arch: "wasm"}
-	var firstErr error
+	bin := &Binary{Arch: "wasm", NoLayout: true}
 	for i, mod := range modules {
 		m, err := bin.loadWasmModule(mod, uint64(sliceOffset(data, mod)), i, len(modules) > 1)
 		if err != nil {
-			if len(modules) == 1 {
-				return nil, err
-			}
-			// One unreadable adapter should not hide the program.
-			if firstErr == nil {
-				firstErr = fmt.Errorf("core module %d: %w", i, err)
-			}
-			continue
+			return nil, fmt.Errorf("core module %d: %w", i, err)
 		}
 		bin.wasm = append(bin.wasm, m)
 	}
-	if len(bin.wasm) == 0 {
-		return nil, firstErr
-	}
-	bin.finish()
 	return bin, nil
 }
 
@@ -121,13 +114,17 @@ func (b *Binary) loadWasmModule(data []byte, base uint64, index int, qualify boo
 	if len(data) < 8 || string(data[:4]) != "\x00asm" {
 		return nil, fmt.Errorf("not a wasm module")
 	}
+	if string(data[4:8]) != "\x01\x00\x00\x00" {
+		return nil, fmt.Errorf("unsupported wasm version or layer %x", data[4:8])
+	}
 	m := &wasmModule{data: data, base: base}
 	var (
-		importNames []string
-		nameSec     = map[uint64]string{}
-		moduleName  string
-		segs        []wasmSeg
-		memPages    uint64
+		importNames    []string
+		nameSec        = map[uint64]string{}
+		moduleName     string
+		segs           []wasmSeg
+		memPages       uint64
+		importedMemory bool
 	)
 	c := &wasmCursor{data: data, pos: 8}
 	for c.pos < len(data) && !c.fail {
@@ -151,17 +148,24 @@ func (b *Binary) loadWasmModule(data []byte, base uint64, index int, qualify boo
 				m.debug[name] = payload[sec.pos:]
 			}
 		case wasmSecImport:
-			importNames = parseWasmImports(sec)
+			importNames, memPages, importedMemory = parseWasmImports(sec)
+			if sec.fail || sec.pos != len(payload) {
+				return nil, fmt.Errorf("malformed wasm import section")
+			}
 		case wasmSecMemory:
-			if sec.uint() > 0 {
-				flags := sec.byte()
-				if pages := sec.uint(); !sec.fail && flags&4 == 0 {
-					memPages = pages
-				}
+			if sec.uint() > 0 && !importedMemory {
+				memPages = sec.limits()
+			}
+			if sec.fail {
+				return nil, fmt.Errorf("malformed wasm memory section")
 			}
 		case wasmSecCode:
 			m.codeStart = uint64(start)
-			for range sec.uint() {
+			count := sec.uint()
+			if sec.fail {
+				return nil, fmt.Errorf("malformed wasm code section")
+			}
+			for range count {
 				n := sec.uint()
 				bodyStart := start + sec.pos
 				sec.bytes(n)
@@ -234,8 +238,8 @@ func (b *Binary) loadWasmModule(data []byte, base uint64, index int, qualify boo
 	// An ordinary large constant inside the range is masked too, an
 	// inherent ambiguity of wasm's flat low address space.
 	var lo, hi int64
-	for _, s := range segs {
-		if lo == 0 || s.off < lo {
+	for i, s := range segs {
+		if i == 0 || s.off < lo {
 			lo = s.off
 		}
 		if end := s.off + int64(len(s.init)); end > hi {
@@ -256,7 +260,9 @@ func (b *Binary) loadWasmModule(data []byte, base uint64, index int, qualify boo
 	// low bits. Function bodies materialize such PCs as i64.const
 	// immediates (resumption points, function values); covering the PC
 	// space lets callers treat them as addresses.
-	b.addRange(wasmPCBase<<16, uint64(len(m.bodies))<<16)
+	if m.pcln != nil {
+		b.addRange(wasmPCBase<<16, uint64(len(m.bodies))<<16)
+	}
 	return m, nil
 }
 
@@ -489,7 +495,7 @@ func localsSize(body []byte) int {
 	c := &wasmCursor{data: body}
 	for range c.uint() {
 		c.uint() // count
-		c.byte() // value type
+		c.valueType()
 		// Checked inside the loop: the declared count is
 		// attacker-controlled and reads past the end are no-ops, so an
 		// unchecked loop would spin on a huge count in a short body.
@@ -533,11 +539,9 @@ func appendUleb(dst []byte, v uint64) []byte {
 	}
 }
 
-// parseWasmImports returns the names of imported functions as
-// "module.field", in function index order. Non-function imports are
-// skipped over.
-func parseWasmImports(sec *wasmCursor) []string {
-	var names []string
+// parseWasmImports records function names in index order and the
+// minimum size of memory zero when it is imported.
+func parseWasmImports(sec *wasmCursor) (names []string, pages uint64, hasMemory bool) {
 	for range sec.uint() {
 		module := sec.name()
 		field := sec.name()
@@ -546,12 +550,14 @@ func parseWasmImports(sec *wasmCursor) []string {
 			sec.uint()
 			names = append(names, module+"."+field)
 		case 0x01: // table
-			sec.byte()
-			sec.skipLimits()
+			sec.valueType()
+			sec.limits()
 		case 0x02: // memory
-			sec.skipLimits()
+			if min := sec.limits(); !hasMemory {
+				pages, hasMemory = min, true
+			}
 		case 0x03: // global
-			sec.byte()
+			sec.valueType()
 			sec.byte()
 		case 0x04: // tag
 			sec.byte()
@@ -560,10 +566,10 @@ func parseWasmImports(sec *wasmCursor) []string {
 			sec.fail = true
 		}
 		if sec.fail {
-			return nil
+			break
 		}
 	}
-	return names
+	return names, pages, hasMemory
 }
 
 // parseWasmNames reads the standard "name" custom section: the module
@@ -597,6 +603,7 @@ func parseWasmNames(sec *wasmCursor, out map[uint64]string) (module string) {
 func parseWasmData(sec *wasmCursor) []wasmSeg {
 	var segs []wasmSeg
 	for range sec.uint() {
+		var memory uint64
 		flags := sec.uint()
 		switch flags {
 		case 1: // passive
@@ -604,7 +611,7 @@ func parseWasmData(sec *wasmCursor) []wasmSeg {
 			continue
 		case 0, 2: // active
 			if flags == 2 {
-				sec.uint() // memory index
+				memory = sec.uint()
 			}
 		default:
 			return segs
@@ -612,9 +619,9 @@ func parseWasmData(sec *wasmCursor) []wasmSeg {
 		var off int64
 		switch sec.byte() {
 		case 0x41: // i32.const
-			off = sec.sint()
+			off = int64(uint32(sec.sint(32)))
 		case 0x42: // i64.const
-			off = sec.sint()
+			off = sec.sint(64)
 		default:
 			return segs
 		}
@@ -622,8 +629,11 @@ func parseWasmData(sec *wasmCursor) []wasmSeg {
 			return segs
 		}
 		init := sec.bytes(sec.uint())
-		if sec.fail || off < 0 {
+		if sec.fail {
 			return segs
+		}
+		if memory != 0 || off < 0 || off > 1<<63-1-int64(len(init)) {
+			continue
 		}
 		segs = append(segs, wasmSeg{off: off, init: init})
 	}
@@ -677,34 +687,39 @@ func isComponent(data []byte) bool {
 // coreModules returns every core module a component embeds, outermost
 // first, descending into nested components. Modules are stored whole,
 // so each one is returned as its own module binary, aliasing data.
-func coreModules(data []byte) [][]byte {
-	// A component nests components nests components; the limit is only
-	// there so a malformed file cannot recurse without end.
+func coreModules(data []byte) ([][]byte, error) {
 	const maxDepth = 8
-	var collect func(data []byte, depth int) [][]byte
-	collect = func(data []byte, depth int) [][]byte {
-		var out [][]byte
+	var out [][]byte
+	var collect func([]byte, int) error
+	collect = func(data []byte, depth int) error {
 		if depth > maxDepth {
-			return out
+			return fmt.Errorf("wasm component nesting exceeds %d", maxDepth)
+		}
+		if !isComponent(data) {
+			return fmt.Errorf("invalid nested wasm component header")
 		}
 		c := &wasmCursor{data: data, pos: 8}
-		for c.pos < len(data) && !c.fail {
+		for c.pos < len(data) {
 			id := c.byte()
-			size := c.uint()
-			payload := c.bytes(size)
+			payload := c.bytes(c.uint())
 			if c.fail {
-				return out
+				return fmt.Errorf("truncated wasm component section %d", id)
 			}
 			switch id {
 			case componentCoreModuleID:
 				out = append(out, payload)
 			case componentNestedID:
-				out = append(out, collect(payload, depth+1)...)
+				if err := collect(payload, depth+1); err != nil {
+					return err
+				}
 			}
 		}
-		return out
+		return nil
 	}
-	return collect(data, 0)
+	if err := collect(data, 0); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // wasmCursor reads LEB128-encoded wasm structures. Reads past the end
@@ -726,11 +741,16 @@ func (c *wasmCursor) byte() byte {
 	return b
 }
 
-// uint reads an unsigned LEB128.
-func (c *wasmCursor) uint() uint64 {
+// Counts, indices and section lengths are u32, even in a memory64 module.
+func (c *wasmCursor) uint() uint64 { return c.uleb(32) }
+
+func (c *wasmCursor) uleb(bits int) uint64 {
 	var v uint64
-	for shift := 0; shift < 64; shift += 7 {
+	for shift := 0; shift < bits; shift += 7 {
 		b := c.byte()
+		if left := bits - shift; left <= 7 && b>>left != 0 {
+			break
+		}
 		v |= uint64(b&0x7f) << shift
 		if b&0x80 == 0 {
 			return v
@@ -740,15 +760,21 @@ func (c *wasmCursor) uint() uint64 {
 	return 0
 }
 
-// sint reads a signed LEB128.
-func (c *wasmCursor) sint() int64 {
+func (c *wasmCursor) sint(bits int) int64 {
 	var v int64
-	for shift := 0; shift < 64; shift += 7 {
+	for shift := 0; shift < bits; shift += 7 {
 		b := c.byte()
+		// The unused bits of the final byte must match its sign.
+		if left := bits - shift; left <= 7 {
+			mask := byte(0x7f) << (left - 1) & 0x7f
+			if b&mask != 0 && b&mask != mask {
+				break
+			}
+		}
 		v |= int64(b&0x7f) << shift
 		if b&0x80 == 0 {
-			if b&0x40 != 0 && shift+7 < 64 {
-				v |= -1 << (shift + 7) // sign-extend
+			if b&0x40 != 0 {
+				v |= -1 << (shift + 7)
 			}
 			return v
 		}
@@ -773,11 +799,27 @@ func (c *wasmCursor) name() string {
 	return string(c.bytes(c.uint()))
 }
 
-// skipLimits skips a limits structure: flags, min, optional max.
-func (c *wasmCursor) skipLimits() {
-	flags := c.byte()
-	c.uint()
-	if flags&1 != 0 {
-		c.uint()
+// A typed reference includes a signed heap type after its prefix.
+func (c *wasmCursor) valueType() {
+	switch c.byte() {
+	case 0x63, 0x64:
+		c.sint(33)
 	}
+}
+
+// limits consumes table or memory limits and returns the memory32 minimum.
+func (c *wasmCursor) limits() uint64 {
+	flags := c.byte()
+	bits := 32
+	if flags&4 != 0 {
+		bits = 64
+	}
+	min := c.uleb(bits)
+	if flags&1 != 0 {
+		c.uleb(bits)
+	}
+	if bits == 64 {
+		return 0
+	}
+	return min
 }

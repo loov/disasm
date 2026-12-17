@@ -3,6 +3,9 @@ package objfile
 import (
 	"slices"
 	"testing"
+
+	"github.com/eliben/watgo"
+	"github.com/eliben/watgo/wasmir"
 )
 
 const wasmHeader = "\x00asm\x01\x00\x00\x00"
@@ -116,6 +119,105 @@ func TestWasmMemoryLanes(t *testing.T) {
 			if in.Text != want {
 				t.Errorf("got %q, want %q", in.Text, want)
 			}
+		}
+	}
+}
+
+func TestWasmInstructionMetadata(t *testing.T) {
+	// Redundant LEB groups are legal, and a long br_table crosses the
+	// single-byte limit for the body size and the code section size.
+	body := []byte{1, 1, 0x63, 0x80, 1, 0x41, 0x80, 0, 0x0e, 125}
+	body = append(body, make([]byte, 126)...)
+	body = append(body, 0x01, 0x0b)
+	bin, err := Parse(wrapWasmBody(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fn := &bin.Funcs[0]
+	for _, debug := range []bool{false, true} {
+		if debug {
+			fn.wasm.lines = &lines{}
+		}
+		insts, err := bin.Disassemble(fn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(insts) != 3 {
+			t.Fatalf("got %d instructions", len(insts))
+		}
+		next := fn.wasmBody().start + 5
+		for i, want := range []int{3, 128, 1} {
+			in := insts[i]
+			if in.Len != want || in.GNU != in.Text || !in.RefKnown || in.Call || in.HasRef {
+				t.Errorf("instruction %d = %+v, want length %d and native syntax", i, in, want)
+			}
+			if debug && in.Addr != next {
+				t.Errorf("instruction %d at %d, want file offset %d", i, in.Addr, next)
+			}
+			next += uint64(want)
+		}
+	}
+}
+
+func TestWasmCalls(t *testing.T) {
+	bin, err := Parse(wrapWasmBody([]byte{0, 0x10, 0, 0x11, 0, 0, 0x12, 0, 0x13, 0, 0, 0x14, 0, 0x15, 0, 0x0b}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	insts, err := bin.Disassemble(&bin.Funcs[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(insts) != 6 {
+		t.Fatalf("got %d calls", len(insts))
+	}
+	for i, in := range insts {
+		direct := i == 0 || i == 2
+		if !in.Call || in.HasRef != direct || in.Ref != 0 || direct && in.Text != in.Op+" func0" {
+			t.Errorf("call %d = %+v", i, in)
+		}
+	}
+}
+
+func TestWasmBulkMemory(t *testing.T) {
+	bin, err := Parse(wrapWasmBody([]byte{0, 0xfc, 8, 0, 0, 0xfc, 9, 0, 0x0b}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	insts, err := bin.Disassemble(&bin.Funcs[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(insts) != 2 || insts[0].Op != "memory.init" || insts[1].Op != "data.drop" {
+		t.Errorf("got %+v", insts)
+	}
+}
+
+// Keep the immediate walker in step with the instruction catalog. The
+// encoder supplies independent byte lengths for all canonical encodings.
+func TestWasmInstructionCatalog(t *testing.T) {
+	for kind, name := range wasmOpNames {
+		in := wasmir.Instruction{Kind: kind}
+		if kind == wasmir.InstrRefNull {
+			in.RefType = wasmir.ValueType{Kind: wasmir.ValueKindRef, Nullable: true, HeapType: wasmir.HeapType{Kind: wasmir.HeapKindFunc}}
+		}
+		code, err := watgo.EncodeWASM(&wasmir.Module{
+			Types: []wasmir.TypeDef{{Kind: wasmir.TypeDefKindFunc}},
+			Funcs: []wasmir.Function{{Body: []wasmir.Instruction{in, {Kind: wasmir.InstrEnd}}}},
+		})
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		bin, err := Parse(code)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body := bin.Funcs[0].Code()
+		c := wasmCursor{data: body, pos: localsSize(body)}
+		c.instruction(&in)
+		if c.fail || c.pos != len(body)-1 {
+			t.Errorf("%s: next offset %d in %x", name, c.pos, body)
 		}
 	}
 }

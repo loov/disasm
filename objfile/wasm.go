@@ -359,15 +359,15 @@ func (b *Binary) disassembleWasm(fn *Func) ([]Inst, error) {
 	}
 	f := module.Funcs[0]
 
-	// Addresses, by what the module's line table is keyed on.
-	var offsets []uint64
-	var blocks []int
-	switch {
-	case m.pcln != nil:
-		blocks = resumeBlocks(f.Body)
-	case m.lineTable() != nil:
-		offsets = instructionOffsets(m, fn, f)
+	offsets := instructionOffsets(fn.code, f.Body)
+	if offsets == nil {
+		return nil, fmt.Errorf("cannot locate wasm instructions in body")
 	}
+	var blocks []int
+	if m.pcln != nil {
+		blocks = resumeBlocks(f.Body)
+	}
+	useDWARF := blocks == nil && m.lineTable() != nil
 	index := int(fn.Addr) - m.imports
 
 	// The body's final end closes the function and is not an
@@ -376,28 +376,26 @@ func (b *Binary) disassembleWasm(fn *Func) ([]Inst, error) {
 	insts := make([]Inst, 0, len(body))
 	for i := range body {
 		in := &body[i]
-		inst := Inst{Op: wasmOpNames[in.Kind], Text: wasmInstText(in)}
+		inst := Inst{Op: wasmOpNames[in.Kind], Text: wasmInstText(in), RefKnown: true, Len: offsets[i+1] - offsets[i]}
 		switch {
-		case offsets != nil:
-			inst.Addr = offsets[i]
-			if i+1 < len(offsets) {
-				inst.Len = int(offsets[i+1] - offsets[i])
-			} else {
-				inst.Len = int(m.base + fn.wasmBody().start + fn.Size - offsets[i])
-			}
+		case useDWARF:
+			inst.Addr = m.base + fn.wasmBody().start + uint64(offsets[i])
 		case blocks != nil:
 			inst.Addr = uint64(wasmPCBase+index)<<16 | uint64(blocks[i])
 		default:
 			inst.Addr = uint64(i + 1)
 		}
-		if in.Kind == wasmir.InstrCall {
-			// ponytail: only plain call is symbolized; Go does not
-			// emit return_call or ref.func in function bodies.
-			inst.RefKnown, inst.Call, inst.Ref = true, true, uint64(in.FuncIndex)
-			if name, _ := m.lookup(uint64(in.FuncIndex)); name != "" {
-				inst.Text = "call " + name
+		switch in.Kind {
+		case wasmir.InstrCall, wasmir.InstrReturnCall:
+			inst.Call = true
+			if name, addr := m.lookup(uint64(in.FuncIndex)); name != "" {
+				inst.HasRef, inst.Ref = true, addr
+				inst.Text = inst.Op + " " + name
 			}
+		case wasmir.InstrCallIndirect, wasmir.InstrReturnCallIndirect, wasmir.InstrCallRef, wasmir.InstrReturnCallRef:
+			inst.Call = true
 		}
+		inst.GNU = inst.Text
 		insts = append(insts, inst)
 	}
 	return insts, nil
@@ -441,52 +439,104 @@ func resumeBlocks(body []wasmir.Instruction) []int {
 	return blocks
 }
 
-// instructionOffsets returns the file offset of every instruction in
-// the body, for looking up DWARF rows. Lengths come from re-encoding
-// each instruction, and the total is checked against the bytes the
-// function actually occupies: a module whose encoding differs from
-// watgo's (a non-canonical integer, an instruction it round-trips
-// differently) would otherwise shift every later offset silently. nil
-// when the body is unreadable or the check fails.
-func instructionOffsets(m *wasmModule, fn *Func, f wasmir.Function) []uint64 {
-	locals := localsSize(fn.code)
+// instructionOffsets returns byte positions relative to the body, including
+// the final end. watgo's IR has no offsets. Walk the original immediates once
+// so padded LEBs, section sizes and local declarations cannot distort lengths.
+func instructionOffsets(code []byte, body []wasmir.Instruction) []int {
+	locals := localsSize(code)
 	if locals < 0 {
 		return nil
 	}
-	// Encoding a body of just "end" gives the fixed cost of the wrapper
-	// module, so each instruction's length is what it adds to that.
-	empty, ok := encodedSize(f.Locals, []wasmir.Instruction{{Kind: wasmir.InstrEnd}})
-	if !ok {
-		return nil
-	}
-	body := fn.wasmBody()
-	offsets := make([]uint64, len(f.Body))
-	next := m.base + body.start + uint64(locals)
-	for i, instruction := range f.Body {
-		size, ok := encodedSize(f.Locals, []wasmir.Instruction{instruction, {Kind: wasmir.InstrEnd}})
-		if !ok {
+	c := wasmCursor{data: code, pos: locals}
+	offsets := make([]int, len(body))
+	for i := range body {
+		offsets[i] = c.pos
+		c.instruction(&body[i])
+		if c.fail {
 			return nil
 		}
-		offsets[i] = next
-		next += uint64(size - empty)
 	}
-	if next != m.base+body.start+body.size {
+	if c.pos != len(code) {
 		return nil
 	}
 	return offsets
 }
 
-// encodedSize is the size of a module holding one function with this
-// body; only differences between calls are meaningful.
-func encodedSize(locals []wasmir.ValueType, body []wasmir.Instruction) (int, bool) {
-	encoded, err := watgo.EncodeWASM(&wasmir.Module{
-		Types: []wasmir.TypeDef{{Kind: wasmir.TypeDefKindFunc}},
-		Funcs: []wasmir.Function{{Locals: locals, Body: body}},
-	})
-	if err != nil {
-		return 0, false
+// instruction consumes one instruction already decoded by watgo. For vectors
+// use the lengths of decoded slices so the walk is bounded by the IR.
+func (c *wasmCursor) instruction(in *wasmir.Instruction) {
+	switch c.byte() {
+	case 0xfb, 0xfc, 0xfd:
+		c.uint() // subopcode
 	}
-	return len(encoded), true
+	switch in.Kind {
+	case wasmir.InstrBlock, wasmir.InstrLoop, wasmir.InstrIf, wasmir.InstrTryTable:
+		if in.BlockTypeUsesIndex {
+			c.sint(33)
+		} else {
+			c.valueType()
+		}
+		if in.Kind == wasmir.InstrTryTable {
+			c.uint()
+			for range in.TryTableCatches {
+				if c.byte() < 2 {
+					c.uint()
+				} // tag
+				c.uint() // label
+			}
+		}
+	case wasmir.InstrSelect:
+		if in.SelectType != nil {
+			c.uint()
+			c.valueType()
+		}
+	case wasmir.InstrBrTable:
+		c.uint()
+		for range in.BranchTable {
+			c.uint()
+		}
+		c.uint() // default
+	case wasmir.InstrI32Const:
+		c.sint(32)
+	case wasmir.InstrI64Const:
+		c.sint(64)
+	case wasmir.InstrF32Const:
+		c.bytes(4)
+	case wasmir.InstrF64Const:
+		c.bytes(8)
+	case wasmir.InstrV128Const, wasmir.InstrI8x16Shuffle:
+		c.bytes(16)
+	case wasmir.InstrBrOnCast, wasmir.InstrBrOnCastFail:
+		c.byte()
+		c.uint()
+		c.sint(33)
+		c.sint(33)
+	case wasmir.InstrRefCast, wasmir.InstrRefTest, wasmir.InstrRefNull:
+		c.sint(33)
+	case wasmir.InstrCallIndirect, wasmir.InstrReturnCallIndirect,
+		wasmir.InstrMemoryInit, wasmir.InstrMemoryCopy, wasmir.InstrTableInit, wasmir.InstrTableCopy,
+		wasmir.InstrStructGet, wasmir.InstrStructGetS, wasmir.InstrStructGetU, wasmir.InstrStructSet,
+		wasmir.InstrArrayNewData, wasmir.InstrArrayNewElem, wasmir.InstrArrayNewFixed,
+		wasmir.InstrArrayInitData, wasmir.InstrArrayInitElem, wasmir.InstrArrayCopy:
+		c.uint()
+		c.uint()
+	default:
+		switch {
+		case wasmPlainOps[in.Kind]:
+		case wasmMemOps[in.Kind]:
+			if c.uint()&0x40 != 0 {
+				c.uint()
+			} // explicit memory
+			c.uleb(64)
+			if wasmMemLanes[in.Kind] {
+				c.byte()
+			}
+		case strings.Contains(wasmOpNames[in.Kind], "_lane"):
+			c.byte()
+		default:
+			c.uint() // remaining instructions take one index
+		}
+	}
 }
 
 // localsSize returns the byte length of the locals vector a function
@@ -517,6 +567,9 @@ func wrapWasmBody(body []byte) []byte {
 	mod := []byte("\x00asm\x01\x00\x00\x00")
 	mod = append(mod, 1, 4, 1, 0x60, 0, 0) // type section: () -> ()
 	mod = append(mod, 3, 2, 1, 0)          // function section: [type 0]
+	// Required for decoding memory.init and data.drop, even though the
+	// synthetic module has no data and we do not validate segment indices.
+	mod = append(mod, 12, 1, 0)
 	entry := appendUleb([]byte{1}, uint64(len(body)))
 	entry = append(entry, body...)
 	mod = append(mod, 10)

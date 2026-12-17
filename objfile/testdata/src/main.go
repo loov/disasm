@@ -2,8 +2,8 @@
 // disassembler and code view by hand or from tests. It cross-compiles to any
 // Go target, e.g.:
 //
-//	GOOS=linux GOARCH=amd64 go build -o testprog_amd64.exe ./testdata/testprog
-//	GOOS=linux GOARCH=arm64 go build -o testprog_arm64.exe ./testdata/testprog
+//	GOOS=linux GOARCH=amd64 go build -o testprog_amd64.exe ./objfile/testdata/src
+//	GOOS=linux GOARCH=arm64 go build -o testprog_arm64.exe ./objfile/testdata/src
 //
 // The functions are noinline and their results printed, so each survives as a
 // distinct symbol with a varied instruction mix: integer and floating-point

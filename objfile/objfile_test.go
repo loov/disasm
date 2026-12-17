@@ -2,13 +2,14 @@ package objfile
 
 import (
 	"bytes"
+	"cmp"
 	"debug/elf"
 	"encoding/binary"
 	"fmt"
 	"os"
-	"os/exec"
+
 	"path/filepath"
-	"runtime"
+
 	"slices"
 	"strings"
 	"sync"
@@ -21,7 +22,11 @@ func open(t *testing.T, path string) *Binary {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { bin.Close() })
+	t.Cleanup(func() {
+		if err := bin.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	return bin
 }
 
@@ -40,8 +45,8 @@ func TestFunc_ByName(t *testing.T) {
 	if bin.Func("no.such") != nil {
 		t.Error("Func found a function that does not exist")
 	}
-	if !slices.IsSortedFunc(bin.Funcs, func(x, y Func) int { return int(x.Addr - y.Addr) }) {
-		t.Error("Funcs not sorted by address")
+	if !slices.IsSortedFunc(bin.Funcs, func(x, y Func) int { return cmp.Or(cmp.Compare(x.Addr, y.Addr), cmp.Compare(x.Name, y.Name)) }) {
+		t.Error("Funcs not sorted by address and name")
 	}
 }
 
@@ -77,9 +82,8 @@ func TestLookup(t *testing.T) {
 	// every binary alike.
 	wrapper := bin.Func("runtime.morestack_noctxt.abi0")
 	if wrapper == nil {
-		t.Skip("no runtime.morestack_noctxt.abi0 in fixture")
-	}
-	if name, _ := bin.Lookup(wrapper.Addr); name != "runtime.morestack_noctxt.abi0" {
+		t.Error("no runtime.morestack_noctxt.abi0 in fixture")
+	} else if name, _ := bin.Lookup(wrapper.Addr); name != "runtime.morestack_noctxt.abi0" {
 		t.Errorf("Lookup(aliased) = %q, want the .abi0 alias", name)
 	}
 	// Data symbols resolve through Lookup too, and the Go section
@@ -104,7 +108,7 @@ func bssVar(t *testing.T, bin *Binary) uint64 {
 			return s.addr
 		}
 	}
-	t.Skip("no internal/cpu.doDerived in fixture")
+	t.Fatal("no internal/cpu.doDerived in fixture")
 	return 0
 }
 
@@ -172,9 +176,11 @@ func TestOpen_HostileInputs(t *testing.T) {
 				t.Fatal(err)
 			}
 			bin, err := Open(path)
-			if err == nil {
-				bin.Close()
-				t.Fatal("Open succeeded on hostile input")
+			if bin != nil {
+				defer bin.Close()
+			}
+			if bin != nil || err == nil {
+				t.Fatalf("expected nil binary and an error, got binary=%t err=%v", bin != nil, err)
 			}
 			if !strings.Contains(err.Error(), tt.want) {
 				t.Errorf("Open = %v, want error containing %q", err, tt.want)
@@ -278,6 +284,13 @@ func TestOpen_ELFWithoutPclntabSection(t *testing.T) {
 		t.Fatal("fixture has no .gopclntab section name to rename")
 	}
 	data[i] = 'X'
+	ef, err := elf.NewFile(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ef.Section(".gopclntab") != nil || ef.Section("Xgopclntab") == nil {
+		t.Fatal("failed to rename .gopclntab")
+	}
 	path := filepath.Join(t.TempDir(), "renamed")
 	if err := os.WriteFile(path, data, 0o700); err != nil {
 		t.Fatal(err)
@@ -315,13 +328,12 @@ func TestOpen_MachOUsesCompanionDWARF(t *testing.T) {
 	}
 
 	bin := open(t, path)
-	d, err := bin.dwarf()
-	if err != nil {
-		t.Fatal(err)
+	fn := bin.Func("main.main")
+	if fn == nil {
+		t.Fatal("missing main.main")
 	}
-	entry, err := d.Reader().Next()
-	if err != nil || entry == nil {
-		t.Fatalf("companion DWARF has no entries: %v", err)
+	if file, line := bin.PCToLine(fn.Addr); !strings.HasSuffix(file, "main.go") || line <= 0 {
+		t.Errorf("companion source %q:%d", file, line)
 	}
 }
 
@@ -335,9 +347,13 @@ func TestOpen_GoArchive(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	path := buildIn(t, dir, "p.a")
+	requireGo(t)
+	path := filepath.Join(dir, "p.a")
+	if err := buildGo(t.Context(), dir, "linux", "amd64", path, "", "."); err != nil {
+		t.Fatal(err)
+	}
 	bin := open(t, path)
-	if bin.Arch != runtime.GOARCH || !bin.NoLayout {
+	if bin.Arch != "amd64" || !bin.NoLayout {
 		t.Errorf("Arch = %q NoLayout = %v", bin.Arch, bin.NoLayout)
 	}
 	for _, name := range []string{"p.Add", "p.Greet"} {
@@ -366,24 +382,14 @@ func TestDisassemble_RV32CompressedJAL(t *testing.T) {
 	}
 }
 
-func buildIn(t *testing.T, dir, out string) string {
-	t.Helper()
-	path := filepath.Join(dir, out)
-	cmd := exec.Command("go", "build", "-o", path, ".")
-	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
-	if output, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("go build: %v\n%s", err, output)
-	}
-	return path
-}
-
 func TestOpen_Wasm_GoNames(t *testing.T) {
 	for _, goos := range []string{"wasip1", "js"} {
 		t.Run(goos, func(t *testing.T) {
 			bin := open(t, buildFixture(t, goos, "wasm", ""))
-			// The exact name proves pclntab recovery worked: the wasm
-			// name section alone only has sanitized names.
+			// The name section replaces slashes with underscores.
+			if !slices.ContainsFunc(bin.Funcs, func(f Func) bool { return strings.HasPrefix(f.Name, "internal/") }) {
+				t.Error("no unsanitized internal package name")
+			}
 			fn := bin.Func("main.main")
 			if fn == nil {
 				t.Fatal("main.main not found")

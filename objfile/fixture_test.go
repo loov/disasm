@@ -1,11 +1,14 @@
 package objfile
 
 import (
+	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"sync"
 	"testing"
+	"time"
 )
 
 // buildFixture compiles testdata/src for a target and returns the
@@ -13,9 +16,7 @@ import (
 // It skips the test when there is no go tool.
 func buildFixture(t *testing.T, goos, goarch, ldflags string) string {
 	t.Helper()
-	if _, err := exec.LookPath("go"); err != nil {
-		t.Skipf("go tool not available: %v", err)
-	}
+	requireGo(t)
 	key := goos + "/" + goarch + " " + ldflags
 	fixtures.mu.Lock()
 	once, ok := fixtures.builds[key]
@@ -25,10 +26,8 @@ func buildFixture(t *testing.T, goos, goarch, ldflags string) string {
 			if goos == "windows" {
 				out += ".exe"
 			}
-			cmd := exec.Command("go", "build", "-o", out, "-ldflags="+ldflags, "./testdata/src")
-			cmd.Env = append(os.Environ(), "GOOS="+goos, "GOARCH="+goarch, "CGO_ENABLED=0")
-			if output, err := cmd.CombinedOutput(); err != nil {
-				return "", &buildError{err, string(output)}
+			if err := buildGo(t.Context(), "", goos, goarch, out, ldflags, "./testdata/src"); err != nil {
+				return "", err
 			}
 			return out, nil
 		})
@@ -42,12 +41,25 @@ func buildFixture(t *testing.T, goos, goarch, ldflags string) string {
 	return path
 }
 
-type buildError struct {
-	err    error
-	output string
+func requireGo(t *testing.T) {
+	t.Helper()
+	if _, err := exec.LookPath("go"); err != nil {
+		t.Skipf("go tool not available: %v", err)
+	}
 }
 
-func (e *buildError) Error() string { return e.err.Error() + "\n" + e.output }
+func buildGo(parent context.Context, dir, goos, goarch, path, ldflags, pkg string) error {
+	ctx, cancel := context.WithTimeout(parent, 3*time.Minute)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "go", "build", "-o", path, "-ldflags="+ldflags, pkg)
+	cmd.Dir = dir
+	cmd.Env = append(cmd.Environ(), "GOOS="+goos, "GOARCH="+goarch, "CGO_ENABLED=0")
+	cmd.WaitDelay = 5 * time.Second
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("go build: %w\n%s", err, out)
+	}
+	return nil
+}
 
 var fixtures struct {
 	mu     sync.Mutex
@@ -63,6 +75,9 @@ func TestMain(m *testing.M) {
 	fixtures.dir = dir
 	fixtures.builds = map[string]func() (string, error){}
 	code := m.Run()
-	os.RemoveAll(dir)
+	if err := os.RemoveAll(dir); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		code = 1
+	}
 	os.Exit(code)
 }

@@ -191,21 +191,23 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 		// function entries and infers ARM literal pools from loads.
 		regions, mapped := b.arm32.section(b.textAt(addr))
 		for len(code) > 0 {
-			kind, end := regions.at(addr, addr+uint64(len(code)))
+			kind, n := regions.at(addr, len(code))
+			rest := code[n:]
+			code = code[:n]
 			switch kind {
 			case 't':
 				var dec thumbasm.Decoder
-				for addr < end {
-					inst, err := dec.Decode(code[:end-addr], addr)
+				for len(code) > 0 {
+					inst, err := dec.Decode(code, addr)
 					if err != nil {
-						undecodable(min(2, int(end-addr)))
+						undecodable(2)
 						continue
 					}
 					emitNative(inst.Len, inst.Mnemonic, inst.Text, inst.Call, inst.HasTarget, inst.Target)
 				}
 			case 'd':
-				for addr < end {
-					switch n := end - addr; {
+				for len(code) > 0 {
+					switch n := len(code); {
 					case n >= 4 && addr%4 == 0:
 						data(4)
 					case n >= 2 && addr%2 == 0:
@@ -218,16 +220,16 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 				start := addr
 				var pool map[int]bool
 				if !mapped {
-					pool = armPool(code[:end-addr])
+					pool = armPool(code)
 				}
-				for addr < end {
+				for len(code) > 0 {
 					if pool[int(addr-start)] {
 						data(4)
 						continue
 					}
-					inst, err := decodeLocked(&decodeMu.arm, func() (armasm.Inst, error) { return armasm.Decode(code[:end-addr], armasm.ModeARM) })
+					inst, err := decodeLocked(&decodeMu.arm, func() (armasm.Inst, error) { return armasm.Decode(code, armasm.ModeARM) })
 					if err != nil || inst.Len == 0 || inst.Op == 0 {
-						undecodable(min(4, int(end-addr)))
+						undecodable(4)
 						continue
 					}
 					symbol := resolve
@@ -240,6 +242,7 @@ func (b *Binary) Disassemble(fn *Func) ([]Inst, error) {
 					emit(inst.Len, inst.Op.String(), armasm.GoSyntax(inst, addr, symbol, reader), armasm.GNUSyntax(inst), call)
 				}
 			}
+			code = rest
 		}
 	case "avr":
 		for len(code) > 0 {

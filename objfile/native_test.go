@@ -242,3 +242,12 @@ func TestNativeConcurrent(t *testing.T) {
 		}
 	}
 }
+
+func TestARMRegionAtAddressLimit(t *testing.T) {
+	var arm armRegionsBuilder
+	arm.addMapping("$t", ^uint64(1))
+	regions, mapped := arm.regions().section(&textSection{addr: ^uint64(1), data: []byte{0x70, 0x47}})
+	if len(regions) != 1 || !mapped {
+		t.Fatal("lost final mapping")
+	}
+}

@@ -75,8 +75,11 @@ func (r *armRegions) section(sec *textSection) (regions armSection, mapped bool)
 	}
 	within := func(all []armRegion) armSection {
 		i, _ := slices.BinarySearchFunc(all, sec.addr, compareRegion)
-		j, _ := slices.BinarySearchFunc(all, sec.end(), compareRegion)
-		return all[i:j]
+		all = all[i:]
+		j, _ := slices.BinarySearchFunc(all, uint64(len(sec.data)), func(s armRegion, n uint64) int {
+			return cmp.Compare(s.addr-sec.addr, n)
+		})
+		return all[:j]
 	}
 	if m := within(r.mapping); len(m) > 0 {
 		return m, true
@@ -86,11 +89,10 @@ func (r *armRegions) section(sec *textSection) (regions armSection, mapped bool)
 
 func compareRegion(s armRegion, addr uint64) int { return cmp.Compare(s.addr, addr) }
 
-// at returns the kind of the region containing addr and where the next
-// region begins (or limit, whichever comes first). Addresses before the
-// first mapping symbol are taken as ARM code.
-func (r armSection) at(addr, limit uint64) (kind byte, end uint64) {
-	kind, end = 'a', limit
+// at returns the region kind and the number of bytes remaining up to
+// the next boundary. Measuring distances avoids wrapping end addresses.
+func (r armSection) at(addr uint64, remaining int) (kind byte, n int) {
+	kind, n = 'a', remaining
 	i, found := slices.BinarySearchFunc(r, addr, compareRegion)
 	if !found {
 		i--
@@ -102,10 +104,10 @@ func (r armSection) at(addr, limit uint64) (kind byte, end uint64) {
 	if i >= 0 {
 		kind = r[i].kind
 	}
-	if i+1 < len(r) && r[i+1].addr < end {
-		end = r[i+1].addr
+	if i+1 < len(r) && r[i+1].addr-addr < uint64(n) {
+		n = int(r[i+1].addr - addr)
 	}
-	return kind, end
+	return kind, n
 }
 
 // armPool finds the literal-pool words of an ARM-mode body from the

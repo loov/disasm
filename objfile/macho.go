@@ -114,6 +114,7 @@ func openMachO(data []byte) (*Binary, error) {
 		return nil, fmt.Errorf("no __text section")
 	}
 
+	bin.sortText()
 	// nlist_64: n_strx u32, n_type u8, n_sect u8, n_desc u16, n_value u64.
 	syms := sectionSlice(data, uint64(symoff), uint64(nsyms)*16)
 	strs := sectionSlice(data, uint64(stroff), uint64(strsize))

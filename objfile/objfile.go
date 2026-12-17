@@ -22,6 +22,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -52,7 +53,7 @@ type Binary struct {
 	byteOrder binary.ByteOrder
 	// syms are all symbols sorted by address, used to resolve addresses to names.
 	syms []sym
-	// ranges are the [start, end) virtual address ranges of the
+	// ranges are the inclusive virtual address ranges of the
 	// binary's loadable sections, used to recognize address-valued
 	// immediates.
 	ranges [][2]uint64
@@ -117,14 +118,18 @@ type textSection struct {
 	data []byte
 }
 
-func (s *textSection) end() uint64 { return s.addr + uint64(len(s.data)) }
-
 // addText records an executable section.
 func (b *Binary) addText(addr uint64, data []byte) {
 	if len(data) == 0 {
 		return
 	}
+	if uint64(len(data)-1) > ^addr {
+		data = data[:^addr+1]
+	}
 	b.texts = append(b.texts, textSection{addr: addr, data: data})
+}
+
+func (b *Binary) sortText() {
 	slices.SortFunc(b.texts, func(x, y textSection) int { return cmp.Compare(x.addr, y.addr) })
 }
 
@@ -136,7 +141,7 @@ func (b *Binary) textAt(addr uint64) *textSection {
 		}
 		return -1
 	})
-	if i > 0 && addr < b.texts[i-1].end() {
+	if i > 0 && addr-b.texts[i-1].addr < uint64(len(b.texts[i-1].data)) {
 		return &b.texts[i-1]
 	}
 	return nil
@@ -223,7 +228,7 @@ func (b *Binary) lineTable() *lines {
 // the binary.
 func (b *Binary) Contains(addr uint64) bool {
 	for _, r := range b.ranges {
-		if r[0] <= addr && addr < r[1] {
+		if r[0] <= addr && addr <= r[1] {
 			return true
 		}
 	}
@@ -264,14 +269,13 @@ func (b *Binary) symAt(addr uint64, kind symKind) (sym, bool) {
 		return -1
 	})
 	for i--; i >= 0; i-- {
-		s := b.syms[i]
-		if kind != symAny && s.kind != kind {
-			continue
+		s := &b.syms[i]
+		if s.last[kind] < addr {
+			break
 		}
-		if addr < s.addr+s.size {
-			return s, true
+		if (kind == symAny || s.kind == kind) && addr-s.addr < s.size {
+			return *s, true
 		}
-		return sym{}, false
 	}
 	return sym{}, false
 }
@@ -279,9 +283,9 @@ func (b *Binary) symAt(addr uint64, kind symKind) (sym, bool) {
 type symKind uint8
 
 const (
-	symText symKind = iota
+	symAny symKind = iota
 	symData
-	symAny
+	symText
 )
 
 type sym struct {
@@ -289,6 +293,7 @@ type sym struct {
 	addr uint64
 	size uint64 // zero when the format does not record sizes (Mach-O, PE)
 	kind symKind
+	last [2]uint64 // furthest address through this entry, for all symbols and data only
 }
 
 // Open maps the binary at path and parses it, detecting ELF, Mach-O,
@@ -384,8 +389,25 @@ var sectionMarkers = map[string]bool{
 }
 
 func (b *Binary) addSym(name string, addr, size uint64, kind symKind) {
-	if sectionMarkers[name] || addr == 0 {
+	if name == "" {
 		return
+	}
+	if sectionMarkers[name] {
+		if strings.HasPrefix(name, "runtime.") {
+			return
+		}
+		if size == 0 {
+			for _, r := range b.ranges {
+				if addr == r[0] || addr-1 == r[1] && addr != 0 {
+					return
+				}
+			}
+		}
+	}
+	if n, ok := strings.CutPrefix(name, "runtime.text."); ok {
+		if _, err := strconv.ParseUint(n, 10, 64); err == nil {
+			return
+		}
 	}
 	b.syms = append(b.syms, sym{name: Demangle(name), addr: addr, size: size, kind: kind})
 }
@@ -397,22 +419,13 @@ func (b *Binary) addRange(addr, size uint64) {
 	if size == 0 {
 		return
 	}
-	end := addr + size
-	if end < addr {
-		end = ^uint64(0)
-	}
-	b.ranges = append(b.ranges, [2]uint64{addr, end})
+	b.ranges = append(b.ranges, [2]uint64{addr, addr + min(size-1, ^addr)})
 }
 
-// Demangle turns a C++ or Rust symbol into the name it had in the
-// source, signature and all, so that overloads stay apart. Anything that
-// isn't a mangled name, which is every Go and C symbol, is returned unchanged.
-// Rust has two schemes: the older one looks like C++ ("_ZN4prog8sum_ints
-// 17h<hash>E"), the current one has its own prefix.
+// Demangle decodes Itanium C++ and Rust names when recognized.
+// MSVC names pass through unchanged. Results can be ambiguous, for
+// example when a legacy Rust symbol loses its hash suffix.
 func Demangle(name string) string {
-	if !strings.HasPrefix(name, "_Z") && !strings.HasPrefix(name, "_R") {
-		return name
-	}
 	return demangle.Filter(name)
 }
 
@@ -524,44 +537,75 @@ func (b *Binary) finish() {
 			return true
 		})
 	}
+	// Reject incomplete bodies before choosing the largest alias.
+	b.syms = slices.DeleteFunc(b.syms, func(s sym) bool {
+		if s.kind != symText {
+			return false
+		}
+		sec := b.textAt(s.addr)
+		return sec == nil || s.size > uint64(len(sec.data))-(s.addr-sec.addr)
+	})
 	// The last symbol at or before an address wins a lookup; ties are
 	// broken by name so aliases (f and f.abi0) resolve the same way in
 	// every binary. A function known to both the symbol table and the
 	// pclntab keeps the larger extent, the pclntab's: it runs to the
 	// next function, covering the alignment padding.
 	slices.SortFunc(b.syms, func(x, y sym) int {
-		return cmp.Or(cmp.Compare(x.addr, y.addr), cmp.Compare(x.name, y.name), cmp.Compare(y.size, x.size))
+		return cmp.Or(cmp.Compare(x.addr, y.addr), cmp.Compare(x.name, y.name), cmp.Compare(x.kind, y.kind), cmp.Compare(y.size, x.size))
 	})
 	b.syms = slices.CompactFunc(b.syms, func(x, y sym) bool {
 		return x.addr == y.addr && x.name == y.name && x.kind == y.kind
 	})
+	// Walk equal-address groups together so even large alias sets
+	// have just one next address per kind.
+	var next [3]uint64
+	ntext := 0
+	for end := len(b.syms); end > 0; {
+		start := end - 1
+		addr := b.syms[start].addr
+		for start > 0 && b.syms[start-1].addr == addr {
+			start--
+		}
+		group := b.syms[start:end]
+		for i := range group {
+			s := &group[i]
+			if s.kind == symText {
+				ntext++
+			}
+			if s.size != 0 {
+				continue
+			}
+			if s.kind == symText {
+				sec := b.textAt(addr)
+				s.size = uint64(len(sec.data)) - (addr - sec.addr)
+			} else {
+				for _, r := range b.ranges {
+					if r[0] <= addr && addr <= r[1] {
+						s.size = r[1] - addr + 1
+						break
+					}
+				}
+			}
+			if limit := next[s.kind]; limit > addr {
+				s.size = min(s.size, limit-addr)
+			}
+		}
+		for _, s := range group {
+			next[s.kind] = addr
+		}
+		end = start
+	}
+	var last [2]uint64
 	for i := range b.syms {
 		s := &b.syms[i]
-		if s.size != 0 {
-			continue
-		}
-		var end uint64
-		if sec := b.textAt(s.addr); sec != nil && s.kind == symText {
-			end = sec.end()
-		} else {
-			for _, r := range b.ranges {
-				if r[0] <= s.addr && s.addr < r[1] {
-					end = r[1]
-					break
-				}
+		if s.size > 0 {
+			end := s.addr + min(s.size-1, ^s.addr)
+			last[symAny] = max(last[symAny], end)
+			if s.kind == symData {
+				last[symData] = max(last[symData], end)
 			}
 		}
-		for _, next := range b.syms[i+1:] {
-			if next.addr != s.addr && next.kind == s.kind {
-				if end == 0 || next.addr < end {
-					end = next.addr
-				}
-				break
-			}
-		}
-		if s.addr < end {
-			s.size = end - s.addr
-		}
+		s.last = last
 	}
 
 	if b.texts == nil {
@@ -572,13 +616,12 @@ func (b *Binary) finish() {
 		})
 		return
 	}
-	b.Funcs = make([]Func, 0, len(b.syms))
+	b.Funcs = make([]Func, 0, ntext)
 	for _, s := range b.syms {
-		if s.kind == symText && b.textAt(s.addr) != nil {
+		if s.kind == symText {
 			b.Funcs = append(b.Funcs, Func{Name: s.name, Addr: s.addr, Size: s.size, bin: b})
 		}
 	}
-	b.Funcs = slices.Clip(b.Funcs)
 }
 
 // pclntabMagics are the little-endian header magics of pclntab versions.
@@ -767,6 +810,7 @@ func openELF(r *bytes.Reader, data []byte) (*Binary, error) {
 		return nil, fmt.Errorf("no executable section")
 	}
 
+	bin.sortText()
 	var arm32 armRegionsBuilder
 	err = elfSymbols(ef, data, func(s elfSym) bool {
 		switch elf.ST_TYPE(s.info) {
@@ -862,6 +906,7 @@ func openPE(r *bytes.Reader, data []byte) (*Binary, error) {
 		return nil, fmt.Errorf("no executable section")
 	}
 
+	bin.sortText()
 	// COFF symbol values are offsets within their 1-based section.
 	for _, s := range pf.Symbols {
 		if s.SectionNumber <= 0 || int(s.SectionNumber) > len(pf.Sections) {

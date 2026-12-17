@@ -480,6 +480,9 @@ func (p *parser) postfix() (*node, error) {
 	for {
 		switch {
 		case p.accept(tOp, "["):
+			// Bit positions are decimal even in XML bit-pattern conditions.
+			bitsMode := p.bitsMode
+			p.bitsMode = false
 			hi, err := p.expr()
 			if err != nil {
 				return nil, err
@@ -510,6 +513,7 @@ func (p *parser) postfix() (*node, error) {
 			if err := p.expect(tOp, "]"); err != nil {
 				return nil, err
 			}
+			p.bitsMode = bitsMode
 		case p.accept(tOp, "."):
 			n = &node{op: "member", s: p.next().s, args: []*node{n}}
 		default:

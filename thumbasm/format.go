@@ -447,13 +447,20 @@ func (f *formatter) symbol(sym string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		if r == 15 && f.enc.mnemonic == "VMRS" {
-			return "apsr_nzcv", nil // VMRS APSR_nzcv, FPSCR
+		if r == 15 && (f.enc.mnemonic == "VMRS" || f.enc.mnemonic == "MRC") {
+			return "apsr_nzcv", nil
 		}
 		return regNames[r&15], nil
 	}
 	if out, ok, err := f.fpSymbol(sym); ok || err != nil {
 		return out, err
+	}
+	// Saturating conversions to unsigned elements take signed inputs.
+	if sym == "<type>" {
+		switch f.enc.mnemonic {
+		case "VQSHLU", "VQSHRUN", "VQRSHRUN":
+			return "s", nil
+		}
 	}
 	if t, ok := f.enc.tables[sym]; ok {
 		return f.fromTable(sym, t)
@@ -625,7 +632,8 @@ func (f *formatter) fpSymbol(sym string) (string, bool, error) {
 			// individual lanes, register spacing, or a table instead.
 			single, ok := f.env.get("single_regs")
 			if !ok {
-				return f.simdList(), true, nil
+				list, err := f.simdList()
+				return list, true, err
 			}
 			if !single.truthy() {
 				prefix = "d"
@@ -718,7 +726,7 @@ func (f *formatter) fpSymbol(sym string) (string, bool, error) {
 	return name, true, nil
 }
 
-func (f *formatter) simdList() string {
+func (f *formatter) simdList() (string, error) {
 	var names []string
 	lane := ""
 	if index, ok := f.env.get("index"); ok {
@@ -726,7 +734,12 @@ func (f *formatter) simdList() string {
 	} else if _, all := f.env.get("T"); all {
 		lane = "[]"
 	}
+	overflow := false
 	add := func(first, count int64) {
+		if first+count > 32 {
+			overflow = true
+			return
+		}
 		for i := range count {
 			names = append(names, fmt.Sprintf("d%d%s", first+i, lane))
 		}
@@ -745,7 +758,10 @@ func (f *formatter) simdList() string {
 			}
 		}
 	}
-	return "{" + strings.Join(names, ", ") + "}"
+	if overflow {
+		return "", errReject
+	}
+	return "{" + strings.Join(names, ", ") + "}", nil
 }
 
 func fmtFloat(v float64) string {

@@ -82,7 +82,12 @@ func TestDecode(t *testing.T) {
 		{[]uint16{0xe850, 0x1f00}, 0, "ldrex r1, [r0]", 0},
 		{[]uint16{0xe840, 0x1200}, 0, "strex r2, r1, [r0]", 0},
 		{[]uint16{0xf000, 0x8003}, 0x1000, "beq.w 0x100a", 0x100a},
+		{[]uint16{0xee92, 0xfe5f}, 0, "mrc p14, #4, apsr_nzcv, c2, c15, #2", 0},
 		// Advanced SIMD.
+		{[]uint16{0xef88, 0x0011}, 0, "vshr.s8 d0, d1, #8", 0},
+		{[]uint16{0xff88, 0x0611}, 0, "vqshlu.s8 d0, d1, #0", 0},
+		{[]uint16{0xff88, 0x0810}, 0, "vqshrun.s16 d0, q0, #8", 0},
+		{[]uint16{0xff88, 0x0850}, 0, "vqrshrun.s16 d0, q0, #8", 0},
 		{[]uint16{0xefa0, 0x0847}, 0, "vmul.i32 d0, d0, d7[0]", 0},
 		{[]uint16{0xef88, 0x0a10}, 0, "vmovl.s8 q0, d0", 0},
 		{[]uint16{0xef98, 0x0a10}, 0, "vshll.s16 q0, d0, #8", 0},
@@ -301,5 +306,13 @@ func TestNegatedMembership(t *testing.T) {
 		if err != nil || got.truthy() != (i != 1 && i != 2 && i != 4) {
 			t.Errorf("imm3H = %03b: got %v, %v", i, got, err)
 		}
+	}
+}
+
+func TestSIMDRegisterOverflow(t *testing.T) {
+	var d Decoder
+	// VLD3 with d31 as the first of three D registers is UNPREDICTABLE.
+	if inst, err := d.Decode([]byte{0xe9, 0xf9, 0x63, 0xfe}, 0); err != errUnknown || inst.Len != 4 {
+		t.Fatalf("out-of-range register list: %+v, %v", inst, err)
 	}
 }

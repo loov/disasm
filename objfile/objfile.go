@@ -3,9 +3,10 @@
 // code, symbol lookups, source positions from the Go pclntab or DWARF,
 // and a disassembler for the code.
 //
-// A binary is memory-mapped, and Open reads only its headers and symbol
-// tables; line tables are parsed per compilation unit on first use.
-// All methods are safe for concurrent use after Open.
+// Open reads files on Darwin and Linux and reads them into memory elsewhere.
+// It indexes symbols and may scan data sections or rebuild wasm memory for
+// Go line tables. DWARF lines are read on demand. The first disassembly of
+// Xtensa code scans functions for literal pools.
 package objfile
 
 import (
@@ -16,6 +17,7 @@ import (
 	"debug/macho"
 	"debug/pe"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -26,11 +28,11 @@ import (
 	"github.com/ianlancetaylor/demangle"
 )
 
-// Binary is a loaded executable, backed by a read-only memory mapping
-// of the file. Close releases the mapping; Func.Code slices become
-// invalid afterwards.
+// Binary is a read-only executable. After Open or Parse, callers may use
+// it concurrently until Close. Treat exported fields, returned pointers
+// and slices as read-only.
 type Binary struct {
-	Arch string // GOARCH name, e.g. "amd64"
+	Arch string // GOARCH name or an additional target such as avr, riscv32 or xtensa
 	// Funcs are the functions inside the text section, sorted by
 	// address, then name. Names are not unique: a Go ABI wrapper shares
 	// the name of the function it wraps.
@@ -78,6 +80,7 @@ type Binary struct {
 	// wasm holds the core modules of a wasm file; nil otherwise.
 	wasm []*wasmModule
 
+	closeMu      sync.Mutex
 	closeMapping func() error
 }
 
@@ -99,7 +102,7 @@ type Func struct {
 // must not be modified.
 func (f *Func) Code() []byte {
 	if f.code != nil {
-		return f.code
+		return slices.Clip(f.code)
 	}
 	sec := f.bin.textAt(f.Addr)
 	if sec == nil {
@@ -139,14 +142,20 @@ func (b *Binary) textAt(addr uint64) *textSection {
 	return nil
 }
 
-// Close releases the file mapping.
+// Close releases the file mapping. Finish all reads, including uses of
+// Code slices, before calling Close. Concurrent Close calls are safe.
+// A failed unmap may be retried.
 func (b *Binary) Close() error {
+	b.closeMu.Lock()
+	defer b.closeMu.Unlock()
 	if b.closeMapping == nil {
 		return nil
 	}
-	err := b.closeMapping()
+	if err := b.closeMapping(); err != nil {
+		return err
+	}
 	b.closeMapping = nil
-	return err
+	return nil
 }
 
 // Func returns the function called name, or nil. When several share
@@ -284,6 +293,8 @@ type sym struct {
 
 // Open maps the binary at path and parses it, detecting ELF, Mach-O,
 // PE, WebAssembly and Go compile archives from the magic bytes.
+// Keep the opened file intact until Close. Truncating a mapped file can
+// crash the process. Replace it atomically or use Parse on a private copy.
 func Open(path string) (*Binary, error) {
 	data, closeMapping, err := mmapFile(path)
 	if err != nil {
@@ -291,7 +302,7 @@ func Open(path string) (*Binary, error) {
 	}
 	bin, err := Parse(data)
 	if err != nil {
-		_ = closeMapping()
+		err = errors.Join(err, closeMapping())
 		return nil, fmt.Errorf("%q: %w", path, err)
 	}
 	bin.closeMapping = closeMapping
@@ -355,7 +366,7 @@ func sectionSlice(data []byte, off, size uint64) []byte {
 	if off > uint64(len(data)) || size > uint64(len(data))-off {
 		return nil
 	}
-	return data[off : off+size]
+	return data[off : off+size : off+size]
 }
 
 // sectionMarkers are linker boundary symbols; they are not functions or

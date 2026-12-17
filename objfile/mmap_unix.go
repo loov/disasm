@@ -23,10 +23,13 @@ func mmapFile(path string) (data []byte, close func() error, err error) {
 	if info.Size() == 0 {
 		return nil, func() error { return nil }, nil
 	}
+	if info.Size() > int64(^uint(0)>>1) {
+		return nil, nil, &os.PathError{Op: "mmap", Path: path, Err: syscall.EFBIG}
+	}
 	data, err = syscall.Mmap(int(f.Fd()), 0, int(info.Size()),
 		syscall.PROT_READ, syscall.MAP_SHARED)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, &os.PathError{Op: "mmap", Path: path, Err: err}
 	}
 	return data, func() error { return syscall.Munmap(data) }, nil
 }

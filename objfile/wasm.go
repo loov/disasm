@@ -211,8 +211,10 @@ func (b *Binary) loadWasmModule(data []byte, base uint64, index int, qualify boo
 	for i := range m.bodies {
 		m.names[m.imports+i] = Demangle(nameSec[uint64(m.imports+i)])
 	}
+	var pcs [][2]uint64
 	if image := wasmImage(segs); image != nil {
-		if t := findWasmLineTable(image, len(m.bodies)); t != nil {
+		var t *pclntab
+		if t, pcs = findWasmLineTable(image, len(m.bodies)); t != nil {
 			// On wasm a function's pclntab entry is its position in
 			// code-section order, so the i-th entry names the i-th
 			// defined function; a count mismatch means the layout
@@ -265,13 +267,11 @@ func (b *Binary) loadWasmModule(data []byte, base uint64, index int, qualify boo
 	if lo < hi {
 		b.addRange(uint64(lo), uint64(hi-lo))
 	}
-	// Go wasm PCs encode a function as wasmPCBase plus its position in
-	// the code section, shifted left by 16, with a block index in the
-	// low bits. Function bodies materialize such PCs as i64.const
-	// immediates (resumption points, function values); covering the PC
-	// space lets callers treat them as addresses.
-	if m.pcln != nil {
-		b.addRange(wasmPCBase<<16, uint64(len(m.bodies))<<16)
+	// Go function bodies materialize PCs as i64.const immediates
+	// (resumption points, function values); covering the PC space lets
+	// callers treat them as addresses.
+	for _, r := range pcs {
+		b.addRange(r[0], r[1])
 	}
 	return m, nil
 }

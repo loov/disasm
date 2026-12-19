@@ -461,7 +461,9 @@ func (b *Binary) loadPclntab(pclntab, textMap []byte) {
 
 // findWasmLineTable scans a reconstructed linear-memory image for a Go
 // pclntab and returns a table addressed by wasm PCs, or nil when there
-// is no usable table.
+// is no usable table. pcs are the (start, size) ranges of the PC
+// constants the module's code materializes (return addresses, function
+// values), in the linker's own encoding.
 //
 // On GOARCH=wasm a PC is the function index plus wasmPCBase, shifted
 // left 16, with the resume-point block in the low bits. That is the PC
@@ -469,26 +471,79 @@ func (b *Binary) loadPclntab(pclntab, textMap []byte) {
 // function entries unshifted, so the table would place every block
 // after the first inside the following function. Scaling the stored
 // entries, and only those, puts them back in PC space, leaving the
-// deltas to count blocks.
+// deltas to count blocks. Go 1.28 encodes a PC as 1<<63 plus the
+// function index from zero, shifted left 16.
 //
 // On GOARCH=wasm32 (4-byte pointers) each function owns a run of
 // logical PCs starting at its entry, one per resume point, so the
 // table is usable as stored.
-func findWasmLineTable(image []byte, bodies int) *pclntab {
+func findWasmLineTable(image []byte, bodies int) (t *pclntab, pcs [][2]uint64) {
 	if bodies == 0 {
-		return nil
+		return nil, nil
 	}
 	for tab := range pclntabCandidates(image) {
 		t, err := parsePclntab(tab, 0)
 		if err != nil || t.nfunc != bodies || t.ver < 118 || t.order != binary.LittleEndian || !wasmFuncsValid(t) {
 			continue
 		}
-		if t.ptrsize == 4 && wasm32EntriesValid(t) ||
-			t.ptrsize == 8 && bodies < 1<<16-wasmPCBase && scaleWasmEntries(t) {
-			return t
+		switch {
+		case t.ptrsize == 4 && wasm32EntriesValid(t):
+			return t, wasm32PCs(image, t)
+		case t.ptrsize == 8 && bodies < 1<<16-wasmPCBase:
+			if base, ok := scaleWasmEntries(t); ok {
+				start := uint64(wasmPCBase) << 16
+				if base == 0 {
+					start = 1 << 63
+				}
+				return t, [][2]uint64{{start, uint64(bodies) << 16}}
+			}
 		}
 	}
-	return nil
+	return nil, nil
+}
+
+// wasm32PCs returns the ranges of wasm32 PC constants: logical PCs from
+// the text start, and the 8-byte continuations that pair a PC with its
+// function's 1-based table handle in the high word. The continuations
+// are covered as one range, which also spans values whose low word lies
+// outside the text; per-handle ranges would make Contains linear in the
+// function count.
+func wasm32PCs(image []byte, t *pclntab) [][2]uint64 {
+	text, ok := wasm32TextStart(image, t)
+	if !ok {
+		return nil
+	}
+	span := t.entry(t.nfunc)
+	return [][2]uint64{
+		{text, span},
+		{1<<32 | text, uint64(t.nfunc-1)<<32 + span},
+	}
+}
+
+// wasm32TextStart finds the absolute PC of the first function. The
+// pclntab stores entries relative to a text start it leaves zero, but
+// the linker's runtime.wasmFuncEntry table holds a zero for the nil
+// handle followed by every absolute entry PC in pclntab order.
+func wasm32TextStart(image []byte, t *pclntab) (uint64, bool) {
+	n := t.nfunc + 1
+	word := func(p, k int) uint64 { return uint64(binary.LittleEndian.Uint32(image[p+4*k:])) }
+	for p := 0; p+4*n <= len(image); p += 4 {
+		if word(p, 0) != 0 || word(p, 1) < t.entry(0) {
+			continue
+		}
+		text := word(p, 1) - t.entry(0)
+		if text+t.entry(t.nfunc) > 1<<32 {
+			continue
+		}
+		k := 1
+		for k < n && word(p, k) == text+t.entry(k-1) {
+			k++
+		}
+		if k == n {
+			return text, true
+		}
+	}
+	return 0, false
 }
 
 // wasmFuncsValid verifies that each _func lies inside funcdata and
@@ -519,18 +574,19 @@ func wasm32EntriesValid(t *pclntab) bool {
 }
 
 // scaleWasmEntries shifts the Go 1.18+ uint32 entries of a GOARCH=wasm
-// table into PC space. Go 1.28 numbers functions from zero; earlier
-// releases from wasmPCBase. Either way the result uses wasmPCBase.
-// Verify the entire layout before writing into the image. An invalid
-// candidate can overlap the real table later in memory.
-func scaleWasmEntries(t *pclntab) bool {
-	base := t.entry(0)
+// table into PC space and returns the stored base. Go 1.28 numbers
+// functions from zero; earlier releases from wasmPCBase. Either way the
+// result uses wasmPCBase. Verify the entire layout before writing into
+// the image. An invalid candidate can overlap the real table later in
+// memory.
+func scaleWasmEntries(t *pclntab) (base uint64, ok bool) {
+	base = t.entry(0)
 	if base != 0 && base != wasmPCBase {
-		return false
+		return 0, false
 	}
 	for i := range t.nfunc + 1 {
 		if t.entry(i) != base+uint64(i) {
-			return false
+			return 0, false
 		}
 	}
 	for i := range t.nfunc {
@@ -539,7 +595,7 @@ func scaleWasmEntries(t *pclntab) bool {
 		t.order.PutUint32(t.fn(i), pc)
 	}
 	t.order.PutUint32(t.functab[8*t.nfunc:], uint32(wasmPCBase+t.nfunc)<<16)
-	return true
+	return base, true
 }
 
 // finish sorts symbols, drops duplicates, infers missing sizes up to the

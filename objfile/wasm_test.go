@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -365,7 +366,69 @@ func TestWasmLegacyPclntab(t *testing.T) {
 	for i, v := range map[int]uint32{8: 1, 32: 40, 36: 40, 40: wasmPCBase, 44: 12, 48: wasmPCBase + 1, 52: wasmPCBase} {
 		binary.LittleEndian.PutUint32(legacy[i:], v)
 	}
-	if findWasmLineTable(legacy, 1) != nil {
+	if tab, _ := findWasmLineTable(legacy, 1); tab != nil {
 		t.Error("interpreted legacy table as Go 1.18+")
+	}
+}
+
+// TestWasmPCConstants checks that the Go PCs function bodies embed as
+// i64.const immediates fall inside Contains, in each linker encoding.
+func TestWasmPCConstants(t *testing.T) {
+	// n bounds the function index or handle.
+	isPC := map[string]func(v, n uint64) bool{
+		// Go 1.27 and earlier: (0x1000 + index) << 16.
+		"old": func(v, n uint64) bool { return v>>16 >= wasmPCBase && v>>16-wasmPCBase < n },
+		// Go 1.28: 1<<63 + index<<16.
+		"wasm": func(v, n uint64) bool { return v>>63 == 1 && (v<<1)>>17 < n },
+		// wasm32: handle<<32 | logical PC, with the text at the top.
+		"wasm32": func(v, n uint64) bool { return v>>32 != 0 && v>>32 <= n && uint32(v) >= 0xff000000 },
+	}
+	for _, tc := range []struct {
+		name, kind string
+		path       func(t *testing.T) string
+	}{
+		{"testprog_wasip1", "old", func(*testing.T) string { return "testdata/testprog_wasip1.wasm" }},
+		// Built by the current toolchain: either encoding.
+		{"fixture", "", func(t *testing.T) string { return buildFixture(t, "wasip1", "wasm", "") }},
+		{"testprog_wasip1_wasm32", "wasm32", func(*testing.T) string { return "testdata/testprog_wasip1_wasm32.wasm" }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			bin := open(t, tc.path(t))
+			kind := tc.kind
+			if kind == "" {
+				// A wrong guess finds no constants of that kind.
+				kind = "wasm"
+				if bin.Contains(wasmPCBase << 16) {
+					kind = "old"
+				}
+			}
+			found := 0
+			for i := range bin.Funcs {
+				insts, err := bin.Disassemble(&bin.Funcs[i])
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, in := range insts {
+					text, ok := strings.CutPrefix(in.Text, "i64.const ")
+					if !ok {
+						continue
+					}
+					v, err := strconv.ParseInt(text, 10, 64)
+					if err != nil || !isPC[kind](uint64(v), uint64(len(bin.Funcs))) {
+						continue
+					}
+					found++
+					if !bin.Contains(uint64(v)) {
+						t.Errorf("%s: PC constant %#x not in Contains", bin.Funcs[i].Name, uint64(v))
+					}
+				}
+			}
+			if found == 0 {
+				t.Errorf("no %s PC constants found", kind)
+			}
+			if kind != "old" && bin.Contains(wasmPCBase<<16) {
+				t.Errorf("%s claims the pre-1.28 PC range", kind)
+			}
+		})
 	}
 }

@@ -234,7 +234,9 @@ func TestWasmResumePCs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bin.wasm[0].pcln = &pclntab{}
+	// A table holding the function's entry selects resume-point PCs.
+	functab := binary.LittleEndian.AppendUint32(nil, wasmPCBase<<16)
+	bin.wasm[0].pcln = &pclntab{ver: 120, order: binary.LittleEndian, functab: functab}
 	insts, err := bin.Disassemble(&bin.Funcs[0])
 	if err != nil {
 		t.Fatal(err)

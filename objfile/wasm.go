@@ -42,8 +42,8 @@ const (
 )
 
 // wasmPCBase is the first function "address" the Go linker assigned on
-// wasm before Go 1.28 (funcValueOffset in cmd/link). Go 1.28 starts at
-// zero; wasm pclntabs from both are mapped onto this base.
+// GOARCH=wasm before Go 1.28 (funcValueOffset in cmd/link). Go 1.28
+// starts at zero; wasm pclntabs from both are mapped onto this base.
 const wasmPCBase = 0x1000
 
 // wasmModule is one core module and what it takes to read code out of
@@ -295,7 +295,7 @@ func (m *wasmModule) funcFile(index uint64) string {
 	}
 	i := index - uint64(m.imports)
 	if m.pcln != nil {
-		file, _ := m.pcToLine((wasmPCBase + i) << 16)
+		file, _ := m.pcToLine(m.pcln.entry(int(i)))
 		return file
 	}
 	return m.lineTable().DeclFile(m.base + m.bodies[i].start)
@@ -419,7 +419,7 @@ func (b *Binary) disassembleWasm(fn *Func) ([]Inst, error) {
 		case useDWARF:
 			inst.Addr = m.base + fn.wasmBody().start + uint64(offsets[i])
 		case blocks != nil:
-			inst.Addr = uint64(wasmPCBase+index)<<16 | uint64(blocks[i])
+			inst.Addr = m.pcln.entry(index) + uint64(blocks[i])
 		default:
 			inst.Addr = uint64(i + 1)
 		}

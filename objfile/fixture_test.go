@@ -6,6 +6,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -45,6 +47,26 @@ func requireGo(t *testing.T) {
 	t.Helper()
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skipf("go tool not available: %v", err)
+	}
+}
+
+// goPorts lists the GOOS/GOARCH pairs the go tool supports.
+var goPorts = sync.OnceValues(func() ([]string, error) {
+	out, err := exec.Command("go", "tool", "dist", "list").Output()
+	return strings.Fields(string(out)), err
+})
+
+// requirePort skips when the go tool cannot build for target, such as
+// wasip1/wasm32 before Go 1.28.
+func requirePort(t *testing.T, target string) {
+	t.Helper()
+	requireGo(t)
+	ports, err := goPorts()
+	if err != nil {
+		t.Fatalf("go tool dist list: %v", err)
+	}
+	if !slices.Contains(ports, target) {
+		t.Skipf("go tool does not support %s", target)
 	}
 }
 

@@ -428,9 +428,11 @@ func TestDisassemble_X86VZeroUpperHasNoModRM(t *testing.T) {
 }
 
 func TestOpen_Wasm_GoNames(t *testing.T) {
-	for _, goos := range []string{"wasip1", "js"} {
-		t.Run(goos, func(t *testing.T) {
-			bin := open(t, buildFixture(t, goos, "wasm", ""))
+	for _, target := range []string{"wasip1/wasm", "js/wasm", "wasip1/wasm32"} {
+		t.Run(target, func(t *testing.T) {
+			goos, goarch, _ := strings.Cut(target, "/")
+			requirePort(t, target)
+			bin := open(t, buildFixture(t, goos, goarch, ""))
 			// The name section replaces slashes with underscores.
 			if !slices.ContainsFunc(bin.Funcs, func(f Func) bool { return strings.HasPrefix(f.Name, "internal/") }) {
 				t.Error("no unsanitized internal package name")

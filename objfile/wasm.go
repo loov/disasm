@@ -41,8 +41,9 @@ const (
 	componentNestedID     = 4
 )
 
-// wasmPCBase is the first function "address" the Go linker assigns on
-// wasm (funcValueOffset in cmd/link).
+// wasmPCBase is the first function "address" the Go linker assigned on
+// wasm before Go 1.28 (funcValueOffset in cmd/link). Go 1.28 starts at
+// zero; wasm pclntabs from both are mapped onto this base.
 const wasmPCBase = 0x1000
 
 // wasmModule is one core module and what it takes to read code out of

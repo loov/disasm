@@ -488,6 +488,12 @@ func scaleWasmEntries(t *pclntab) bool {
 	if t.ver < 118 || t.order != binary.LittleEndian {
 		return false
 	}
+	// Go 1.28 numbers functions from zero; earlier releases from
+	// wasmPCBase. Either way the result uses wasmPCBase.
+	base := t.entry(0)
+	if base != 0 && base != wasmPCBase {
+		return false
+	}
 	for i := range t.nfunc {
 		// _func follows the index. The line reader needs its entry
 		// and eight more uint32 fields through cuOffset.
@@ -495,11 +501,11 @@ func scaleWasmEntries(t *pclntab) bool {
 		if off < uint64(len(t.functab)) || off+9*4 > uint64(len(t.funcdata)) {
 			return false
 		}
-		if t.entry(i) != wasmPCBase+uint64(i) || t.field(t.fn(i)) != t.entry(i) {
+		if t.entry(i) != base+uint64(i) || t.field(t.fn(i)) != t.entry(i) {
 			return false
 		}
 	}
-	if t.entry(t.nfunc) != wasmPCBase+uint64(t.nfunc) {
+	if t.entry(t.nfunc) != base+uint64(t.nfunc) {
 		return false
 	}
 	for i := range t.nfunc {
